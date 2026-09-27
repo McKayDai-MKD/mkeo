@@ -1,0 +1,20 @@
+{
+  "_doc": "配置样例。复制本文件拆成三个真实配置（名字必须一致）：config/remote.json、config/ai-keys.json、config/perf-keys.json。config/ 整个目录已被 gitignore，密钥永不进版本库。",
+  "remote.json": {
+    "_doc": "本机当客户端时，指向服务器上那份平台数据。base 留空或删掉本文件 = 本机自用模式（数据在本机 data/ 目录）。",
+    "base": "https://your-growth-domain.example.com",
+    "password": "面板访问口令，与 passwd 命令设置的一致"
+  },
+  "ai-keys.json": {
+    "_doc": "AI 可见性探测的密钥表，键名 = ai/engines.json 里引擎的 id。只在探测你自己站点时产生调用费用。没有某个引擎的密钥，面板会如实显示「缺密钥」，不会假装测过。",
+    "deepseek": "sk-xxx",
+    "openai": "sk-xxx"
+  },
+  "perf-keys.json": {
+    "_doc": "性能与排名监控的数据源密钥（DataForSEO）。性能监控用它的 Lighthouse 端点（国内网络可达，$0.005/页·次），排名监控用 Google/Bing/百度 organic 端点，AI 可见性可用其 LLM Responses 端点免各家密钥。",
+    "dataforseo": {
+      "login": "your-dataforseo-login@example.com",
+      "password": "your-dataforseo-password"
+    }
+  }
+}

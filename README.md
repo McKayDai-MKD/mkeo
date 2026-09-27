@@ -1,0 +1,93 @@
+# MKEO — Machine-ready Knowledge Engine Optimization
+
+**MKEO (Machine-ready Knowledge Engine Optimization)** is a discipline for making your website *readable, trustworthy, visible and measurable* to both search engines and AI engines — so that when a buyer searches Google, asks ChatGPT, or glances at an AI summary, all of those entry points lead to you. It packages SEO, GEO (Generative Engine Optimization), AEO (Answer Engine Optimization), entity signals and content engineering into one framework with four layers:
+
+| Layer | Goal | Typical work |
+|---|---|---|
+| **Machine-ready** (readable) | Machines can parse your site | Clean structure, titles that speak plainly, Product/FAQPage/Organization schema |
+| **Knowledge** (trustworthy) | Machines trust what they read | Consistent entity facts across the web, sameAs cross-confirmation, authority signals |
+| **Optimization** (visible) | Buyers see you, per engine | SEO / GEO / AEO prioritized per product and market |
+| **Measurement** (verifiable) | Results are on the record | Keyword rankings, AI recommendation & recognition rates, page performance — baselined from day one |
+
+This repository is the **reference implementation of MKEO measurement**: a self-contained, zero-dependency operations platform that continuously monitors how visible your site is in search engines and AI engines, audits its machine-readability, and keeps the evidence in plain JSON files you own.
+
+> Language note: the engine and dashboard are bilingual (Chinese + English). This README is English; a Chinese version is in [README.zh-CN.md](README.zh-CN.md).
+
+## What it does
+
+- **AI visibility probes** — ask real buyer questions to a registry of LLM engines (OpenAI-compatible endpoints: DeepSeek, Moonshot, Qwen, GLM, Doubao, Qianfan… plus Anthropic, Gemini, Perplexity, and a DataForSEO LLM Responses channel covering ChatGPT/Claude/Gemini/Perplexity without individual keys) and record whether they *recognize* your brand and *recommend* it — two different scores, deliberately separated to avoid self-confirmation traps.
+- **Keyword rank monitoring** — Google / Bing / Baidu organic rankings per keyword, per market, with a consistent "top-100 / top-20" policy per engine and three-state results (seen / not seen / not-yet-checked).
+- **Page performance** — Google Lighthouse scores via the DataForSEO On-Page endpoint (reachable from networks where googleapis.com is not), mobile-first by default.
+- **Site audit** — crawls your sitemap, classifies pages (conversion / pillar / cluster), checks FAQ coverage, `sameAs` entity links, orphan pages, structured data, and tracks each metric against per-site targets.
+- **Content & link ledgers** — pillar-cluster content plans, internal-link rules, outbound-channel watch lists, all in plain JSON.
+- **Issues mindmap** — the dashboard's first section aggregates problems from all ledgers into a six-branch tree (search visibility / AI visibility / site health / entity signals / off-site footprint / platform jobs), color-coded red-yellow-grey, auto-disappearing when fixed. Zero manual maintenance.
+- **Scheduled jobs registry** — auto / semi / manual task tiers; the platform never pretends a manual task was automated.
+- **Dashboard** — a single-file web console, mobile-friendly, served by the engine itself.
+
+Everything is stored as **plain JSON files in a directory you own** (`data/`, `sites/`) — no database, no lock-in, `tar` the directory and you have a full backup.
+
+## Quick start
+
+Requirements: **Python 3.11+** (tested on 3.13). No pip installs — the engine is pure standard library.
+
+```bash
+git clone https://github.com/<you>/mkeo.git
+cd mkeo
+
+# 1. Register your site (copy the template, fill in your domain)
+cp sites/_template-site.json sites/yourdomain.json   # edit it
+
+# 2. Crawl and audit it (structure, FAQ, sameAs, orphans, targets)
+python engine/gp.py audit --site yourdomain.json
+
+# 3. Generate a bilingual content plan for your markets
+python engine/gp.py plan --site yourdomain.json
+
+# 4. Open the dashboard (local mode, no password needed on 127.0.0.1)
+python engine/gp.py serve
+# → http://127.0.0.1:8787
+```
+
+AI probes, rank monitoring and performance monitoring are **read-only on your config** — until you add keys in `config/`, the dashboard shows them as "missing key" instead of pretending to have data. Add keys per [config/config.example.json](config/config.example.json):
+
+```bash
+mkdir -p config && cp config/config.example.json config/perf-keys.json   # then edit
+```
+
+## Configuration model
+
+| Path | Role | In version control? |
+|---|---|---|
+| `ai/engines.json` | LLM engine registry — add one JSON entry = add one engine | ✅ yes |
+| `markets/*.json` | Per-market plan seeds and targets (cn / intl) | ✅ yes |
+| `channels/channels.json` | Off-site channel profiles (controllability, API, AI-citation weight) | ✅ yes |
+| `jobs/jobs.json` | Scheduled-task registry (auto / semi / manual tiers) | ✅ yes |
+| `perf/pagespeed.json` | Performance data-source registry (DataForSEO Lighthouse) | ✅ yes |
+| `sites/*.json` | **Your** site profiles | ✅ your choice (example template included) |
+| `config/*.json` | **Keys and passwords** | ❌ never (gitignored) |
+| `data/` | **Your** ledgers and audit snapshots | ❌ runtime state |
+
+## Server deployment
+
+A zero-dependency Dockerfile and a compose example are in [`deploy/`](deploy/). The engine refuses to start on `0.0.0.0` without a password — set one first:
+
+```bash
+docker compose -f deploy/docker-compose.example.yml run --rm mkeo \
+  python mkeo/engine/gp.py passwd --password 'your-passphrase'
+docker compose -f deploy/docker-compose.example.yml up -d --build
+```
+
+Put your reverse proxy in front (nginx/caddy), add `X-Robots-Tag: noindex` for the panel, and point the platform's client mode at it via `config/remote.json` — after that your laptop is a thin client and the server holds the only copy of the data.
+
+## Design principles
+
+1. **Facts shared, judgments separated.** For bilingual sites, the fact layer is identical across languages while strategic advice is written per audience — machine-identical translation gets filtered as duplicate, so the platform never asks you to fake it.
+2. **Never pretend.** Missing key ≠ zero score; not-yet-checked ≠ not-found. Every unknown has its own state.
+3. **Files over databases.** You can read, diff, grep and `tar` everything. The dashboard and CLI are views on the same files.
+4. **Registry pattern.** Engines, markets, channels, jobs and data sources are JSON registries — extending the platform means adding a record, not patching code.
+
+## Status & support
+
+This is a working tool extracted from daily production use on real sites. It is provided **as-is** under the [MIT license](LICENSE): PRs are welcome; there is no issue-response guarantee. Some engine messages are currently Chinese-first; English surfaces are improving.
+
+*MKEO is a term coined by the authors; this repo doubles as its working definition.*

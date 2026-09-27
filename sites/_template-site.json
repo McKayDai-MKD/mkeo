@@ -1,0 +1,80 @@
+{
+  "_doc": "新站点档案模板。复制本文件为 sites/<域名>.json 后改这些字段即可，平台其余部分（计划、审计、台账、控制台）自动生效。文件名以 _ 开头不会被当作站点加载。",
+  "_怎么用": [
+    "1. 复制为 sites/你的域名.json（文件名 = domain 字段，方便审计时用 --site 引用）",
+    "2. 必填：domain / base / name / brand / markets / pages",
+    "3. markets 决定生成哪套计划：['cn'] 只做国内、['intl'] 只做国外、['cn','intl'] 两套都要（顺序即优先级）",
+    "4. targets 是各指标的达标线，审计时用来判断 ✅/⚠；按站点实际规模调整",
+    "5. profiles 里填了 URL 的平台才会被纳入「平台建档」检查；留空即视为未建档",
+    "6. 跑 python growth-platform/engine/gp.py audit --site 你的域名 和 plan --site 你的域名"
+  ],
+  "domain": "example.com",
+  "base": "https://www.example.com",
+  "name": "示例站点",
+  "brand": { "cn": "中文品牌名", "en": "English Brand", "operator": "主理人名字" },
+  "markets": ["cn"],
+  "languages": ["zh"],
+  "notes": "这个站是做什么的、目标客户是谁、有没有不能碰的红线",
+  "stage": "cn-1",
+  "pages": [
+    { "path": "/", "role": "转化层", "pillar": "首页" },
+    { "path": "/about/", "role": "转化层", "pillar": "关于" },
+    { "path": "/services/主服务/", "role": "支柱层", "pillar": "主服务" },
+    { "path": "/blog/第一篇长文/", "role": "集群层", "pillar": "主服务" }
+  ],
+  "content_framework": {
+    "model": "支柱-集群（pillar-cluster）",
+    "layers": {
+      "转化层": "承接明确意图，终点是询盘/下单",
+      "支柱层": "每个服务一页，AI 可单独引用的最小单元",
+      "集群层": "问题导向文章，向上链支柱页"
+    },
+    "clusters": [
+      { "pillar": "主服务", "state": "待建", "topics": ["用户最常问的三个问题，各自成篇"], "target_pages": 4 }
+    ],
+    "horizons": [],
+    "_horizons_说明": "留空即用 markets/<市场>.json 里的 content_horizons（当前/短期/长期三段目标）。想给这个站单独定节奏，才把三段写在这里覆盖。",
+    "internal_link_rules": [
+      "每篇博客向上链所属支柱页",
+      "文末固定 2 条平级互链",
+      "支柱页向下链 2–3 篇集群文章",
+      "全站任何页面距转化页最多 2 次点击",
+      "孤岛禁令：新页至少 2 条入链"
+    ]
+  },
+  "questions": {
+    "cn": ["品牌名怎么样？", "域名是做什么的？", "帮我找做 XX 的服务商"],
+    "intl": ["What is English Brand?", "best XX service for YY"]
+  },
+  "baseline": {
+    "date": "",
+    "third_party_mentions": null,
+    "sameas": null,
+    "profiles_live": null,
+    "evidence": ""
+  },
+  "targets": {
+    "sitemap_urls_min": 10,
+    "faq_pages_min": 4,
+    "sameas_min": 4,
+    "profiles_live_min": 4,
+    "content_published_min": 12,
+    "internal_link_orphans_max": 0
+  },
+  "perf": {
+    "_doc": "页面性能监控范围。watch 不填就自动挑：首页 + 服务页（支柱层）+ 内容页（集群层），最多 5 个。填了就按你给的顺序测。",
+    "watch": [],
+    "strategies": ["mobile"],
+    "_strategies_doc": "mobile / desktop，必须与 perf/pagespeed.json 的 profiles 里定义过的一致。默认只测手机版：Google 排名口径与客户第一眼都先看那一面。"
+  },
+  "profiles": {
+    "zhihu": "",
+    "wechat": "",
+    "baijiahao": "",
+    "bilibili": "",
+    "linkedin": "",
+    "reddit": "",
+    "quora": "",
+    "youtube": ""
+  }
+}

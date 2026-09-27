@@ -1,0 +1,29 @@
+# MKEO 平台单机编排示例：容器 + 持久化卷 + 内存上限。
+#
+# 用法（执行目录不限，路径以本文件所在位置为基准）：
+#   docker compose -f deploy/docker-compose.example.yml up -d --build
+#
+# 安全边界（照搬生产实践）：
+#   1. 容器不映射宿主端口时（注释掉 ports），只在你自己的 docker 网络里可达，
+#      外部入口交给你的反向代理（nginx/caddy/traefik 均可），建议代理层加 X-Robots-Tag: noindex。
+#   2. 服务以 --host 0.0.0.0 启动时强制要求登录，没设口令拒绝启动。
+#   3. mem_limit 兜底：全站审计 / AI 批量探测会冲高内存，爆了只杀它自己。
+services:
+  mkeo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: mkeo:latest
+    container_name: mkeo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"   # 只绑本机回环；有反向代理就删掉这两行
+    volumes:
+      # 唯一一份数据在这里：站点档案、内容台账、审计快照、口令。
+      # 容器重建不丢；备份直接 tar 这个目录。
+      - ./data:/app/mkeo/data
+      - ./config:/app/mkeo/config
+    environment:
+      - TZ=Asia/Shanghai
+    mem_limit: 256m
+    memswap_limit: 512m

@@ -1,0 +1,11 @@
+# 运行时数据与密钥——绝不进版本库
+config/*
+!config/config.example.json
+sites/*
+!sites/_template-site.json
+data/
+jobs/journal.json
+node_modules/
+__pycache__/
+*.pyc
+.env

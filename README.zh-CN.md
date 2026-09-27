@@ -1,0 +1,89 @@
+# MKEO — 机器可读知识引擎优化
+
+**MKEO（Machine-ready Knowledge Engine Optimization，机器可读知识引擎优化）**是一套让网站对搜索引擎和 AI 引擎同时做到**可读、可信、可见、可测**的方法体系——买家用 Google 搜你、用 ChatGPT 问你、在 AI 摘要里瞥到你，三种入口都通向你。它把 SEO、GEO（生成式引擎优化）、AEO（答案引擎优化）、实体信号和内容工程打包成四层框架：
+
+| 层 | 目标 | 典型工作 |
+|---|---|---|
+| **可读（Machine-ready）** | 机器读得懂 | 页面结构干净、标题说人话、Product/FAQPage/Organization schema |
+| **可信（Knowledge）** | 机器信得过 | 实体事实全网一致、sameAs 互相印证、权威信号 |
+| **可见（Optimization）** | 买家看得到 | SEO / GEO / AEO 按产品与市场排优先级 |
+| **可测（Measurement）** | 效果可验收 | 关键词排名、AI 推荐度与认识度、页面性能——第一天就建基线 |
+
+本仓库是 **MKEO 度量口径的参考实现**：一个自包含、零依赖的运营平台，持续监控你的站在搜索引擎和 AI 引擎里的可见性，审计它的机器可读性，把证据存进你完全拥有的纯 JSON 文件里。
+
+> 面板与引擎中文优先，英文界面逐步完善。English README: [README.md](README.md)。
+
+## 它做什么
+
+- **AI 可见性探测**——拿真实买家的问法去测引擎登记表里的各家大模型（OpenAI 兼容接口：DeepSeek、Moonshot、通义、智谱、豆包、千帆……外加 Anthropic、Gemini、Perplexity，以及免各家密钥的 DataForSEO LLM Responses 通道），记录它们是否**认识**你的品牌、是否**推荐**你——两个分数刻意分开，防自证陷阱。
+- **关键词排名监控**——Google / Bing / 百度三引擎，每词每市场，口径统一（前 100 / 前 20 按引擎注明），结果三态：见到 / 未见 / 旧轮未查。
+- **页面性能**——经 DataForSEO 端点取 Google Lighthouse 评分（googleapis.com 不通的网络环境也能跑），默认只测手机版。
+- **站点审计**——抓 sitemap，给页面分层（转化/支柱/集群），查 FAQ 覆盖、sameAs 实体链接、孤岛页、结构化数据，逐项对照站点达标线。
+- **内容与外链台账**——支柱-集群内容计划、内链规则、渠道盯防清单，全部纯 JSON。
+- **问题脑图**——面板第一个区块，把所有台账里的问题自动聚合成六分支一棵树（搜索可见性/AI 可见性/站内健康/实体信号/站外足迹/平台任务），红黄灰三色，修好自动消失，零手工维护。
+- **定时任务登记表**——auto / semi / manual 三级；平台绝不假装手工任务被自动化跑过。
+- **控制台**——单文件 Web 面板，手机友好，引擎自带 HTTP 服务。
+
+所有数据都是**你目录里的纯 JSON 文件**（`data/`、`sites/`）——没有数据库、没有锁定，`tar` 一下就是完整备份。
+
+## 快速开始
+
+环境要求：**Python 3.11+**（实测 3.13）。无需 pip install——引擎是纯标准库。
+
+```bash
+git clone https://github.com/<you>/mkeo.git
+cd mkeo
+
+# 1. 登记站点（复制模板，改成你的域名）
+cp sites/_template-site.json sites/yourdomain.json   # 编辑它
+
+# 2. 抓取并审计（结构、FAQ、sameAs、孤岛、达标线）
+python engine/gp.py audit --site yourdomain.json
+
+# 3. 生成双语内容计划
+python engine/gp.py plan --site yourdomain.json
+
+# 4. 打开面板（本机模式，127.0.0.1 免登录）
+python engine/gp.py serve
+# → http://127.0.0.1:8787
+```
+
+AI 探测、排名监控、性能监控**只读你的配置**——没在 `config/` 加密钥之前，面板如实显示「缺密钥」，绝不假装测过。密钥怎么加看 [config/config.example.json](config/config.example.json)。
+
+## 配置模型
+
+| 路径 | 作用 | 进版本库？ |
+|---|---|---|
+| `ai/engines.json` | LLM 引擎登记表——加一条 JSON = 加一个引擎 | ✅ 进 |
+| `markets/*.json` | 各市场的计划种子与目标（cn / intl） | ✅ 进 |
+| `channels/channels.json` | 站外渠道档案（可控性、API、AI 引用权重） | ✅ 进 |
+| `jobs/jobs.json` | 定时任务登记表（auto / semi / manual 三级） | ✅ 进 |
+| `perf/pagespeed.json` | 性能数据源登记表（DataForSEO Lighthouse） | ✅ 进 |
+| `sites/*.json` | **你的**站点档案 | ✅ 你定（含模板） |
+| `config/*.json` | **密钥与口令** | ❌ 永不（已 gitignore） |
+| `data/` | **你的**台账与审计快照 | ❌ 运行时状态 |
+
+## 服务器部署
+
+零依赖 Dockerfile 和 compose 示例在 [`deploy/`](deploy/)。引擎在 `0.0.0.0` 上启动时强制要求口令——先设口令：
+
+```bash
+docker compose -f deploy/docker-compose.example.yml run --rm mkeo \
+  python mkeo/engine/gp.py passwd --password '你的口令'
+docker compose -f deploy/docker-compose.example.yml up -d --build
+```
+
+前面挂你的反向代理（nginx/caddy 都行），代理层加 `X-Robots-Tag: noindex`，再用 `config/remote.json` 把本机指过去——之后你的电脑只是客户端，服务器上那份是唯一的数据真身。
+
+## 设计原则
+
+1. **事实同源，判断分写。** 双语站的事实层两种语言逐字一致，策略建议按读者各写各的——机器全同的翻译会被当重复过滤，所以平台从不让你硬翻。
+2. **绝不假装。** 缺密钥 ≠ 0 分；没查过 ≠ 没有。每一种"不知道"都有自己的状态。
+3. **文件优先于数据库。** 什么都能读、能 diff、能 grep、能 `tar`。面板和 CLI 只是同一批文件的两种视图。
+4. **登记表模式。** 引擎、市场、渠道、任务、数据源全是 JSON 登记表——扩展平台 = 加一条记录，不是改代码。
+
+## 状态与支持
+
+这是从真实站点日常生产使用中抽出来的能打的工具，按 [MIT 协议](LICENSE) **按原样**提供：欢迎 PR；不承诺 issue 响应时效。
+
+*MKEO 是作者自创的术语，本仓库同时是它的工作定义。*

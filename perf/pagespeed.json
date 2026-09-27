@@ -1,0 +1,61 @@
+{
+  "updated": "2026-09-23",
+  "note": "页面性能监控的数据源登记表（单一真源，可扩展）。为什么用 DataForSEO 转一手而不是直连 Google：PageSpeed Insights 的 API 在国内网络环境下两端都够不着——本机直连 googleapis.com 超时（走代理能握手，但无密钥被 429 限流），阿里云服务器完全不通 Google（与 google.com 一并超时）。而 DataForSEO 的 Lighthouse 端点国内直连可通、服务器实测 0.68 秒响应，且它封装的就是 Google 官方 Lighthouse 引擎（同一套打分代码）——所以数据同源，只是取数路径能走通。取数代码在 engine/gp.py 的 perf_call()，口径与预算阈值也读本文件，改这里不用改代码。",
+  "source": {
+    "id": "lighthouse",
+    "name": "Lighthouse（经 DataForSEO On-Page API）",
+    "engine": "Google Lighthouse",
+    "engine_version_seen": "13.4.0",
+    "endpoint": "https://api.dataforseo.com/v3/on_page/lighthouse/live/json",
+    "method": "POST，body 为单元素数组 [{url, for_mobile, categories}]",
+    "auth": "Basic 认证，login/password 存在 config/perf-keys.json（config/ 已 gitignore，不进版本库）",
+    "attribution": "数据来源：Google Lighthouse（经 DataForSEO 取数）",
+    "cost_per_call_usd": 0.005,
+    "cost_note": "按次计费。2026-09-23 实测：单页单策略一次调用 cost=0.005 美元、耗时约 31 秒。按每周一轮 5 页估算，一年约 1.3 美元。余额可在 DataForSEO 后台看，本平台的『设置』区也显示最近一次读到的手续费（若可读）。",
+    "alternatives": [
+      {"id": "psi", "name": "Google PageSpeed Insights 直连", "state": "不可用", "why": "官方要求 API key；且国内本机与服务器都访问不通 googleapis.com（2026-09-23 实测：本机超时 24 秒、服务器超时 30 秒）"},
+      {"id": "crux", "name": "Chrome UX Report（真实用户数据）", "state": "未接", "why": "同样在 Google 域名下，且需单独申请密钥；它给的是真实用户实测分布（field data），与 Lighthouse 的实验室数据是两码事，将来若网络条件允许可单列一项"}
+    ]
+  },
+  "profiles": {
+    "mobile": {
+      "label": "手机版",
+      "for_mobile": true,
+      "why": "Google 的搜索排名口径以移动端为先；这也是慢的一面，先看最差的那面",
+      "emulation": "模拟中端手机 + 4G（Lighthouse 默认节流：RTT 150ms、下行约 1.6Mbps、CPU 降速 4 倍）"
+    },
+    "desktop": {
+      "label": "电脑版",
+      "for_mobile": false,
+      "why": "客户用电脑看站时的体验；需要时在站点档案 perf.strategies 里加上",
+      "emulation": "桌面设备，Lighthouse 默认节流"
+    }
+  },
+  "categories": ["performance", "seo", "accessibility", "best-practices"],
+  "categories_note": "要跑的类别，写 Lighthouse 原生形式（连字符）。取数层会转成 DataForSEO 要求的 best_practices（下划线）再发——这两边不一致是 2026-09-23 实测踩到的坑：按连字符发过去会直接报 Invalid Field。这里保持连字符，是为了与它返回的结果、以及下面 category_labels 的键对齐。",
+  "category_labels": {
+    "performance": "性能",
+    "accessibility": "无障碍",
+    "best-practices": "最佳实践",
+    "seo": "SEO"
+  },
+  "budget": {
+    "note": "达标线。性能相关的用 Google 官方 Core Web Vitals 阈值（差/中/好三档的那两条界线），分数用 Lighthouse 的 90 分线。改这里看板立刻跟着变。",
+    "score_good": 90,
+    "score_warn": 50,
+    "metrics": {
+      "lcp": {"label": "LCP 最大内容绘制", "good": 2500, "poor": 4000, "unit": "ms", "why": "Google 判 Core Web Vitals 的核心指标，超过 2.5 秒就不算好"},
+      "cls": {"label": "CLS 累积布局偏移", "good": 0.1, "poor": 0.25, "unit": "", "why": "页面跳动程度，超过 0.1 就算差"},
+      "tbt": {"label": "TBT 总阻塞时间", "good": 200, "poor": 600, "unit": "ms", "why": "实验室里最接近交互延迟(INP)的指标，Lighthouse 测不到真实 INP"},
+      "fcp": {"label": "FCP 首次内容绘制", "good": 1800, "poor": 3000, "unit": "ms", "why": "用户看到第一块内容的时间"},
+      "si": {"label": "SI 速度指数", "good": 3400, "poor": 5800, "unit": "ms", "why": "整页视觉填充速度"},
+      "ttfb": {"label": "TTFB 服务端响应", "good": 800, "poor": 1800, "unit": "ms", "why": "服务器与 CDN 的响应快慢；这一项差，改前端救不回来"}
+    }
+  },
+  "caveats": {
+    "lab_not_field": "这是**实验室数据**（Lighthouse 用固定设备与网络在现场跑一遍），不是真实用户数据。真实用户的 LCP/INP 分布要用 CrUX（Chrome UX Report）才看得到——那需要另接一个数据源。两者不能互相替代：实验室分数用来找可修的问题，真实用户数据用来看趋势。",
+    "variance": "同一页面连续跑，分数会有几个点的浮动（网络抖动、第三方脚本加载时机）。**看趋势，不看单次**；掉 10 分以上才值得追。",
+    "third_party": "分数里包含第三方脚本（统计、客服、字体 CDN）的锅。定位问题时先看『优化机会』里那句『可省多少毫秒』，那才是能动手的地方。",
+    "no_fake": "取不到就如实标失败（网络、余额、配额），绝不用旧数据顶替新一轮，也绝不把失败算作 0 分。"
+  }
+}

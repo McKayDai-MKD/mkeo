@@ -1,0 +1,265 @@
+{
+  "id": "intel-intl",
+  "name": "国外市场 · 机鉴情报站",
+  "order": 2,
+  "why_this_order": "情报站的自然流量主战场在英文侧：AI 引用不看域名权重，新站 3-6 个月可被引用（SEO 要 6-12 个月），而英文采购经理正是用 AI 找供应商的那批人。且 ChatGPT 的检索后端是 Bing——Bing 不收录，等于在 AI 世界里不存在。中文侧另有 placement：主力放在平台账号（见 intel-cn），不押自站，因为境外未备案站在百度侧收录慢、配额低。",
+  "ai_engines": [
+    {
+      "name": "ChatGPT",
+      "vendor": "OpenAI",
+      "main_sources": [
+        "Bing 索引",
+        "自建爬虫 GPTBot"
+      ],
+      "note": "Bing 不收录 = ChatGPT 看不见你。这是英文侧唯一的前置条件"
+    },
+    {
+      "name": "Perplexity",
+      "vendor": "Perplexity",
+      "main_sources": [
+        "自建索引",
+        "Reddit（权重很高）"
+      ],
+      "note": "采购类问题的高频入口；第三方讨论串是关键素材"
+    },
+    {
+      "name": "Google AI 摘要",
+      "vendor": "Google",
+      "main_sources": [
+        "Google 索引",
+        "结构化数据"
+      ],
+      "note": "表格与结构化数据在这里回报最高"
+    },
+    {
+      "name": "Claude",
+      "vendor": "Anthropic",
+      "main_sources": [
+        "Brave 搜索",
+        "全网"
+      ]
+    },
+    {
+      "name": "Copilot",
+      "vendor": "Microsoft",
+      "main_sources": [
+        "Bing 索引"
+      ]
+    }
+  ],
+  "source_channels": [
+    "bing-webmaster",
+    "gsc",
+    "linkedin",
+    "reddit",
+    "quora",
+    "industry-directory",
+    "youtube"
+  ],
+  "stages": [
+    {
+      "id": "intel-intl-1",
+      "name": "英文地基：让 AI「读得到你的数据」",
+      "window": "第 1–3 周",
+      "goal": "站被 Bing 收录，英文实体档案建立，核心数据页上线",
+      "steps": [
+        {
+          "id": "intel-intl-1.1",
+          "title": "接入 Bing Webmaster 与 Google Search Console",
+          "channel": "bing-webmaster",
+          "weight": "critical",
+          "why": "ChatGPT 的检索后端是 Bing——不被 Bing 收录，ChatGPT 就永远看不到你。这是英文侧 GEO 的唯一前置条件，其他所有动作都在它之后才有意义。GSC 是唯一官方口径的曝光面板。",
+          "actions": [
+            "两平台验证站点所有权（DNS TXT 或文件验证）",
+            "提交 sitemap-en.xml 与 sitemap-zh.xml",
+            "用 URL 检查工具逐页确认关键页已编入索引"
+          ],
+          "criteria": "两平台均验证通过且双语 sitemap 已提交；五支柱页与首批内容页显示「已编入索引」",
+          "verify": "后台已编入索引页数 + GSC 覆盖率报告，每月截图存档",
+          "auto_check": null,
+          "tech_precheck": "sitemap_ok"
+        },
+        {
+          "id": "intel-intl-1.2",
+          "title": "首批 3 篇价格类数据页上线（中英双版）",
+          "channel": "industry-directory",
+          "weight": "critical",
+          "why": "价格是商业意图最强、AI 最难自己回答的一类问题——它必须找到带数字的源。而「带一手数据的表格页」恰好是你独有的形态，也是 AI 最爱引用的结构（列表式 25% vs 叙事式 11%）。",
+          "actions": [
+            "从仓储册报告抽价格带，做成参数矩阵表",
+            "三篇：价格总表 / 真实总成本 / 回收期计算",
+            "每页配 FAQ schema，来源与口径写在文末",
+            "中文版走本地语境改写，禁直译"
+          ],
+          "criteria": "3 页英文 + 3 页中文已上线，每页含可核对的数字与来源标注，移动端排版正常",
+          "verify": "页面 URL 可访问；GSC 看该页是否出现曝光；用 Rich Results Test 验证 schema",
+          "auto_check": "content_published_intl>=3"
+        },
+        {
+          "id": "intel-intl-1.3",
+          "title": "结构化数据与 llms.txt 全覆盖",
+          "channel": "gsc",
+          "weight": "high",
+          "why": "带 schema 的页面被引用率约为无 schema 的 2.3 倍。这是新站在「来源权威」短板下最容易拿到的分数——不需要时间积累。",
+          "actions": [
+            "Organization schema：含 alternateName（机鉴 / Robot Sourcebook）与 sameAs 全平台账号",
+            "数字页用 ItemList / Dataset 结构标注价格与参数",
+            "FAQPage 覆盖五支柱页",
+            "llms.txt 给出站点结构导航"
+          ],
+          "criteria": "五支柱页与 10 篇内容页 schema 校验零错误；sameAs 回填 ≥6 个平台 URL",
+          "verify": "Rich Results Test 逐页校验；GSC 增强报告无报错",
+          "auto_check": "sameas>=6"
+        },
+        {
+          "id": "intel-intl-1.4",
+          "title": "LinkedIn 个人页 + 公司页",
+          "channel": "linkedin",
+          "weight": "high",
+          "why": "AI 建立「企业实体」时 LinkedIn 是高权重档案；也是海外 B 端客户核验你身份的第一站。对你这种「中国团队做英文站」的形态，它直接决定对方判断你是中立情报还是供应商推广。",
+          "actions": [
+            "个人页与公司页都建",
+            "描述用官网英文 About 源句，逐字一致",
+            "官网 JSON-LD 的 sameAs 回填两个 URL"
+          ],
+          "criteria": "两页已建且描述与官网逐字一致；sameAs 已回填",
+          "verify": "URL 填进站点配置后跑审计，看「平台建档」计数上涨；Rich Results Test 验证 sameAs",
+          "auto_check": "profiles_live>=1"
+        },
+        {
+          "id": "intel-intl-1.5",
+          "title": "公司实体档案铺开（真实存在的目录才提交）",
+          "channel": "industry-directory",
+          "weight": "medium",
+          "why": "第三方提及是 AI 判断「这家机构是否真实存在」的关键信号——多来源互相印证同一个身份。新站最缺的就是这个。",
+          "actions": [
+            "筛出 3 个有编辑审核的真实行业目录或机构库",
+            "信息与官网逐字一致（名称、网址、描述）",
+            "不买付费垃圾目录"
+          ],
+          "criteria": "≥3 处真实可查的第三方档案",
+          "verify": "搜品牌英文名，看结果里是否出现第三方域名（脚本测不到，需人工搜并记录）",
+          "auto_check": null
+        }
+      ]
+    },
+    {
+      "id": "intel-intl-2",
+      "name": "英文权威：让 AI「愿意引用你」",
+      "window": "第 3 周起",
+      "goal": "补齐内容矩阵，出现真实的第三方提及与 AI 引用",
+      "steps": [
+        {
+          "id": "intel-intl-2.1",
+          "title": "剩余 7 篇内容页（对比 / 采购 / 合规 / 市场结构）",
+          "channel": "industry-directory",
+          "weight": "high",
+          "why": "七成数据页 + 三成长文。抢判断题不抢知识题——必抢价格、对比、采购标准、合规、中国货源；不碰市场规模大词与 what-is 类问题，那是机构站的地盘且商业意图极弱。",
+          "actions": [
+            "对比 2 篇：海柔 vs 极智嘉 vs 快仓、Symbotic vs AutoStore",
+            "采购 2 篇：中国货源验厂清单、签约前 12 问",
+            "合规 2 篇：R15.08 + UL 3100 + FCC 清单、301 关税跟踪",
+            "市场结构 1 篇：九品类全年搜索季节性（独家数据）"
+          ],
+          "criteria": "7 页英文 + 对应中文版已上线；每页 ≥2 条入链，无孤岛页",
+          "verify": "内容台账逐条回填 URL；GSC 看新增页曝光曲线",
+          "auto_check": "content_published_intl>=10"
+        },
+        {
+          "id": "intel-intl-2.2",
+          "title": "Reddit 真实参与（30 天只答不推）",
+          "channel": "reddit",
+          "weight": "high",
+          "why": "Perplexity 与 ChatGPT 高频引用 Reddit，是英文侧性价比最高的第三方来源。但它同时是风控最严的平台——硬推广会删号、shadowban。",
+          "actions": [
+            "选 3-5 个垂直 subreddit（仓储自动化、采购、供应链方向）",
+            "前 30 天只回答问题、不带链接、不提自己",
+            "账号有历史后，仅在有人明确问推荐时如实说明身份并披露利益关系"
+          ],
+          "criteria": "≥10 条有价值的回答，时间跨度 ≥30 天，无推广话术，无一条被 remove",
+          "verify": "账号主页截图；搜品牌英文名看 reddit 域名是否出现；Perplexity 问采购问题时观察是否引用相关讨论",
+          "risk_note": "此环节永远是「草稿 + 人工确认发布」，系统不提供自动发帖——自动发帖等于批量操纵，是封号的直接原因",
+          "auto_check": null
+        },
+        {
+          "id": "intel-intl-2.3",
+          "title": "Quora 回答 5 个采购问题",
+          "channel": "quora",
+          "weight": "medium",
+          "why": "问答型第三方来源，与 Reddit 同纪律；且在英文 AI 的引用池里长期有效。",
+          "actions": [
+            "先答后推，答案本身要有可核对的数据",
+            "身份披露自然，不硬贴链接"
+          ],
+          "criteria": "5 个回答已发布，可被站内搜索命中",
+          "verify": "账号主页截图",
+          "auto_check": null
+        },
+        {
+          "id": "intel-intl-2.4",
+          "title": "月度信号简报（订阅引擎）英文版",
+          "channel": "industry-directory",
+          "weight": "high",
+          "why": "订阅的续费理由必须是持续变化的东西。FCC 管制、301 关税、召回与卖家结构每月都在变——这是「一次性报告必然过时」的实证，也是唯一撑得起月费的形态。",
+          "actions": [
+            "每月重跑报告管线，挑变化最大的 5 条",
+            "每条「事件 + 对你的影响 + 可复核来源」",
+            "中英双版，公开页放摘要，完整版走付费",
+            "先不上账号系统，直接发加水印文件并追问续订意愿"
+          ],
+          "criteria": "连续 3 个月按期发布；至少 3 位读者对「下个月还想不想要」给出明确答复",
+          "verify": "简报发布记录 + 读者反馈台账",
+          "auto_check": null
+        },
+        {
+          "id": "intel-intl-2.5",
+          "title": "外链机会清单（卖机会，不买结果）",
+          "channel": "industry-directory",
+          "weight": "medium",
+          "why": "外链的正确定位是「机会发现」不是「买链接」。买链接单条 <$100 基本都是农场/PBN，且 2026-05 Google 已明确把「制造链接影响 AI 回复」列为违规，惩罚不可逆。",
+          "actions": [
+            "用竞品外链交集找出「谁在链接你的竞品但不链接你」",
+            "逐条人工判断相关性与可争取性",
+            "争取方式是真内容合作，不是付费投放"
+          ],
+          "criteria": "清单 ≥20 条，标注相关性与可争取性；完成 3 次真实接触",
+          "verify": "台账里每条机会有状态流转（机会→接触→已获得/放弃），每月看新增数",
+          "auto_check": "watch_live>=3"
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "at": "第 4 周",
+      "criteria": "Bing + GSC 已接入、双语 sitemap 提交；英文页 ≥10 篇、中文页 ≥5 篇；五支柱页与 schema 全部上线；移动端与常规浏览器实测正常"
+    },
+    {
+      "at": "第 3 个月",
+      "criteria": "Bing/GSC 出现真实曝光；问 ChatGPT/Perplexity「What is Robot Sourcebook」能准确描述；第三方提及 ≥1 处；至少 1 个付费客户或 3 个明确拒绝反馈"
+    },
+    {
+      "at": "第 6 个月",
+      "criteria": "问品类采购问题时被 AI 点名 ≥1 次；第三方提及 ≥3 处；月度快照连续 3 个月正向；订阅出现续费"
+    }
+  ],
+  "manual_verification": {
+    "engines": [
+      "ChatGPT",
+      "Perplexity",
+      "Google AI 摘要"
+    ],
+    "questions": [
+      "What is Robot Sourcebook?",
+      "how much does a warehouse robot cost",
+      "best warehouse robot vendors 2026",
+      "where to buy warehouse robots from China"
+    ],
+    "record": [
+      "有没有提到",
+      "描述是否准确",
+      "引用了哪些来源",
+      "AI 现在点名的是谁（对照物）"
+    ]
+  }
+}

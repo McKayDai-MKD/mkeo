@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>增长平台 · 多站点控制台</title>
+<style>
+:root{
+  --bg:#F6F7F9; --card:#FFFFFF; --ink:#1D2129; --sub:#5A6270; --line:#E3E6EB; --line2:#F0F2F5;
+  --red:#A93226; --red-soft:#FBEDEB; --green:#1E7A4B; --green-soft:#EAF6EF;
+  --amber:#946200; --amber-soft:#FDF4E3; --blue:#2D6BC4; --blue-soft:#EAF1FB;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{background:#EEF1F5;padding:1px 6px;border-radius:5px;font-size:12.5px;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;word-break:break-all}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(246,247,249,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1120px;margin:0 auto;padding:12px 18px;display:flex;flex-wrap:wrap;
+  gap:10px 16px;align-items:center;justify-content:space-between}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kicker{color:var(--red);font-weight:700;font-size:11px;letter-spacing:.14em}
+.brand h1{font-size:19px;margin:0;line-height:1.3}
+.brand .meta{color:var(--sub);font-size:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;
+  font-size:13px;cursor:pointer;color:var(--ink);font-weight:600}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:hover{border-color:#C9CFD8}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:13.5px;
+  cursor:pointer;font-weight:600;color:var(--ink);text-decoration:none;display:inline-block}
+.btn:hover{border-color:#C9CFD8;text-decoration:none}
+.btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.primary:hover{background:#8E2A1F}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.55;cursor:progress}
+.tiny{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;
+  font-size:12px;cursor:pointer;color:var(--sub);margin-left:4px}
+.tiny:hover{border-color:#C9CFD8;color:var(--ink)}
+
+/* ---------- 布局 ---------- */
+main{max-width:1120px;margin:0 auto;padding:18px 18px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin:14px 0}
+.card h2{font-size:17px;margin:0 0 4px}
+.card-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+.hint{color:var(--sub);font-size:13px;margin:6px 0 12px}
+.meta{color:var(--sub);font-size:12.5px}
+.err{border-color:#E8B4AE;background:var(--red-soft)}
+.crumb{font-size:13px;color:var(--sub);margin-bottom:2px}
+.crumb a{font-weight:600}
+
+/* ---------- 站点总览 ---------- */
+.platform-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:14px 0}
+.platform-bar .sep{color:var(--line);}
+.site-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin:14px 0}
+.sitecard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  display:flex;flex-direction:column;gap:9px}
+.sitecard:hover{border-color:#C9CFD8}
+.sitecard.ok{border-left:5px solid var(--green)}
+.sitecard.warn{border-left:5px solid var(--amber)}
+.sitecard.new{border-left:5px solid var(--line);border-style:dashed;align-items:center;
+  justify-content:center;text-align:center;cursor:pointer;color:var(--sub)}
+.sc-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.sc-head b{font-size:16.5px}
+.sc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13px;color:var(--sub)}
+.sc-metrics b{color:var(--ink)}
+.sc-warn{margin:0;padding-left:18px;font-size:12.8px;color:var(--amber)}
+.sc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0}
+.form-grid .full{grid-column:1/-1}
+
+/* ---------- 指标带 ---------- */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:14px 0}
+.metric{background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);
+  border-radius:10px;padding:12px 14px}
+.metric.ok{border-left-color:var(--green)}
+.metric.warn{border-left-color:var(--amber)}
+.m-label{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.02em}
+.m-value{font-size:21px;font-weight:700;margin:2px 0 1px;line-height:1.25}
+.m-sub{font-size:12px;color:var(--sub)}
+.metric.ok .m-value{color:var(--green)}
+.metric.warn .m-value{color:var(--amber)}
+
+/* ---------- 进度条 ---------- */
+.bar{height:8px;background:var(--line2);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#C0392B,var(--red));border-radius:999px;
+  transition:width .35s ease}
+
+/* ---------- 标签 ---------- */
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;
+  background:var(--line2);color:var(--sub);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.crit{background:var(--red-soft);color:var(--red)}
+.tag.good{background:var(--green-soft);color:var(--green)}
+.tag.bad{background:var(--red-soft);color:var(--red)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.id{font-family:ui-monospace,Consolas,monospace}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.done{background:var(--green-soft);color:var(--green)}
+.pill.todo{background:var(--amber-soft);color:var(--amber)}
+
+/* ---------- 阶段与步骤 ---------- */
+.stage{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.stage-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+.stage-head h3{font-size:15.5px;margin:0}
+.stage-goal{color:var(--sub);font-size:13px;margin:4px 0 8px}
+.step{border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:10px;
+  padding:13px 15px;margin:10px 0;background:#fff}
+.step.done{border-left-color:var(--green);background:#FCFDFC}
+.step-top{display:flex;gap:10px;align-items:flex-start}
+.chk{background:none;border:none;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;
+  color:var(--amber);flex:0 0 auto}
+.step.done .chk{color:var(--green)}
+.step-title{flex:1;font-weight:700;font-size:14.5px;min-width:0}
+.tags{margin-top:3px}
+.why{background:var(--red-soft);border-left:4px solid var(--red);border-radius:0 8px 8px 0;
+  padding:9px 13px;margin:9px 0;font-size:13.5px}
+.why b{color:var(--red)}
+.acts{margin:8px 0;padding-left:20px;font-size:13.5px}
+.acts li{margin:3px 0}
+.mini{margin:9px 0 4px}
+.risk{background:var(--amber-soft);color:var(--amber);border-radius:8px;padding:8px 12px;
+  font-size:13px;margin:8px 0}
+.cmd{margin:8px 0 0;font-size:12.5px;color:var(--sub)}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--line2);font-size:12.5px;font-weight:700;color:var(--sub)}
+tbody tr:hover{background:#FAFBFC}
+.tbl-wrap{overflow-x:auto}
+
+/* ---------- 表单 ---------- */
+.in{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:13px;width:100%;
+  font-family:inherit;background:#fff;color:var(--ink)}
+.in:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+.form-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin:8px 0}
+.form-row.narrow{grid-template-columns:2fr 1fr 1fr auto}
+label{font-size:12px;color:var(--sub);font-weight:600;display:block;margin-bottom:3px}
+
+/* ---------- 折叠块 ---------- */
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
+details>summary{cursor:pointer;font-size:14px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--sub)}
+details[open]>summary::before{content:"▾ "}
+.engine{border-color:#DCE3EC;background:#FBFCFE}
+
+/* ---------- 定时任务 ---------- */
+.job{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;
+  padding:11px 13px;margin-top:9px;background:#fff}
+.job.ok,.job.done{border-left-color:var(--green)}
+.job.overdue{border-left-color:var(--red);background:#FFFCFB}
+.job.todo,.job.none{border-left-color:var(--amber)}
+.job.waiting{border-left-color:#C9CFD8;background:#FAFBFC}
+.job-top{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.job-top b{font-size:14.5px}
+.job-top .spacer{flex:1;min-width:8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#C9CFD8;flex:none}
+.dot.ok,.dot.done{background:var(--green)}
+.dot.overdue{background:var(--red)}
+.dot.todo,.dot.none{background:var(--amber)}
+.jl{list-style:none;margin:8px 0 0;padding:0}
+.jl li{border-top:1px solid var(--line2);padding:6px 0;font-size:12.8px;line-height:1.5}
+.jl code{font-size:12px;color:var(--sub)}
+
+/* ---------- 登录 / 设口令 ---------- */
+.gate-wrap{max-width:440px;margin:10vh auto;padding:0 18px}
+.gate{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px}
+.gate h1{font-size:21px;margin:6px 0 4px}
+.gate .hint{font-size:13px}
+
+/* ---------- 页脚 ---------- */
+.foot-note{background:var(--line2);border-radius:9px;padding:11px 14px;font-size:13px;
+  color:var(--sub);margin-top:12px}
+footer{max-width:1120px;margin:0 auto;padding:0 18px 60px;color:var(--sub);font-size:12.5px}
+
+/* ---------- 提示 ---------- */
+#toast{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;flex-direction:column;gap:8px}
+.tst{background:#1D2129;color:#fff;padding:10px 15px;border-radius:9px;font-size:13.5px;
+  max-width:min(420px,86vw);box-shadow:0 6px 20px rgba(0,0,0,.18);animation:in .18s ease}
+.tst.bad{background:#8E2A1F}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- 可视化组件（PC / 移动端同一套） ---------- */
+.snav{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;margin:0 0 2px;scrollbar-width:none}
+.snav::-webkit-scrollbar{display:none}
+.snav button{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;
+  font-size:12.5px;color:var(--sub);cursor:pointer;font-weight:600;white-space:nowrap}
+.snav button:hover{color:var(--ink);border-color:#C9CFD8}
+.snav-g{flex:none;align-self:center;font-size:11px;font-weight:700;color:#8A93A3;
+  letter-spacing:.04em;margin:0 2px 0 10px;white-space:nowrap}
+.snav-g:first-child{margin-left:0}
+.gp-hd{margin:22px 0 10px;display:flex;align-items:center;gap:12px}
+.gp-hd span{font-size:12.6px;font-weight:700;color:#8A93A3;letter-spacing:.05em;white-space:nowrap}
+.gp-hd::after{content:'';flex:1;height:1px;background:var(--line)}
+.viz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:12px;margin:12px 0}
+.vbox{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:#fff;min-width:0}
+.vbox>h4{margin:0 0 3px;font-size:14.5px}
+.vbox .goal{margin:6px 0 0;font-size:12.8px;color:var(--sub);line-height:1.65}
+.hb{display:grid;grid-template-columns:minmax(96px,1.35fr) 3fr auto;gap:9px;align-items:center;
+  margin:7px 0;font-size:13px}
+.hb .nm{color:var(--sub);overflow-wrap:anywhere}
+.hb .tr{height:13px;background:var(--line2);border-radius:999px;overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:999px;background:var(--blue);transition:width .4s ease}
+.hb.s .tr{height:8px}
+.hb .vl{font-weight:700;font-size:12.5px;white-space:nowrap}
+.hb.good .tr i{background:var(--green)}
+.hb.warn .tr i{background:var(--amber)}
+.hb.bad .tr i{background:var(--red)}
+.stk{display:flex;height:15px;border-radius:999px;overflow:hidden;background:var(--line2);margin:8px 0 6px}
+.stk span{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.ckl{list-style:none;margin:8px 0 0;padding:0}
+.ckl li{display:grid;grid-template-columns:18px 1fr;gap:9px;padding:8px 0;border-top:1px solid var(--line2);
+  font-size:13px}
+.ckl li:first-child{border-top:none}
+.ckl .mk{font-weight:700;font-size:14px}
+.ckl li.ok .mk{color:var(--green)}
+.ckl li.no .mk{color:var(--red)}
+.ckl .dt{color:var(--sub);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.skel{border-left:2px solid var(--line);margin:8px 0 0}
+.skel-row{position:relative;padding:9px 0 9px 17px}
+.skel-row::before{content:"";position:absolute;left:-6px;top:15px;width:8px;height:8px;border-radius:50%;
+  background:var(--line);border:2px solid #fff}
+.skel-row.l-tr::before{background:var(--red)}
+.skel-row.l-pi::before{background:var(--blue)}
+.skel-row.l-cl::before{background:var(--amber)}
+.skel-head{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline}
+.skel-head b,.skel-head h4{font-size:14.5px;margin:0}
+.ptag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;background:var(--line2);
+  color:var(--sub);margin:4px 5px 0 0;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.ptag.on{background:var(--green-soft);color:var(--green)}
+.ptag.off{background:var(--red-soft);color:var(--red)}
+.ptag.plan{background:var(--line2);color:var(--sub);border:1px dashed var(--line)}
+.topic{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;margin:4px 5px 0 0;
+  border:1px dashed #C9CFD8;color:var(--sub)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));gap:12px;margin:12px 0}
+.rcol{border:1px solid var(--line);border-top:4px solid var(--line);border-radius:11px;padding:13px 15px;
+  background:#fff;min-width:0}
+.rcol.done{border-top-color:var(--green)}
+.rcol.doing{border-top-color:var(--amber)}
+.rcol.todo{border-top-color:#C9CFD8}
+.tl{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.tl li{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:6px 0;
+  border-top:1px solid var(--line2)}
+.tl li:first-child{border-top:none}
+.tl .tb{height:8px;border-radius:999px;background:linear-gradient(90deg,#C0392B,var(--red));min-width:5px}
+.flag{display:inline-block;background:var(--amber-soft);color:var(--amber);border-radius:8px;
+  padding:6px 11px;font-size:12.8px;margin:4px 6px 0 0;overflow-wrap:anywhere;max-width:100%}
+.vstat{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.vstat div{background:var(--line2);border-radius:9px;padding:7px 13px;min-width:88px}
+.vstat b{display:block;font-size:17.5px;line-height:1.3}
+.vstat span{font-size:11.5px;color:var(--sub)}
+.uplist{list-style:none;margin:6px 0 0;padding:0;font-size:12.8px}
+.uplist li{padding:4px 0;border-top:1px solid var(--line2);overflow-wrap:anywhere}
+.uplist li:first-child{border-top:none}
+.uplist a{word-break:break-all}
+
+/* ---------- AI 可见性（置顶区块） ---------- */
+.ai-strip{background:linear-gradient(90deg,#F4F8FF,#fff);border:1px solid #DCE7F7;border-radius:10px;
+  padding:9px 12px;margin:8px 0 6px}
+.ai-strip-h{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12.6px;font-weight:600;
+  color:#1D4E96;margin-bottom:4px}
+.ai-hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;
+  border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;
+  background:linear-gradient(180deg,#F7FAFF,#fff);padding:16px 18px;margin:10px 0 12px}
+.ai-ring{width:112px;height:112px;flex:0 0 auto;position:relative}
+.ai-ring svg{transform:rotate(-90deg)}
+.ai-ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ai-ring .val b{font-size:29px;line-height:1;color:var(--blue)}
+.ai-ring .val span{font-size:10.5px;color:var(--sub);margin-top:3px}
+.ai-hero h3{margin:0 0 4px;font-size:15px}
+.ai-hero .meta{margin:0}
+.ai-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ai-kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.ai-kpi b{font-size:20px;display:block;line-height:1.25}
+.ai-kpi.calm b{color:var(--sub)}
+.ai-kpi .lbl{font-size:11.5px;color:var(--sub)}
+.ai-kpi .hint{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.45}
+.ai-note{background:var(--blue-soft);border-radius:9px;padding:9px 12px;font-size:12.6px;
+  color:#1D4E96;margin-top:10px;line-height:1.6}
+.ai-engines{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;margin-top:10px}
+.ai-eng{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fff;min-width:0}
+.ai-eng.on{border-left:4px solid var(--green)}
+.ai-eng.off{border-left:4px solid #C9CFD8;background:#FCFCFD}
+.ai-eng.manual{border-left:4px solid var(--amber)}
+.ai-eng.nokey{border-left:4px solid var(--line2)}
+.ai-eng h4{margin:0 0 3px;font-size:13.6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ai-eng .meta{font-size:11.5px;color:var(--sub);margin:0 0 7px;overflow-wrap:anywhere}
+.ai-eng .row{display:flex;gap:12px;font-size:12.4px;margin-top:4px;flex-wrap:wrap}
+.ai-eng .row i{font-style:normal;color:var(--sub)}
+.ai-eng .row b{font-weight:700}
+.mx{width:100%;border-collapse:collapse;font-size:12.6px;margin-top:8px}
+.mx th{background:var(--line2);font-weight:600;font-size:11.8px;text-align:center;white-space:nowrap}
+.mx th.q,.mx td.q{text-align:left;white-space:normal;min-width:150px}
+.mx td{text-align:center}
+.qtype{display:inline-block;font-size:10.5px;border-radius:6px;padding:1px 6px;margin-right:6px;
+  background:var(--line2);color:var(--sub)}
+.qtype.b{background:#EAF1FB;color:#1D4E96}
+.qtype.c{background:#F1EAFB;color:#5B3AA6}
+.ai-eng .qtype{margin-right:5px}
+.cell{border-radius:7px;padding:5px 7px;font-size:11.8px;display:inline-block;min-width:74px}
+.cell.accurate{background:var(--green-soft);color:var(--green);font-weight:600}
+.cell.vague{background:var(--amber-soft);color:var(--amber)}
+.cell.denied{background:var(--red-soft);color:var(--red);font-weight:600}
+.cell.absent{background:#F1F3F6;color:#7A828E}
+.cell.error{background:#FFF3F1;color:var(--red);border:1px dashed #E8B4AE}
+.cell.none{background:transparent;color:#B9BFC8}
+.spark{display:block;width:100%;height:62px;margin-top:6px}
+.ans{border-top:1px solid var(--line2);margin-top:8px;padding-top:7px}
+.ans summary{cursor:pointer;font-size:12.6px;color:var(--sub)}
+.ans pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#FAFBFC;border:1px solid var(--line2);
+  border-radius:8px;padding:10px;font-size:12.4px;line-height:1.62;margin:8px 0 0;max-height:340px;overflow:auto;
+  font-family:inherit}
+.mkbtns{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.mkbtn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font-size:11.6px;
+  cursor:pointer;color:var(--sub)}
+.mkbtn.on{background:var(--green-soft);border-color:#B9DCC8;color:var(--green);font-weight:600}
+.mkbtn.on.v{background:var(--amber-soft);border-color:#EBD9B4;color:var(--amber)}
+.mkbtn.on.x{background:var(--red-soft);border-color:#E8B4AE;color:var(--red)}
+
+/* ---------- PageSpeed 性能（第二置顶区块） ---------- */
+.pf-strip{background:linear-gradient(90deg,#F3FAF6,#fff);border-color:#D8EADF}
+.pf-strip .ai-strip-h{color:#1E7A4B}
+.pf-hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;
+  border:1px solid var(--line);border-left:6px solid var(--green);border-radius:12px;
+  background:linear-gradient(180deg,#F8FCFA,#fff);padding:16px 18px;margin:10px 0 12px}
+.pf-hero h3{margin:0 0 4px;font-size:15px}
+.pf-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}
+.pf-score{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 6px;
+  text-align:center;min-width:0}
+.pf-score b{display:block;font-size:21px;line-height:1.25}
+.pf-score .lbl{font-size:11.4px;color:var(--sub)}
+.pf-score.good b{color:var(--green)}
+.pf-score.warn b{color:var(--amber)}
+.pf-score.bad b{color:var(--red)}
+.pf-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:8px}
+.pf-kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-width:0}
+.pf-kpi .lbl{font-size:11.4px;color:var(--sub);display:block}
+.pf-kpi b{font-size:18px;line-height:1.3;display:block}
+.pf-kpi.good b{color:var(--green)}
+.pf-kpi.warn b{color:var(--amber)}
+.pf-kpi.bad b{color:var(--red)}
+.pf-kpi .lim{font-size:11px;color:var(--sub)}
+.pf-note{background:var(--green-soft);border-radius:9px;padding:9px 12px;font-size:12.5px;
+  color:#1E7A4B;margin-top:10px;line-height:1.6}
+.pf-note.amber{background:var(--amber-soft);color:var(--amber)}
+.pf-note.red{background:var(--red-soft);color:var(--red)}
+.pf-attn{list-style:none;margin:8px 0 0;padding:0;font-size:12.8px}
+.pf-attn li{display:flex;gap:10px;align-items:baseline;padding:7px 0;flex-wrap:wrap;
+  border-top:1px solid var(--line2)}
+.pf-attn li:first-child{border-top:none}
+.pf-attn .sv{font-weight:700;color:var(--red);white-space:nowrap;
+  font-variant-numeric:tabular-nums;min-width:96px}
+.pf-attn .who{color:var(--sub);font-size:11.8px}
+.pf-src{font-size:11.8px;color:var(--sub);line-height:1.6;margin:8px 0 0}
+.pf-src code{font-size:11.5px}
+.mx td.good{color:var(--green);font-weight:700}
+.mx td.warn{color:var(--amber);font-weight:600}
+.mx td.bad{color:var(--red);font-weight:700}
+
+/* ---------- 关键词排名（第三置顶区块） ---------- */
+/* 排名没有「均值」可讲，所以头部不用圆环，用双引擎的分布计数条——
+   一眼看出「百度进了、Google 没影」这种不对称，比任何单一数字都直接 */
+.srp-hero{border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;
+  background:linear-gradient(180deg,#F7FAFF,#fff);padding:14px 18px;margin:10px 0 12px}
+.srp-hero h3{margin:0 0 10px;font-size:15px}
+.srp-eng{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:7px 0}
+.srp-eng + .srp-eng{border-top:1px dashed var(--line2)}
+.srp-eng .nm{font-size:12.5px;font-weight:700;color:var(--ink)}
+.srp-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line);
+  background:var(--bg,#F5F6F8)}
+.srp-bar i{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;
+  font-weight:700;min-width:0;white-space:nowrap;font-style:normal}
+.srp-bar i.t10{background:var(--green)}
+.srp-bar i.t30{background:var(--blue)}
+.srp-bar i.t100{background:var(--amber)}
+.srp-bar i.unseen{background:#C9CDD4;color:#fff}
+.srp-bar i.abn{background:var(--red-soft);color:var(--red);border-left:2px solid var(--red)}
+.srp-bar i:empty{flex:0}
+.srp-legend{display:flex;gap:14px;flex-wrap:wrap;margin:9px 0 0;font-size:11.4px;color:var(--sub)}
+.srp-legend s{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;
+  text-decoration:none;vertical-align:-1px}
+/* 徽章：四档配色 + 异常红边。「取数异常」和「未见」必须长得不一样——前者是没查到，后者是没排上 */
+.srp-badge{display:inline-block;min-width:92px;text-align:center;padding:4px 9px;border-radius:8px;
+  font-size:12.4px;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid transparent}
+.srp-badge small{display:block;font-size:10.6px;font-weight:500;letter-spacing:0}
+.srp-badge.t10{background:var(--green-soft);color:var(--green);border-color:#B9DCC8}
+.srp-badge.t30{background:var(--blue-soft);color:var(--blue);border-color:#C3D7F2}
+.srp-badge.t100{background:var(--amber-soft);color:var(--amber);border-color:#EBD9B4}
+.srp-badge.unseen,.srp-badge.skip{background:#F0F1F4;color:var(--sub);border-color:var(--line)}
+.srp-badge.error{background:var(--red-soft);color:var(--red);border-color:#E8B4AE}
+.srp-badge .up{color:var(--green)}
+.srp-badge .dn{color:var(--red)}
+/* ---------- 自动配词弹窗 ---------- */
+.sgp-mask{position:fixed;inset:0;background:rgba(29,33,41,.45);z-index:50;display:flex;
+  align-items:center;justify-content:center;padding:20px}
+.sgp{background:var(--card);border-radius:var(--radius);max-width:760px;width:100%;max-height:82vh;
+  display:flex;flex-direction:column;border:1px solid var(--line)}
+.sgp-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;
+  justify-content:space-between;align-items:center;gap:10px}
+.sgp-body{overflow:auto;padding:4px 18px 14px}
+.sgp-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;
+  justify-content:flex-end;align-items:center}
+.sgp table{width:100%;border-collapse:collapse;font-size:13.5px}
+.sgp td{padding:7px 8px;border-top:1px solid var(--line2);vertical-align:top}
+.sgp .sgp-mkt{font-size:12.4px;color:var(--sub);margin:14px 0 2px}
+.sgp .meta{color:var(--sub);font-size:12px}
+.srp-kw{font-weight:700;font-size:13px}
+.srp-title{display:block;font-size:11.4px;color:var(--sub);font-weight:400;margin-top:2px;
+  max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srp-spark{height:34px;width:120px}
+.srp-spark .g{stroke:var(--blue)}
+.srp-spark .bi{stroke:#722ED1}
+.srp-spark .b{stroke:var(--red)}
+.srp-dot-g{background:var(--blue)} .srp-dot-b{background:var(--red)}
+
+@media(max-width:620px){
+  .ai-hero{grid-template-columns:1fr;gap:12px;padding:14px 14px}
+  .ai-ring{margin:0 auto}
+  .ai-kpis{grid-template-columns:1fr}
+  .ai-engines{grid-template-columns:1fr}
+  .mx th,.mx td{padding:5px 6px;font-size:11.6px}
+  .cell{min-width:0;width:100%;padding:4px 5px}
+  .pf-hero{grid-template-columns:1fr;gap:12px;padding:14px}
+  .pf-scores{grid-template-columns:repeat(2,1fr)}
+  /* 排名表在手机上转卡片：每词一张卡，三个引擎徽章并排 */
+  .srp-table,.srp-table thead,.srp-table tbody,.srp-table tr,.srp-table th,.srp-table td{display:block}
+  .srp-table thead{display:none}
+  .srp-table tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .srp-table td{border:none;padding:4px 0;text-align:left}
+  .srp-badges{display:flex;gap:8px;flex-wrap:wrap}
+  .srp-spark{width:100%;height:40px}
+  .pf-kpis{grid-template-columns:1fr 1fr}
+  .pf-attn .sv{min-width:0}
+  .pf-attn li{gap:4px 8px}
+}
+
+@media(max-width:620px){
+  .hwrap{padding:10px 14px}
+  main{padding:14px 14px 60px}
+  .card{padding:15px 15px}
+  .form-row,.form-row.narrow,.form-grid{grid-template-columns:1fr;gap:8px}
+  .site-grid{grid-template-columns:1fr}
+  .m-value{font-size:19px}
+  /* 横向条：手机上标签与数值一行，条独占一行，不用横滑 */
+  .hb{grid-template-columns:1fr auto;gap:2px 9px}
+  .hb .tr{grid-column:1/-1;order:3;height:10px;margin-top:1px}
+  .hb.s .tr{height:7px}
+  .viz-grid,.road{grid-template-columns:1fr}
+  .vstat div{flex:1 1 88px;min-width:0}
+  .sc-metrics{grid-template-columns:1fr}
+  .m-value{font-size:18px}
+  table{font-size:12.8px}
+  th,td{padding:6px 8px}
+}
+/* —— 问题脑图 —— */
+.iss-stage{position:relative;max-width:960px;margin-top:2px}
+#issWires{position:absolute;left:0;top:0;pointer-events:none}
+.iss-root{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:128px;
+  background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 8px;text-align:center;z-index:2}
+.iss-root b{font-size:14px;display:block}
+.iss-root i{font-style:normal;font-size:12px;color:var(--sub);background:var(--line2);
+  border-radius:9px;padding:1px 8px;display:inline-block;margin-top:4px}
+.iss-cols{margin-left:158px;display:flex;flex-direction:column;gap:20px;position:relative;z-index:2;padding:6px 0}
+.iss-row{display:flex;align-items:center;gap:36px}
+.iss-pill{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:12.8px;font-weight:700;
+  padding:6px 12px;border-radius:15px;cursor:pointer;user-select:none;white-space:nowrap}
+.iss-pill:hover{filter:brightness(1.1)}
+.iss-fold{font-weight:400;width:14px;text-align:center}
+.iss-n{background:rgba(255,255,255,.28);border-radius:8px;padding:0 6px;font-size:11.5px}
+.iss-leaves{display:flex;flex-direction:column;gap:8px}
+.iss-leaf{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;min-width:210px}
+.iss-leaf:hover{border-color:#C9CFD8;background:#FAFBFC}
+.iss-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.iss-badge{margin-left:auto;font-size:11.5px;border-radius:9px;padding:0 7px;flex:none}
+.iss-badge.b-r{background:#FBEDEB;color:#A93226}
+.iss-badge.b-y{background:var(--amber-soft);color:var(--amber)}
+.iss-badge.b-g{background:var(--line2);color:var(--sub)}
+.iss-done{font-size:12px;color:#8A93A3}
+.iss-tip{position:absolute;z-index:9;max-width:280px;background:var(--ink);color:#fff;font-size:12px;
+  line-height:1.55;border-radius:8px;padding:8px 10px;display:none;pointer-events:none}
+.iss-empty{border:2px dashed var(--line);border-radius:12px;padding:40px 20px;text-align:center;
+  color:var(--sub);font-size:13px;line-height:1.9;margin-top:8px}
+.iss-empty .big{font-size:14.5px;font-weight:700;color:var(--ink)}
+@media(max-width:700px){
+  #issWires{display:none}
+  .iss-stage{max-width:100%}
+  .iss-root{position:static;transform:none;margin:0 0 10px;width:auto}
+  .iss-cols{margin-left:0}
+  .iss-row{flex-direction:column;align-items:flex-start;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="kicker" id="kicker">GROWTH PLATFORM · 多站点控制台</div>
+      <h1 id="siteName">加载中…</h1>
+      <div class="meta" id="siteMeta"></div>
+    </div>
+    <div class="tools" id="tools"></div>
+  </div>
+</header>
+
+<main id="app"><div class="card">正在读取平台数据…</div></main>
+
+<footer id="foot"></footer>
+<div id="toast"></div>
+
+<script>
+/* =========================================================================
+   这一版是多站点的壳：登录 → 站点总览（一堆域名）→ 单站看板。
+   数据入口只有三个：
+     GET  /api/session   我登录了吗 / 还没设口令吗
+     GET  /api/overview  平台级：有哪些站点、各自什么状况
+     GET  /api/state     单站级：一个域名的全部细节
+     POST /api/action    写动作（含 site.add）
+   这些接口读写的就是 growth-platform/ 下的 sites/ data/ jobs/ ——
+   界面、CLI、智能体 skill 三条路走的是同一份数据。
+   ========================================================================= */
+const S = { auth: null, ov: null, st: null, site: null, markets: null, busy: false, newMarkets: ['cn'] };
+
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = { error: '服务返回了非 JSON 内容（HTTP ' + r.status + '）' }; }
+  if (!r.ok || j.error) { const e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; e.auth = j.auth_required; throw e; }
+  return j;
+}
+
+function toast(msg, bad) {
+  const d = document.createElement('div');
+  d.className = 'tst' + (bad ? ' bad' : '');
+  d.textContent = msg;
+  document.getElementById('toast').appendChild(d);
+  setTimeout(() => d.remove(), 4400);
+}
+
+function head(kicker, title, meta, toolsHtml) {
+  document.getElementById('kicker').textContent = kicker;
+  document.getElementById('siteName').textContent = title;
+  document.getElementById('siteMeta').textContent = meta || '';
+  document.getElementById('tools').innerHTML = toolsHtml || '';
+}
+
+/* ---------------------------------- 启动与路由 ---------------------------------- */
+async function boot() {
+  try {
+    S.auth = await api('/api/session');
+  } catch (e) {
+    document.getElementById('app').innerHTML =
+      '<div class="card err"><b>连不上控制台服务。</b><p class="hint">确认服务在跑：' +
+      '<code>python growth-platform/engine/gp.py serve</code></p></div>';
+    return;
+  }
+  if (S.auth.need_setup && !S.auth.authed) return renderSetup();
+  if (!S.auth.authed) return renderLogin();
+  route();
+}
+
+function route() {
+  const h = location.hash || '#/';
+  const m = h.match(/^#\/site\/(.+)$/);
+  if (m) { S.site = decodeURIComponent(m[1]); loadSite(); }
+  else { S.site = null; loadOverview(); }
+}
+window.addEventListener('hashchange', route);
+
+function go(hash) { location.hash = hash; }
+
+/* ---------------------------------- 口令门 ---------------------------------- */
+function gateShell(inner) {
+  head('GROWTH PLATFORM', '多站点增长控制台', '', '');
+  document.getElementById('app').innerHTML = '<div class="gate-wrap">' + inner + '</div>';
+  document.getElementById('foot').innerHTML = '';
+}
+
+function renderLogin(msg) {
+  gateShell(
+    '<div class="gate"><div class="kicker">GROWTH PLATFORM</div>' +
+    '<h1>登录控制台</h1>' +
+    '<p class="hint">这是你自己的运营平台。输一次口令，之后 30 天免登录' +
+    (S.auth.local ? '（本机访问本来免登录，现在是要求登录的模式）' : '') + '。</p>' +
+    (msg ? '<p class="risk">' + esc(msg) + '</p>' : '') +
+    '<div style="margin:12px 0 4px"><label>访问口令</label>' +
+    '<input class="in" id="pw" type="password" autofocus onkeydown="if(event.key===\'Enter\')doLogin(this)"></div>' +
+    '<div style="margin-top:14px"><button class="btn primary" onclick="doLogin(this)">登录</button></div>' +
+    '<p class="meta" style="margin-top:14px">口令存在 <code>growth-platform/config/auth.json</code>，' +
+    '忘了就在服务器上跑 <code>gp.py passwd</code> 重设。</p></div>');
+  const f = document.getElementById('pw'); if (f) f.focus();
+}
+
+function renderSetup() {
+  gateShell(
+    '<div class="gate"><div class="kicker">GROWTH PLATFORM · 首次使用</div>' +
+    '<h1>设一个访问口令</h1>' +
+    '<p class="hint">这个平台将来要挂在 <code>track.你的域名</code> 上，面板里有站点策略、台账和报告，' +
+    '所以需要一道门。只给你自己用——一个口令就够，不用注册账号。</p>' +
+    '<div style="margin:10px 0 0"><label>口令（至少 6 位）</label>' +
+    '<input class="in" id="pw1" type="password" autofocus></div>' +
+    '<div style="margin:10px 0 0"><label>再输一次</label>' +
+    '<input class="in" id="pw2" type="password" onkeydown="if(event.key===\'Enter\')doSetup(this)"></div>' +
+    '<div style="margin-top:14px"><button class="btn primary" onclick="doSetup(this)">设置并登录</button>' +
+    '<button class="btn ghost" style="margin-left:8px" onclick="boot()">稍后再说</button></div>' +
+    '<p class="meta" style="margin-top:14px">本机访问默认免登录，方便你自己用；一旦对外提供服务（<code>--host 0.0.0.0</code>）' +
+    '就一律要求登录。想本机也要登录：<code>gp.py passwd --local-bypass off</code></p></div>');
+}
+
+async function doLogin(btn) {
+  const pw = (document.getElementById('pw') || {}).value || '';
+  if (!pw) { toast('先填口令', true); return; }
+  if (btn) { btn.disabled = true; btn.textContent = '登录中…'; }
+  try {
+    await api('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw }) });
+    toast('已登录');
+    await boot();
+  } catch (e) {
+    renderLogin(e.message);
+    toast('登录失败：' + e.message, true);
+  }
+}
+
+async function doSetup(btn) {
+  const a = (document.getElementById('pw1') || {}).value || '';
+  const b = (document.getElementById('pw2') || {}).value || '';
+  if (a.length < 6) { toast('口令至少 6 位', true); return; }
+  if (a !== b) { toast('两次输入不一致', true); return; }
+  if (btn) { btn.disabled = true; btn.textContent = '设置中…'; }
+  try {
+    await api('/api/auth/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: a }) });
+    toast('口令已设置');
+    await boot();
+  } catch (e) {
+    toast('设置失败：' + e.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = '设置并登录'; }
+  }
+}
+
+async function logout() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch (e) { /* 忽略 */ }
+  location.hash = '#/';
+  S.ov = S.st = null;
+  await boot();
+}
+
+/* ---------------------------------- 站点总览 ---------------------------------- */
+async function loadOverview() {
+  head('GROWTH PLATFORM · 多站点控制台', S.auth.local ? '站点总览（本机）' : '站点总览', '所有站点共用一个数据源', '');
+  document.getElementById('app').innerHTML = '<div class="card">正在读取站点数据…</div>';
+  try {
+    S.ov = await api('/api/overview');
+    document.getElementById('siteName').textContent = '我管理的站点（' + S.ov.sites.length + '）';
+    document.getElementById('siteMeta').textContent =
+      '数据源 growth-platform/data/ · ' + S.ov.today +
+      (S.auth.local ? ' · 本机访问' : ' · 已登录');
+    document.getElementById('tools').innerHTML =
+      '<button class="btn" onclick="loadOverview()">刷新</button>' +
+      '<button class="btn" onclick="console2()">生成离线总览</button>' +
+      (S.auth.local && S.auth.local_bypass ? '' : '<button class="btn ghost" onclick="logout()">退出登录</button>');
+    document.getElementById('app').innerHTML = overviewHtml(S.ov);
+    document.getElementById('foot').innerHTML =
+      '平台是独立的一套：站点档案在 <code>sites/</code>、市场打法在 <code>markets/</code>、' +
+      '台账与快照在 <code>data/</code>、定时任务在 <code>jobs/</code>。' +
+      '界面、命令行、对话 skill 读写同一份数据，整体可以搬走或做版本管理。';
+  } catch (e) {
+    if (e.auth) { S.auth.authed = false; return renderLogin('会话已过期，请重新登录'); }
+    document.getElementById('app').innerHTML = '<div class="card err"><b>读取失败：</b>' + esc(e.message) + '</div>';
+  }
+}
+
+function overviewHtml(ov) {
+  const j = ov.jobs_summary || {};
+  const bar = '<div class="platform-bar">' +
+    '<b>' + ov.sites.length + '</b> 个站点' +
+    '<span class="sep">|</span>定时任务 <b>' + j.total + '</b> 个（全自动 ' + j.auto + ' · 半自动 ' + j.semi +
+    ' · 纯人工 ' + j.manual + '）' +
+    (j.overdue ? '<span class="tag bad">逾期 ' + j.overdue + '</span>' : '<span class="tag good">无逾期</span>') +
+    '<span class="sep">|</span>渠道库 <b>' + ov.channels_count + '</b> 个' +
+    '<span class="sep">|</span>可用 skill <b>' + (ov.skills || []).length + '</b> 个' +
+    '<span style="flex:1"></span>' +
+    '<span class="meta">' + esc(ov.today) + '</span></div>';
+
+  const cards = (ov.sites || []).map(siteCardHtml).join('') +
+    '<div class="sitecard new" onclick="showAddForm()"><div style="font-size:26px">＋</div>' +
+    '<b>添加站点</b><div class="meta">填域名 / 目标市场就行，其余自动生成</div></div>';
+
+  return bar +
+    '<div class="site-grid">' + cards + '</div>' +
+    addFormHtml(ov) +
+    accountHtml(ov) +
+    deployHtml() +
+    skillsHtml(ov.skills || []);
+}
+
+function siteCardHtml(c) {
+  const m = c.metrics || {};
+  const fresh = c.audit_date === c.today;
+  const cls = c.warn.length === 0 ? 'ok' : 'warn';
+  const kv = [
+    ['站内可引用', m.sitemap_urls == null ? '未审计' : m.sitemap_urls + ' 页 / FAQ ' + m.faq_pages],
+    ['内链', m.orphans == null ? '未审计' : '孤岛 ' + m.orphans + ' · 深 ' + m.max_depth],
+    ['实体信号', 'sameAs ' + (m.sameas == null ? '—' : m.sameas) + ' / 建档 ' + (m.profiles_live == null ? '—' : m.profiles_live)],
+    ['内容台账', '已发 ' + (m.content_published == null ? '—' : m.content_published) + ' · 外链生效 ' + (m.watch_live == null ? '—' : m.watch_live)]
+  ].map(([k, v]) => '<div><span>' + esc(k) + '</span><br><b>' + esc(v) + '</b></div>').join('');
+
+  const warn = c.warn.length
+    ? '<ul class="sc-warn">' + c.warn.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>'
+    : '<p class="meta" style="color:var(--green);margin:0">当前没有告警项</p>';
+  const nx = c.next_step
+    ? '<p class="meta" style="margin:0">下一步：<b>' + esc(c.next_step.title) + '</b>' +
+      (c.next_step.weight === 'critical' ? ' <span class="tag crit">关键路径</span>' : '') + '</p>'
+    : '';
+  // 三条产线的一眼进度：内容框架 / 内链 / 外链，点进看板看细节
+  const fw = c.framework || {};
+  const fwHtml = [['内容框架', fw.content], ['内链', fw.link], ['外链/提及', fw.watch]]
+    .map(([k, v]) => {
+      v = v || {};
+      const health = v.pct >= 100 ? 'good' : (v.pct > 0 ? 'warn' : 'bad');
+      return hbar(k, 0, 0, { small: true, pct: v.pct || 0, value: (v.pct || 0) + '%', health: health });
+    }).join('');
+  // AI 可见性单独一条置顶：它是最终目标，排在三条产线之前
+  const ai = c.ai || {};
+  const aiPct = ai.score == null ? 0 : ai.score;
+  const aiHealth = ai.score == null ? 'bad' : ai.score >= 60 ? 'good' : ai.score > 0 ? 'warn' : 'bad';
+  const aiVal = ai.score == null
+    ? (ai.ready ? '未探测（可跑）' : '未探测')
+    : ('综合 ' + ai.score + ' · 认识 ' + (ai.recognize_rate == null ? '—' : Math.round(ai.recognize_rate * 100) + '%') +
+       ' · 推荐 ' + (ai.recommend_rate == null ? '—' : Math.round(ai.recommend_rate * 100) + '%'));
+  const aiHtml = '<div class="ai-strip">' +
+    '<div class="ai-strip-h">AI 可见性' +
+    (ai.denied ? '<span class="tag bad">' + ai.denied + ' 条明说不知道你</span>' : '') +
+    (ai.last ? '<span class="tag">' + esc(ai.last) + '</span>' : '') + '</div>' +
+    hbar('综合分', 0, 0, { small: true, pct: aiPct, value: aiVal, health: aiHealth }) + '</div>';
+  // 页面性能与 AI 可见性并列置顶：一个决定「客户能不能找到你」，一个决定「找到后留不留得住」
+  const pf = c.perf || {};
+  const pfHealth = pf.avg == null ? 'bad'
+    : (pf.avg >= (pf.budget_good || 90) ? 'good' : (pf.avg >= 50 ? 'warn' : 'bad'));
+  const pfVal = pf.avg == null
+    ? (pf.ready ? '未测（可跑）' : '未配密钥')
+    : ('均值 ' + pf.avg + ' · 最差 ' + pf.worst + ' · ' + pf.pages + ' 页手机版');
+  const pfHtml = '<div class="ai-strip pf-strip">' +
+    '<div class="ai-strip-h">PageSpeed 性能' +
+    (pf.worst != null && pf.worst < 50 ? '<span class="tag bad">最差 ' + pf.worst + ' 分</span>' : '') +
+    (pf.last ? '<span class="tag">' + esc(pf.last) + '</span>' : '') + '</div>' +
+    hbar('性能分', 0, 0, { small: true, pct: pf.pct || 0, value: pfVal, health: pfHealth }) + '</div>';
+  // 关键词排名：总览卡只报「进了几个」，细节进看板
+  const sp = c.serp || {};
+  const spIn100 = e => (sp.top100 || {})[e] || 0, spTop10 = e => (sp.top10 || {})[e] || 0;
+  const spHit = spIn100('google') + spIn100('bing') + spIn100('baidu');
+  const spHealth = !sp.last ? '' : (sp.abnormal ? 'warn' : (spHit ? 'good' : ''));
+  const spVal = !sp.kws ? '还没配监控词'
+    : (!sp.last ? '等第一轮'
+      : ('进前100 G' + spIn100('google') + ' / Bing' + spIn100('bing') + ' / B' + spIn100('baidu') +
+         ' · 首页 G' + spTop10('google') + ' / Bing' + spTop10('bing') + ' / B' + spTop10('baidu') +
+         '（' + sp.kws + ' 词）'));
+  const spHtml = '<div class="ai-strip pf-strip">' +
+    '<div class="ai-strip-h">关键词排名' +
+    (sp.abnormal ? '<span class="tag bad">异常 ' + sp.abnormal + ' 次</span>' : '') +
+    (sp.last ? '<span class="tag">' + esc(sp.last) + '</span>' : '') + '</div>' +
+    hbar('排名', 0, 0, { small: true, pct: 0, value: spVal, health: spHealth }) + '</div>';
+  return '<div class="sitecard ' + cls + '">' +
+    '<div class="sc-head"><b>' + esc(c.name) + '</b><span class="meta">' + esc(c.domain) + '</span>' +
+      (fresh ? '<span class="tag good">今日已审计</span>' : '<span class="tag warn">审计 ' + esc(c.audit_date || '未做') + '</span>') +
+      '<span class="tag">' + esc(c.markets_name) + '</span>' +
+      '<span class="tag">阶段 ' + esc(c.stage || '—') + '</span></div>' +
+    '<div class="sc-metrics">' + kv + '</div>' +
+    '<div class="bar"><i style="width:' + (c.plan.pct || 0) + '%"></i></div>' +
+    '<div class="meta">执行进度 ' + c.plan.done + ' / ' + c.plan.total + ' 步 · 任务 ' + c.jobs.total +
+      ' 个' + (c.jobs.overdue ? '（<b style="color:var(--red)">逾期 ' + c.jobs.overdue + '</b>）' : '') + '</div>' +
+    aiHtml +
+    pfHtml +
+    spHtml +
+    '<div style="margin:2px 0 2px">' + fwHtml + '</div>' +
+    nx + warn +
+    '<div class="sc-actions">' +
+      '<a class="btn primary" href="#/site/' + encodeURIComponent(c.domain) + '">进入看板</a>' +
+      '<button class="btn" onclick="quickAudit(\'' + esc(c.domain) + '\',this)">' +
+        (c.audit_date ? '重新审计' : '首次审计') + '</button>' +
+      '<button class="btn ghost" onclick="quickPlan(\'' + esc(c.domain) + '\',this)">生成计划</button>' +
+    '</div></div>';
+}
+
+function addFormHtml(ov) {
+  const mkOpts = (ov.markets_all || ['cn', 'intl']).map(m =>
+    '<button class="chip' + (S.newMarkets.indexOf(m) >= 0 ? ' on' : '') + '" data-m="' + esc(m) +
+    '" onclick="toggleNewMarket(this)">' + (m === 'cn' ? '国内' : m === 'intl' ? '国外' : esc(m)) + '</button>').join(' ');
+  return '<section class="card" id="addCard"><div class="card-head"><h2>添加站点</h2>' +
+    '<span class="meta">加完就能审计、生成计划、管台账</span></div>' +
+    '<p class="hint">平台不关心你有几个站。加进来只需要三样：它是谁（域名 / 名字）、面向哪个市场（决定生成哪套计划）、' +
+    '以及一句它是做什么的。剩下的档案字段（内容框架、内联规则、达标线）用模板默认值，之后随时改。</p>' +
+    '<div class="form-grid">' +
+      '<div><label>域名 *</label><input class="in" id="n-domain" placeholder="newsite.com（只填域名，不用带 https）"></div>' +
+      '<div><label>站点名 *</label><input class="in" id="n-name" placeholder="例：某某机械官网"></div>' +
+      '<div><label>正式地址（可留空，默认 https://域名）</label><input class="in" id="n-base" placeholder="https://www.newsite.com"></div>' +
+      '<div><label>品牌英文名（做国外市场时用）</label><input class="in" id="n-brand-en" placeholder="Newsite Machinery"></div>' +
+      '<div class="full"><label>目标市场 * （可多选，顺序即优先级：先做的排前面）</label><div style="margin-top:4px">' + mkOpts + '</div></div>' +
+      '<div class="full"><label>一句说明：这个站做什么的、客户是谁、有什么不能碰的红线</label>' +
+        '<input class="in" id="n-notes" placeholder="例：小型包装机械，客户是海外经销商；不用夸张数据，不编客户案例"></div>' +
+    '</div>' +
+    '<button class="btn primary" onclick="addSite(this)">加入平台</button>' +
+    '<button class="btn ghost" style="margin-left:8px" onclick="document.getElementById(\'addCard\').scrollIntoView({behavior:\'smooth\'})">' +
+      '先看看要填什么</button>' +
+    '<p class="meta" style="margin:10px 0 0">也可以让智能体加：直接说「把 xxx.com 加进增长平台，先做国内」。' +
+    '命令行等价操作：<code>gp.py site-add --domain newsite.com --name "站名" --markets cn</code></p>' +
+    '</section>';
+}
+
+function toggleNewMarket(btn) {
+  const m = btn.dataset.m;
+  const i = S.newMarkets.indexOf(m);
+  if (i >= 0) S.newMarkets.splice(i, 1); else S.newMarkets.push(m);
+  btn.classList.toggle('on', S.newMarkets.indexOf(m) >= 0);
+}
+
+async function addSite(btn) {
+  const dom = (document.getElementById('n-domain') || {}).value.trim();
+  const nm = (document.getElementById('n-name') || {}).value.trim();
+  if (!dom) { toast('先填域名', true); return; }
+  if (!nm) { toast('先填站点名', true); return; }
+  if (!S.newMarkets.length) { toast('至少选一个目标市场', true); return; }
+  // 市场顺序按 chip 上的顺序（先国内后国外），这里按页面里的显示顺序排
+  const order = [...document.querySelectorAll('#addCard .chip')].map(b => b.dataset.m);
+  const mk = order.filter(m => S.newMarkets.indexOf(m) >= 0).join(',');
+  if (btn) { btn.disabled = true; btn.textContent = '添加中…'; }
+  try {
+    const r = await api('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'site.add', domain: dom, name: nm,
+        base: (document.getElementById('n-base') || {}).value.trim(),
+        markets: mk, brand_en: (document.getElementById('n-brand-en') || {}).value.trim(),
+        notes: (document.getElementById('n-notes') || {}).value.trim() }) });
+    toast(r.message || '已加入');
+    ['n-domain', 'n-name', 'n-base', 'n-brand-en', 'n-notes'].forEach(id => {
+      const e = document.getElementById(id); if (e) e.value = '';
+    });
+    await loadOverview();
+  } catch (e) {
+    toast('添加失败：' + e.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = '加入平台'; }
+  }
+}
+
+function showAddForm() {
+  const el = document.getElementById('addCard');
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const f = document.getElementById('n-domain'); if (f) f.focus(); }
+}
+
+function accountHtml(ov) {
+  return '<section class="card"><div class="card-head"><h2>账号与访问</h2>' +
+    '<span class="meta">当下就你一个人用：一个口令，没有用户体系</span></div>' +
+    '<p class="hint">口令存在 <code>growth-platform/config/auth.json</code>（哈希存储），登录后发一个 30 天的 cookie。' +
+    '<b>本机访问</b>：' + (S.auth.local_bypass ? '免登录，直接用' : '也要登录') +
+    '　<b>对外访问</b>（挂到 track 子域）：一律要求登录，未登录拿不到任何数据接口与报告文件。</p>' +
+    '<div class="meta">当前会话 ' + (ov.platform ? '' : '') + (S.auth.sessions || 0) + ' 个 · 口令更新于 ' +
+      esc(S.auth.password_updated || '—') + ' · 运行模式：' + (S.auth.local ? '本机' : '对外') + '</div>' +
+    '<div style="margin-top:10px">' +
+      '<button class="btn" onclick="logout()">退出登录</button>' +
+      '<span class="meta" style="margin-left:10px">改口令：<code>gp.py passwd</code>（在服务器终端跑，改完所有旧登录失效）</span>' +
+    '</div></section>';
+}
+
+function deployHtml() {
+  return '<section class="card"><div class="card-head"><h2>它是独立系统，将来怎么挂到主站上</h2></div>' +
+    '<p class="hint">平台和站点本身是分开的两套东西：站点在哪个域名、市场是国内还是国外，都只是平台里的一条档案。' +
+    '将来把它放到 <code>track.主域</code> 上，在主站放一个按钮跳过来即可，站点一个都不用改。</p>' +
+    '<div class="tbl-wrap"><table><tr><th>步骤</th><th>做什么</th><th>在哪做</th></tr>' +
+    '<tr><td>1</td><td>解析 <code>track.mk-service.cn</code> 到服务器 IP</td><td>阿里云 DNS</td></tr>' +
+    '<tr><td>2</td><td>申请该子域的免费 HTTPS 证书（同一主域备案已覆盖子域，不必单独备案）</td><td>阿里云 SSL</td></tr>' +
+    '<tr><td>3</td><td>服务以 <code>--host 0.0.0.0</code> 启动，只给反代访问，不对公网开端口</td><td>服务器</td></tr>' +
+    '<tr><td>4</td><td>nginx 反代到本机端口，配置与命令见 <code>growth-platform/deploy/</code></td><td>服务器</td></tr>' +
+    '<tr><td>5</td><td>主站加一个入口按钮（<code>www.mk-service.cn</code> 上）</td><td>主站源码 mk-site</td></tr>' +
+    '</table></div>' +
+    '<p class="meta">注意：这个子域上<b>不收款、不卖东西</b>，只是你自己的运营面板 —— 这样走个人非经营性备案就够；' +
+    '一旦上面收钱，性质就变了，需要 ICP 经营许可证（企业主体才能办）。</p></section>';
+}
+
+function skillsHtml(sk) {
+  if (!sk.length) return '';
+  return '<section class="card"><div class="card-head"><h2>可用能力（skill）</h2>' +
+    '<span class="meta">' + sk.length + ' 个 · 自动扫描，不用手工维护</span></div>' +
+    '<p class="hint">在对话里说需求，智能体会自己挑合适的 skill；要让某个站点做什么，直接说域名即可。' +
+    '不接智能体也能用——界面按钮和命令行功能是完整的。</p>' +
+    '<div class="tbl-wrap"><table><tr><th>skill</th><th>来源</th><th>说明</th></tr>' +
+    sk.map(s => '<tr><td><code>' + esc(s.display || s.name) + '</code></td><td>' + esc(s.source) +
+      '</td><td>' + esc(s.desc) + '</td></tr>').join('') +
+    '</table></div></section>';
+}
+
+async function quickAudit(dom, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '抓取中…'; }
+  try {
+    const r = await api('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'audit', site: dom }) });
+    toast(r.message || '审计完成');
+    await loadOverview();
+  } catch (e) {
+    toast('审计失败：' + e.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = '重新审计'; }
+  }
+}
+
+async function quickPlan(dom, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
+  try {
+    const r = await api('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'plan', site: dom }) });
+    toast(r.message || '计划已生成');
+    if (r.file) window.open(r.file, '_blank');
+    await loadOverview();
+  } catch (e) {
+    toast('生成失败：' + e.message, true);
+    if (btn) { btn.disabled = false; btn.textContent = '生成计划'; }
+  }
+}
+
+async function console2() {
+  try {
+    const r = await api('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'console' }) });
+    toast(r.message || '已生成');
+    if (r.file) window.open(r.file, '_blank');
+  } catch (e) { toast('失败：' + e.message, true); }
+}
+
+/* ---------------------------------- 单站看板 ---------------------------------- */
+const CH = { 0: null };
+
+function uiSnapshot() {
+  return { y: window.scrollY,
+    open: [...document.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.dataset.k) };
+}
+function uiRestore(s) {
+  if (!s) return;
+  s.open.forEach(k => { const d = document.querySelector('details[data-k="' + k + '"]'); if (d) d.open = true; });
+  window.scrollTo(0, s.y);
+}
+
+async function loadSite(keepScroll = true) {
+  const snap = keepScroll ? uiSnapshot() : null;
+  const q = new URLSearchParams();
+  if (S.site) q.set('site', S.site);
+  if (S.markets) q.set('markets', S.markets);
+  try {
+    S.st = await api('/api/state?' + q.toString());
+    S.site = S.st.domain;
+    renderSite();
+    uiRestore(snap);
+  } catch (e) {
+    if (e.auth) { S.auth.authed = false; return renderLogin('会话已过期，请重新登录'); }
+    document.getElementById('app').innerHTML =
+      '<div class="card err"><b>加载失败：</b>' + esc(e.message) +
+      '<p class="hint"><a href="#/">← 返回站点总览</a></p></div>';
+  }
+}
+
+async function act(action, payload, btn) {
+  if (S.busy) return false;
+  S.busy = true;
+  const label = btn ? btn.innerHTML : null;
+  if (btn) { btn.disabled = true; btn.innerHTML = '处理中…'; }
+  try {
+    const r = await api('/api/action', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action: action, site: S.site }, payload || {}))
+    });
+    toast(r.message || '已完成');
+    if (r.file) window.open(r.file, '_blank');
+    await loadSite();
+    return true;
+  } catch (e) {
+    toast('失败：' + e.message, true);
+    if (btn) { btn.disabled = false; btn.innerHTML = label; }
+    return false;
+  } finally { S.busy = false; }
+}
+
+function toggleStep(id, done) { act('step.toggle', { id: id, done: done }); }
+function setMarket(m) { S.markets = m; loadSite(false); }
+function refresh() { loadSite(); }
+function copyCmd(btn) {
+  const t = btn.getAttribute('data-cmd');
+  navigator.clipboard.writeText(t).then(
+    () => toast('已复制：' + t), () => toast('复制失败，请手动选择命令', true));
+}
+
+/* =========================================================================
+   可视化组件：横向条 / 堆叠条 / 图例 / 规格清单
+   纯 DOM + CSS，不用图表库 —— 手机上不会横向溢出，离线也能看。
+   ========================================================================= */
+const SCOLOR = { live: '#1E7A4B', manual_check: '#946200', planned: '#C9CFD8',
+  dead: '#A93226', unreachable: '#A93226', exists_no_mention: '#A93226' };
+
+function hbar(label, have, target, o) {
+  o = o || {};
+  const pct = o.pct != null ? o.pct
+    : (target ? Math.round(have / target * 100) : (have ? 100 : 0));
+  const w = Math.max(0, Math.min(100, pct));
+  return '<div class="hb' + (o.small ? ' s' : '') + (o.health ? ' ' + o.health : '') + '">' +
+    '<span class="nm">' + esc(label) + '</span>' +
+    '<span class="tr"><i style="width:' + w + '%"></i></span>' +
+    '<span class="vl">' + esc(o.value != null ? o.value : (have + ' / ' + target)) + '</span></div>';
+}
+
+function stackBar(total, segs) {
+  const body = (!total || !segs.length)
+    ? '<span style="width:100%;background:var(--line2)"></span>'
+    : segs.map(s => '<span style="width:' + (s.count / total * 100) + '%;background:' +
+        (SCOLOR[s.state] || '#C9CFD8') + '" title="' + esc(s.label + ' ' + s.count) + '"></span>').join('');
+  return '<div class="stk">' + body + '</div>';
+}
+
+function legend(segs, total) {
+  if (!segs.length) return '';
+  return '<div class="lg">' + segs.map(s =>
+    '<span><i style="background:' + (SCOLOR[s.state] || '#C9CFD8') + '"></i>' +
+    esc(s.label) + ' ' + s.count + (total ? '（' + Math.round(s.count / total * 100) + '%）' : '') + '</span>'
+  ).join('') + '</div>';
+}
+
+const sec = (id, html) => html ? '<div id="sec-' + id + '">' + html + '</div>' : '';
+
+/* =================== ⓪ AI 可见性（占比最重的一块，放最前面） =================== */
+const pctTxt = v => v == null ? '—' : Math.round(v * 100) + '%';
+const AIPOS = { '开头': '回答开头', '中段': '回答中段', '末尾': '回答末尾' };
+
+function aiRing(score, label, emptyLabel, cut) {
+  const v = score == null ? 0 : Math.max(0, Math.min(100, score));
+  const R = 46, C = 2 * Math.PI * R, on = C * v / 100;
+  // 阈值按场景不同：AI 综合分 60 分就算好，Lighthouse 分数 90 才算好。不给就按 AI 口径。
+  const g = (cut && cut[0] != null) ? cut[0] : 60, w = (cut && cut[1] != null) ? cut[1] : 25;
+  const col = score == null ? '#C9CFD8' : v >= g ? '#1E7A4B' : v >= w ? '#946200' : '#A93226';
+  return '<div class="ai-ring"><svg viewBox="0 0 112 112" width="112" height="112">' +
+    '<circle cx="56" cy="56" r="46" fill="none" stroke="#E9EDF2" stroke-width="11"/>' +
+    '<circle cx="56" cy="56" r="46" fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round" ' +
+    'stroke-dasharray="' + on.toFixed(1) + ' ' + (C - on).toFixed(1) + '"/></svg>' +
+    '<div class="val"><b style="color:' + col + '">' + (score == null ? '—' : score) + '</b>' +
+    '<span>' + (score == null ? (emptyLabel || '未探测') : (label || '综合分')) + '</span></div></div>';
+}
+
+function aiSpark(trend) {
+  const pts = (trend || []).filter(t => t.rate != null);
+  if (pts.length < 2) return '';
+  const W = 620, H = 62;
+  const line = pts.map((p, i) => {
+    const x = pts.length === 1 ? W / 2 : i / (pts.length - 1) * W;
+    const y = H - 8 - p.rate * (H - 18);
+    return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }).join(' ');
+  const last = pts[pts.length - 1];
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<path d="' + line + '" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/>' +
+    pts.map((p, i) => {
+      const x = i / (pts.length - 1) * W, y = H - 8 - p.rate * (H - 18);
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="var(--blue)"><title>' +
+        esc(p.ts + ' ' + (p.engine_name || '') + ' ' + Math.round(p.rate * 100) + '%') + '</title></circle>';
+    }).join('') + '</svg>' +
+    '<p class="meta" style="margin:0">共 ' + pts.length + ' 个探测点 · 最新 ' + esc(last.ts) +
+    '：' + pctTxt(last.rate) + '</p>';
+}
+
+function aiEngineCard(e) {
+  const cls = { ready: 'on', manual: 'manual', no_key: 'nokey' }[e.status] || 'off';
+  const stl = { ready: '可自动探测', manual: '只能人工问', no_key: '缺密钥', off: '已停用' }[e.status] || e.status;
+  const tagc = e.status === 'ready' ? 'good' : e.status === 'manual' ? 'warn' : '';
+  let body;
+  if (e.last_ts) {
+    body = '<div class="row"><span><i>认识度</i> <b>' + pctTxt(e.recognize_rate) + '</b></span>' +
+      '<span><i>推荐度</i> <b>' + pctTxt(e.recommend_rate) + '</b></span></div>' +
+      '<p class="meta" style="margin:7px 0 0">' + esc(e.last_ts) + ' · ' + esc(e.last_by || '—') +
+      ' · 回答成功 ' + (e.ok || 0) + '/' + (e.asked || 0) +
+      (e.disclaimer ? ' · <b style="color:var(--red)">' + e.disclaimer + ' 条明说不知道</b>' : '') + '</p>';
+  } else if (e.status === 'no_key') {
+    body = '<p class="meta" style="margin:6px 0 0">在 <code>config/ai-keys.json</code> 补 <code>' +
+      esc(e.id) + '</code> 即可启用</p>';
+  } else if (e.status === 'manual') {
+    body = '<p class="meta" style="margin:6px 0 0">登录网页版人工问，结果登记进同一套台账</p>';
+  } else {
+    body = '<p class="meta" style="margin:6px 0 0">未探测</p>';
+  }
+  const mk = (e.site_markets || [])[0] || '';
+  const btns = '<div class="mkbtns">' +
+    (e.status === 'ready'
+      ? '<button class="btn" onclick="act(\'ai.probe\',{engine:\'' + e.id + '\'},this)">跑一轮探测</button>' : '') +
+    (e.status === 'manual' && mk
+      ? '<button class="btn ghost" onclick="openMark(\'' + e.id + '\',\'' + mk + '\')">登记结果</button>' : '') +
+    (e.manual_url ? '<a class="btn ghost" href="' + esc(e.manual_url) + '" target="_blank" rel="noopener">打开</a>' : '') +
+    '</div>';
+  return '<div class="ai-eng ' + cls + '"><h4>' + esc(e.name) +
+    '<span class="tag ' + tagc + '">' + stl + '</span>' +
+    (e.model && e.status === 'ready' ? '<span class="meta">' + esc(e.model) + '</span>' : '') + '</h4>' +
+    (e.why ? '<p class="meta">' + esc(e.why) + '</p>' : '') + body + btns + '</div>';
+}
+
+function aiAnswers(av) {
+  const runs = av.last_runs || [];
+  if (!runs.length) return '';
+  return runs.map((r, ri) => '<details class="ans" data-k="ai-' + esc(r.engine) + '"><summary>' +
+    '看原文 · ' + esc(r.engine_name) + '（' + esc(r.market) + '）' +
+    (r.model ? ' · ' + esc(r.model) : '') + ' · ' + esc(r.ts || '') +
+    (r.source === 'manual' ? ' · 人工登记' : '') + '</summary>' +
+    (r.results || []).map(x => {
+      const ev = [];
+      if (x.cross_alias && x.cross_alias.length) ev.push('交叉命中 ' + x.cross_alias.join('、'));
+      if (x.terms_hit && x.terms_hit.length) ev.push('业务词 ' + x.terms_hit.join('、'));
+      if (x.position) ev.push(AIPOS[x.position] || x.position);
+      if (x.echoed) ev.push('命中全部来自问题复述');
+      if (x.disclaimer) ev.push('否定语「' + x.disclaimer + '」');
+      const verdict = x.error ? '<span class="tag bad">调用失败</span>'
+        : x.recognized ? '<span class="tag good">' + (x.qtype === 'brand' ? '认得，说得准' : '主动推荐') + '</span>'
+        : x.mentioned ? '<span class="tag warn">只念了名字</span>' : '<span class="tag">没提到</span>';
+      return '<div style="padding:9px 0;border-top:1px solid var(--line2)">' +
+        '<div style="font-size:12.8px;margin-bottom:5px">' +
+        '<span class="qtype ' + (x.qtype === 'brand' ? 'b' : 'c') + '">' +
+        (x.qtype === 'brand' ? '品牌' : '品类') + '</span>' + esc(x.question) + ' ' + verdict + '</div>' +
+        (ev.length ? '<p class="meta" style="margin:0 0 5px">判定依据：' + esc(ev.join(' · ')) + '</p>' : '') +
+        (x.error ? '<p class="meta" style="color:var(--red);margin:0">' + esc(x.error) + '</p>' : '') +
+        (x.answer ? '<pre>' + esc(x.answer) + '</pre>' : '') +
+        (x.note ? '<p class="meta" style="margin:6px 0 0">人工备注：' + esc(x.note) + '</p>' : '') +
+        '</div>';
+    }).join('') + '</details>').join('');
+}
+
+function aiPanel(st) {
+  const av = st.ai_visibility;
+  if (!av) return '';
+  const w = { ready: 0, manual: 1, no_key: 2, off: 3 };
+  const engs = (av.engines || []).slice().sort((a, b) =>
+    (w[a.status] || 9) - (w[b.status] || 9) || String(a.name).localeCompare(String(b.name)));
+  const cols = engs.filter(e => e.status !== 'off' && e.status !== 'no_key');
+  const qs = av.questions || [];
+
+  const hero = '<div class="ai-hero">' + aiRing(av.score) + '<div>' +
+    '<h3>' + (av.score == null ? '还没建立 AI 基线' : '本轮探测结果') + '</h3>' +
+    '<p class="meta">固定问法、每次真问。判定「提没提到你 / 说得准不准 / 引用了谁」，回答原文可查。</p>' +
+    '<div class="ai-kpis">' +
+    '<div class="ai-kpi' + (av.recognize_rate == null ? ' calm' : '') + '"><span class="lbl">认识度</span><b>' +
+    pctTxt(av.recognize_rate) + '</b><div class="hint">问「你是谁」时说得准 · 共 ' + (av.brand_asked || 0) +
+    ' 个品牌问法。注意：光复述你的问题不算认识。</div></div>' +
+    '<div class="ai-kpi' + (av.recommend_rate == null ? ' calm' : '') + '"><span class="lbl">推荐度</span><b>' +
+    pctTxt(av.recommend_rate) + '</b><div class="hint">问品类需求时主动提到你 · 共 ' + (av.category_asked || 0) +
+    ' 个品类问法 · 权重更高，它才带询盘</div></div></div>' +
+    '<p class="meta" style="margin-top:10px">' +
+    (av.last_run ? '最近一轮 ' + esc(av.last_run) + ' · 最近合计 ' + av.asked + ' 次问法 · 台账 ' + av.runs_count + ' 组'
+      : '台账还是空的 —— 点右侧「跑一轮探测」建立基线') +
+    ' · 可自动探测 ' + av.ready_count + ' 个引擎 · 只能人工 ' + av.manual_count + ' 个 · 缺密钥 ' + av.nokey_count + ' 个</p>' +
+    (av.denied ? '<div class="ai-note" style="background:var(--red-soft);color:var(--red)">有 ' + av.denied +
+      ' 条回答里 AI 明确说「不知道你是谁」。这是最直接的短板证据 —— 它没否定你，只是还不知道你。</div>' : '') +
+    (av.failed ? '<div class="ai-note" style="background:var(--amber-soft);color:var(--amber)">有 ' + av.failed +
+      ' 次调用失败：那是没拿到回答，<b>不等于没曝光</b>，需重跑。</div>' : '') +
+    '</div></div>';
+
+  const cards = '<div class="ai-engines">' + engs.map(aiEngineCard).join('') + '</div>';
+  const form = '<div id="ai-form-box"></div>';
+
+  const mx = (cols.length && qs.length)
+    ? '<div style="overflow-x:auto;margin-top:4px"><table class="mx"><thead><tr><th class="q">问法</th>' +
+      cols.map(e => '<th>' + esc(e.name) + '</th>').join('') + '</tr></thead><tbody>' +
+      qs.map(q => '<tr><td class="q"><span class="qtype ' + (q.qtype === 'brand' ? 'b' : 'c') + '">' +
+        (q.qtype === 'brand' ? '品牌' : '品类') + '</span>' + esc(q.question) + '</td>' +
+        cols.map(e => {
+          const c = (q.cells || {})[e.id];
+          if (!c) return '<td><span class="cell none">—</span></td>';
+          const tip = [c.src ? '来源 ' + c.src : '', c.pos ? AIPOS[c.pos] : '',
+            (c.evidence || []).length ? '证据 ' + c.evidence.join('、') : '', c.note || '']
+            .filter(Boolean).join(' · ');
+          return '<td><span class="cell ' + c.state + '" title="' + esc(tip) + '">' + esc(c.label) + '</span></td>';
+        }).join('') + '</tr>').join('') + '</tbody></table></div>' +
+      '<p class="meta" style="margin:7px 0 0">格子里的每一格都能点开下面的原文核对。红＝它明说不认识；黄＝只是念了名字；' +
+      '灰＝压根没提。品类行出现绿色，才是真正开始有人能被 AI 推荐。</p>'
+    : '<p class="meta">还没有可展示的矩阵：需要有已探测的引擎 + 站点档案里配好问法。</p>';
+
+  const maxC = Math.max(1, ...(av.citations || []).map(c => c.count));
+  const maxR = Math.max(1, ...(av.rivals || []).map(c => c.count));
+  const side = '<div class="viz-grid" style="margin-top:4px">' +
+    '<div class="vbox"><h4>AI 正在引用谁</h4>' +
+    ((av.citations || []).length
+      ? (av.citations || []).map(c => hbar(c.domain, c.count, maxC, { small: true, value: c.count + ' 次' })).join('')
+      : '<p class="meta">还没探测到引用来源。</p>') +
+    '<p class="meta" style="margin-top:7px">引用来源＝它写答案时查的地方。想让 AI 说到你，先让它顺手查得到你。</p></div>' +
+    '<div class="vbox"><h4>它在谈这行时点名了谁</h4>' +
+    ((av.rivals || []).length
+      ? (av.rivals || []).map(c => hbar(c.domain, c.count, maxR, { small: true, value: c.count + ' 次' })).join('')
+      : '<p class="meta">这一轮回答里没有出现第三方域名。（也可能是没联网，见下方引擎说明）</p>') +
+    '<p class="meta" style="margin-top:7px">对照物。这些是 AI 现在能想起的名字 —— 你的目标就是挤进这张榜。</p></div></div>';
+
+  const trend = aiSpark(av.trend);
+  const trendBox = trend
+    ? '<div class="vbox" style="margin-top:12px"><h4>排名的趋势（每次探测一个点）</h4>' + trend + '</div>'
+    : '<p class="meta" style="margin-top:10px">趋势要两次以上探测才有意义 —— 再跑一轮就能看到线。</p>';
+
+  const caves = (av.caveats || []).map(c =>
+    '<div class="ai-note"><b>' + esc(c.engine) + '</b>：' + esc(c.text) + '</div>').join('');
+  const howto = '<div class="vbox" style="margin-top:12px"><h4>这一块怎么读</h4>' +
+    '<ul class="uplist">' +
+    '<li><b>综合分</b>＝认识度 × 0.4 + 推荐度 × 0.6。推荐度权重更高，因为只有它带得来询盘。</li>' +
+    '<li><b>品牌问法</b>（问题里有你的名字）测「它认不认识你」：只有出现独立证据才算 —— 问题里没有的别名（中英名交叉）、官网域名、或 ≥2 个不在问题里的业务词。</li>' +
+    '<li><b>品类问法</b>（问题里没有你的名字）测「它会不会推荐你」：这时提到你才算数，业务词命中不算（那只能说明它在聊这个行业）。</li>' +
+    '<li><b>「明说不知道」</b>单列出来：回答里出现「我没有关于 ×× 的可靠信息」这类否定，即品牌名被写进了回答也不算认识。不加这层判断，字符串匹配会把不认识读成认识。</li>' +
+    '<li><b>模型侧 ≠ 客户端</b>：DeepSeek 直连问的是模型本身；豆包 / 元宝 / ChatGPT 网页版带检索与推荐位，只能人工问，两条线要分开看，别混成一句结论。</li>' +
+    '<li><b>不要买曝光</b>：这一块只做探测与记录。买 AI 版位、伪造提及是平台明令违规的事，做了会反噬。</li>' +
+    '</ul></div>';
+
+  return '<div class="card"><div class="card-head"><h2>AI 可见性</h2>' +
+    '<div class="tools">' +
+    '<button class="btn" onclick="act(\'ai.probe\',{},this)">跑一轮探测（全部引擎）</button>' +
+    '</div></div>' + hero + cards + form +
+    '<h3 style="margin:16px 0 0;font-size:14px">问法 × 引擎</h3>' + mx +
+    side + trendBox + caves + howto + aiAnswers(av) + '</div>';
+}
+
+/* ---------- PageSpeed 性能（第二置顶区块） ---------- */
+function pfScoreCls(v, b) {
+  if (v == null) return '';
+  const g = (b && b.score_good) || 90, w = (b && b.score_warn) || 50;
+  return v >= g ? 'good' : (v >= w ? 'warn' : 'bad');
+}
+
+function pfFmt(key, v) {
+  if (v == null) return '—';
+  if (key === 'cls') return v.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') || '0';
+  if (v >= 1000) return (v / 1000).toFixed(1) + 's';
+  return Math.round(v) + 'ms';
+}
+
+function pfLevel(key, v, b) {
+  const m = ((b || {}).metrics || {})[key] || {};
+  if (v == null || m.good == null) return 'none';
+  if (v <= m.good) return 'good';
+  if (m.poor != null && v > m.poor) return 'bad';
+  return 'warn';
+}
+
+const pfRich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+function pfScope(pf) {
+  const b = pf.budget || {};
+  const watches = (pf.watch || []).map(p => '<code>' + esc(p) + '</code>').join(' ');
+  const lines = Object.keys(b.metrics || {}).map(k => {
+    const m = b.metrics[k];
+    return '<li>' + esc(m.label || k) + '：好 ≤ ' + esc(m.good) + esc(m.unit || '') +
+      ' · 差 &gt; ' + esc(m.poor) + esc(m.unit || '') + '</li>';
+  }).join('');
+  return '<details data-k="pf-scope"><summary>监控范围与达标线（改这两个地方就行，不用改代码）</summary>' +
+    '<p class="meta" style="margin:8px 0 4px">监控页：' +
+    (watches || '（按档案自动挑：首页 + 服务页 + 内容页）') +
+    '　设备：' + esc((pf.strategies || ['mobile']).join('、')) + '</p>' +
+    '<ul class="acts">' + lines + '</ul>' +
+    '<p class="meta" style="margin:0">监控页改站点档案的 <code>perf.watch</code>；' +
+    '达标线改 <code>perf/pagespeed.json</code> 的 <code>budget</code>。</p></details>';
+}
+
+function pfSpark(trend) {
+  const pts = (trend || []).filter(t => t.score != null);
+  if (pts.length < 2) return '';
+  const W = 620, H = 62;
+  const y = v => H - 8 - v / 100 * (H - 18);
+  const line = pts.map((p, i) =>
+    (i ? 'L' : 'M') + (i / (pts.length - 1) * W).toFixed(1) + ' ' + y(p.score).toFixed(1)).join(' ');
+  const last = pts[pts.length - 1];
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<path d="' + line + '" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linejoin="round"/>' +
+    pts.map((p, i) => '<circle cx="' + (i / (pts.length - 1) * W).toFixed(1) + '" cy="' +
+      y(p.score).toFixed(1) + '" r="3" fill="var(--green)"><title>' +
+      esc(p.ts + ' ' + p.score + ' 分') + '</title></circle>').join('') + '</svg>' +
+    '<p class="meta" style="margin:0">共 ' + pts.length + ' 轮 · 最新 ' + esc(last.ts) + '：' + last.score +
+    ' 分 —— 看趋势不看单次，波动几个点属正常，掉 10 分以上才值得追。</p>';
+}
+
+function perfPanel(st) {
+  const pf = st.perf;
+  if (!pf) return '';
+  const b = pf.budget || {};
+  const labels = pf.category_labels || {};
+  const src = pf.source || {};
+  const caves = pf.caveats || {};
+  const CATS = ['performance', 'accessibility', 'best-practices', 'seo'];
+  const MKS = [['lcp', 'LCP'], ['cls', 'CLS'], ['tbt', 'TBT'], ['ttfb', 'TTFB']];
+  const runBtn = '<button class="btn" onclick="act(\'perf.probe\',{},this)">跑一轮性能探测</button>';
+  const srcLine = '<p class="pf-src">' +
+    esc(src.attribution || ('数据来源：' + (src.name || 'Lighthouse'))) +
+    ' · 实验室数据，模拟中端手机 + 4G，不是真实用户数据。</p>';
+  const caveBox = Object.keys(caves).length
+    ? '<details data-k="pf-caveat" style="margin-top:8px"><summary>这份数据的边界（怎么读它）</summary>' +
+      '<ul class="acts">' + Object.keys(caves).map(k => '<li>' + pfRich(caves[k]) + '</li>').join('') +
+      '</ul></details>' : '';
+  const shell = (meta, body) =>
+    '<div class="card"><div class="card-head"><h2>PageSpeed 性能</h2>' +
+    '<div class="tools"><span class="meta" style="align-self:center">' + meta + '</span>' + runBtn +
+    '</div></div>' + body + '</div>';
+
+  if (!pf.ready && !pf.last_run) {
+    return shell('还没配数据源',
+      '<p class="hint">还没配性能数据源的密钥。往 <code>config/perf-keys.json</code> 里补 ' +
+      '<code>dataforseo</code> 的 login / password 就能取数 —— 拿的是 <b>Google Lighthouse</b> 的结果' +
+      '（与 PageSpeed Insights 同一套引擎）。</p>' +
+      '<p class="meta">为什么不直连 Google：国内网络到 googleapis.com 两头都不通（本机超时、服务器也超时），' +
+      '而 DataForSEO 直连可通，且它封装的就是同一个 Lighthouse。</p>' +
+      pfScope(pf) + srcLine + caveBox);
+  }
+  if (!pf.last_run) {
+    const n = (pf.watch || []).length;
+    return shell('等第一次探测',
+      '<p class="hint">数据源已配好，但还没跑过。会测这 <b>' + n + '</b> 个页面：</p>' +
+      '<p>' + (pf.watch || []).map(p => '<code>' + esc(p) + '</code>').join(' ') + '</p>' +
+      '<p class="meta">每页一次真实调用，约 31 秒、0.005 美元；' + n + ' 页并发跑约 ' +
+      Math.max(1, Math.round(n * 31 / 3)) + ' 秒。</p>' +
+      pfScope(pf) + srcLine + caveBox);
+  }
+
+  const pages = (pf.pages || []).filter(p => p.ok);
+  const avg = {};
+  CATS.forEach(c => {
+    const vs = pages.map(p => (p.scores || {})[c]).filter(v => typeof v === 'number');
+    avg[c] = vs.length ? Math.round(vs.reduce((a, x) => a + x, 0) / vs.length) : null;
+  });
+  const g = b.score_good || 90, w = b.score_warn || 50;
+  const hero = '<div class="pf-hero">' +
+    aiRing(pf.avg_performance, '性能分均值', '未测', [g, w]) + '<div>' +
+    '<h3>' + esc(src.engine || 'Lighthouse') + ' · ' +
+    esc((pf.strategies || ['mobile']).join('、')) + '实测</h3>' +
+    '<p class="meta">最近一轮 ' + esc(pf.last_run) + '（' + esc(pf.by || '') + '）· 台账 ' +
+    pf.runs_count + ' 轮 · 累计 $' + (pf.cost_total || 0).toFixed(3) +
+    ' · 性能分 最差 ' + (pf.worst == null ? '—' : pf.worst) +
+    ' / 最好 ' + (pf.best == null ? '—' : pf.best) + '</p>' +
+    '<div class="pf-scores">' + CATS.map(c =>
+      '<div class="pf-score ' + pfScoreCls(avg[c], b) + '"><b>' + (avg[c] == null ? '—' : avg[c]) +
+      '</b><span class="lbl">' + esc(labels[c] || c) + '</span></div>').join('') + '</div>' +
+    '<p class="meta" style="margin:6px 0 0">四项是 <b>' + pages.length + ' 个页面的平均分</b>' +
+    '（单页差异看下面的表）。达标线：≥ ' + g + ' 好 · &lt; ' + w + ' 差。</p>' +
+    '</div></div>';
+
+  const kpis = MKS.map(([k, short]) => {
+    const vs = pages.map(p => ((p.metrics || {})[k] || {}).value).filter(v => typeof v === 'number');
+    const v = vs.length ? vs.reduce((a, x) => a + x, 0) / vs.length : null;
+    const lv = pfLevel(k, v, b);
+    const m = (b.metrics || {})[k] || {};
+    return '<div class="pf-kpi ' + (lv === 'none' ? '' : lv) + '"><span class="lbl">' +
+      esc(m.label || short) + '</span><b>' + pfFmt(k, v) + '</b><span class="lim">好 ≤ ' +
+      esc(m.good) + esc(m.unit || '') + '</span></div>';
+  }).join('');
+
+  const head = '<thead><tr><th class="q">页面</th>' +
+    CATS.map(c => '<th>' + esc(labels[c] || c) + '</th>').join('') +
+    MKS.map(x => '<th>' + x[1] + '</th>').join('') + '</tr></thead>';
+  const body = (pf.pages || []).map(p => {
+    if (!p.ok) {
+      return '<tr><td class="q"><code>' + esc(p.path) + '</code></td>' +
+        '<td colspan="8"><span class="cell error">取数失败：' + esc(p.error) + '</span></td></tr>';
+    }
+    const cells = CATS.map(c => {
+      const v = (p.scores || {})[c], dv = (p.delta || {})[c];
+      const tip = (dv == null || dv === 0) ? '' :
+        '<span class="meta"> ' + (dv > 0 ? '↑' + dv : '↓' + Math.abs(dv)) + '</span>';
+      return '<td class="' + pfScoreCls(v, b) + '">' + (v == null ? '—' : v) + tip + '</td>';
+    }).join('');
+    return '<tr><td class="q"><code>' + esc(p.path) + '</code></td>' + cells +
+      MKS.map(x => '<td>' + pfFmt(x[0], ((p.metrics || {})[x[0]] || {}).value) + '</td>').join('') + '</tr>';
+  }).join('');
+
+  const attn = (pf.attention || []).length
+    ? '<h3 style="margin:16px 0 0;font-size:14px">最该动手的</h3><ul class="pf-attn">' +
+      pf.attention.map(a => {
+        const mx = a.save_max_ms || 0;
+        const extra = mx > a.save_ms * 1.5 ? '<span class="who">（个别页最多 -' + mx + 'ms）</span>' : '';
+        return '<li><span class="sv">页均 -' + a.save_ms + 'ms</span>' +
+          '<span>' + esc(a.title || a.id) + ' ' + extra + '</span>' +
+          '<span class="who">影响 ' + (a.pages || []).length + ' 个页</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="meta" style="margin:6px 0 0">只列 Lighthouse 能算出秒数的项。' +
+      '「页均」是这些页的平均，避免被某一页的极端值带偏。</p>'
+    : '';
+
+  const failNote = pf.failed
+    ? '<div class="pf-note amber">本轮有 ' + pf.failed + ' 个页面取数失败 —— 那是没拿到数据，' +
+      '<b>不等于分数为 0</b>，需重跑。</div>' : '';
+
+  return shell(esc(pf.last_run) + ' · ' + pf.runs_count + ' 轮',
+    hero + '<h3 style="margin:16px 0 8px;font-size:14px">核心 Web 指标（页面均值）</h3>' +
+    '<div class="pf-kpis">' + kpis + '</div>' + failNote +
+    '<h3 style="margin:16px 0 0;font-size:14px">逐页明细</h3>' +
+    '<div style="overflow-x:auto"><table class="mx">' + head + '<tbody>' + body + '</tbody></table></div>' +
+    attn +
+    ((pf.trend || []).length >= 2
+      ? '<h3 style="margin:16px 0 0;font-size:14px">首页性能分趋势</h3>' + pfSpark(pf.trend) : '') +
+    pfScope(pf) + srcLine + caveBox);
+}
+
+/* ---------- 关键词排名（第三置顶区块） ---------- */
+/* 设计取舍：头部不用「平均排名」这种没意义的数（第1和第99平均是50，什么也说明不了），
+   改用分布计数条——每个引擎一条，前10/前30/前100/未见四段堆叠，
+   「百度进前30了、Google 还没影」这种不对称一眼可见。
+   三引擎各一条：蓝=Google 紫=Bing 红=百度（趋势线同色）。
+   徽章四档配色 + 红边「取数异常」：异常（没查到）和未见（没排上）是两回事，混在一起会误读。
+   注意口径差：Bing 只查前 20 名（live 接口硬限制），Bing 的「未见」≠ Google/百度的「未见」。 */
+const SRP_ENGINES = [
+  {id: 'google', name: 'Google', head: 'Google（美国区）', unseen: '前10页未见', line: 'g'},
+  {id: 'bing',   name: 'Bing',   head: 'Bing（美国区·前20）', unseen: '前20未见', line: 'bi'},
+  {id: 'baidu',  name: '百度',    head: '百度（中国区）', unseen: '前10页未见', line: 'b'}];
+const SRP_TIER_TXT = {t10: '首页', t30: '前30', t100: '前100', unseen: '未见', error: '异常'};
+
+function srpDelta(d) {
+  if (d == null) return '';
+  if (d === 'new') return '<span class="up">新进榜</span>';
+  if (d === 'lost') return '<span class="dn">跌出</span>';
+  if (d > 0) return '<span class="up">↑' + d + '</span>';
+  if (d < 0) return '<span class="dn">↓' + Math.abs(d) + '</span>';
+  return '';
+}
+
+function srpBadge(v, unseenTxt) {
+  const tier = v.tier || (v.ok == null ? 'skip' : 'unseen');
+  let main;
+  if (tier === 'error') main = '取数异常';
+  else if (tier === 'skip') main = '旧轮未查';       // 加入 Bing 之前的老轮次没查过这家，≠未见
+  else if (!v.rank) main = unseenTxt || '前10页未见';
+  else main = '第' + v.page + '页·第' + v.rank + '位';
+  const tip = (v.error ? '<small title="' + esc(v.error) + '">' + esc(String(v.error).slice(0, 60)) + '</small>' : '');
+  return '<span class="srp-badge ' + tier + '">' + main + srpDelta(v.delta) + tip + '</span>';
+}
+
+function srpSpark(trend) {
+  // 每词一条迷你趋势：蓝线 Google、紫线 Bing、红线百度。缺轮次断线，不硬连。
+  const LINES = [['google', 'g', 'var(--blue)'], ['bing', 'bi', '#722ED1'], ['baidu', 'b', 'var(--red)']];
+  const nHits = LINES.reduce((a, [e]) => a + (trend[e] || []).filter(x => x != null).length, 0);
+  if (nHits < 4) return '';
+  const W = 120, H = 34;
+  const N = Math.max(2, ...LINES.map(([e]) => (trend[e] || []).length));
+  const y = r => 4 + (Math.min(r, 100) - 1) / 99 * (H - 8);      // 第1名在上，第100名在下
+  const path = arr => {
+    let d = '', pen = false;
+    arr.forEach((r, i) => {
+      if (r == null) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + (N === 1 ? 0 : i / (N - 1) * W).toFixed(1) + ' ' + y(r).toFixed(1) + ' ';
+      pen = true;
+    });
+    return d.trim();
+  };
+  const dots = (arr, color) => arr.map((r, i) => r == null ? '' :
+    '<circle cx="' + (N === 1 ? 0 : i / (N - 1) * W).toFixed(1) + '" cy="' + y(r).toFixed(1) +
+    '" r="2.2" class="p" fill="' + color + '"><title>第 ' + r + ' 位</title></circle>').join('');
+  return '<svg class="srp-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<line x1="0" y1="' + y(10).toFixed(1) + '" x2="' + W + '" y2="' + y(10).toFixed(1) +
+    '" stroke="var(--line2)" stroke-dasharray="3 3"/>' +
+    LINES.map(([e, cls, color]) => {
+      const arr = trend[e] || [];
+      return arr.filter(x => x != null).length > 1
+        ? '<path class="' + cls + '" d="' + path(arr) + '" fill="none" stroke-width="1.8"/>' + dots(arr, color)
+        : '';
+    }).join('') + '</svg>';
+}
+
+function srpEngBar(label, s) {
+  // 一条引擎的分布条：前10 / 前30 / 前100 / 未见 / 异常，段内写数字，0 宽的段不写
+  const segs = [
+    ['t10', s.top10, '首页'], ['t30', s.top30, '前30'], ['t100', s.top100, '前100'],
+    ['unseen', s.unseen, '未见'], ['abn', s.abnormal, '异常']];
+  const total = (s.asked || 0) || segs.reduce((a, x) => a + (x[1] || 0), 0) || 1;
+  const bars = segs.map(([cls, n, lbl]) => {
+    n = n || 0;
+    if (!n) return '';
+    return '<i class="' + cls + '" style="flex:' + n + '" title="' + lbl + ' ' + n + ' 个词">' +
+      (n >= 1 ? n : '') + '</i>';
+  }).join('');
+  return '<div class="srp-eng"><span class="nm">' + esc(label) + '</span>' +
+    '<div class="srp-bar">' + bars + '</div></div>';
+}
+
+function srpScope(sp) {
+  const kws = (sp.keywords || []).map(w => '<code>' + esc(w.kw) + '</code>').join(' ');
+  return '<details data-k="srp-scope"><summary>监控词与引擎口径（改站点档案就行，不用改代码）</summary>' +
+    '<p class="meta" style="margin:8px 0 4px">监控词（' + (sp.keywords || []).length + ' 个）：' +
+    (kws || '（还没配——在站点档案加 <code>serp.keywords</code>）') + '</p>' +
+    '<ul class="acts">' +
+    '<li>Google：<b>美国区</b>（客户在海外），关键词含中文自动切中文结果；每次查前 100 名。</li>' +
+    '<li>Bing：<b>美国区</b>（地区库全量支持各国，口径定为买方所在的美国），词含中文自动切中文；<b>只查前 20 名</b>' +
+    '（live 接口硬限制）——Bing 的「未见」跟另两家不是一个口径，别横比。</li>' +
+    '<li>百度：<b>中国区</b>简中；没有实时接口，走提交任务→轮询，比另两家慢 10-30 秒/词。</li>' +
+    '<li>成本：三引擎一词约 $0.03-0.04；密钥与页面性能共用 config/perf-keys.json。</li>' +
+    '<li>改词：站点档案的 <code>serp.keywords</code>（一行一个，或 {kw, note} 带备注）。</li>' +
+    '</ul></details>';
+}
+
+function serpPanel(st) {
+  const sp = st.serp;
+  if (!sp) return '';
+  const runBtn = '<button class="btn" onclick="act(\'serp.probe\',{},this)">查一轮排名（Google+Bing+百度）</button>' +
+    '<button class="btn ghost" onclick="serpSuggest(this)" title="按审计快照里的页面，让 AI 按页提议监控词，勾选后才写入">自动配词</button>';
+  const srcLine = '<p class="pf-src">数据来源：DataForSEO SERP API（Google / Bing / 百度自然排名）· ' +
+    'Google/百度查前 100 名、Bing 只查前 20 名 · 台账 <code>data/' + esc(st.domain) + '/serp.json</code></p>';
+  const caveBox = '<details data-k="srp-caveat" style="margin-top:8px"><summary>这份数据的边界（怎么读它）</summary>' +
+    '<ul class="acts">' + Object.keys(sp.caveats || {}).map(k => '<li>' + pfRich(sp.caveats[k]) + '</li>').join('') +
+    '</ul></details>';
+  const shell = (meta, body) =>
+    '<div class="card"><div class="card-head"><h2>关键词排名</h2>' +
+    '<div class="tools"><span class="meta" style="align-self:center">' + meta + '</span>' + runBtn +
+    '</div></div>' + body + '</div>';
+
+  if (!sp.keywords || !sp.keywords.length) {
+    return shell('还没配词',
+      '<p class="hint">还没配要监控的关键词。往站点档案 <code>sites/' + esc(st.domain) +
+      '.json</code> 里加 <code>serp.keywords</code>（一行一个词，中英文都可以）。</p>' +
+      '<p class="meta">配好后的每轮：每词 × Google（美国区）/ Bing（美国区·前20）/ 百度（中国区）各查一次，' +
+      '并和上一轮比涨跌。</p>' + srpScope(sp) + srcLine + caveBox);
+  }
+  if (!sp.last_run) {
+    const n = sp.keywords.length;
+    return shell('等第一次查询',
+      '<p class="hint">监控词已配好（<b>' + n + '</b> 个），还没查过。点右上按钮跑第一轮：</p>' +
+      '<p>' + sp.keywords.map(w => '<code>' + esc(w.kw) + '</code>').join(' ') + '</p>' +
+      '<p class="meta">每词 × 三引擎各查一次：Google/Bing 并发约 1 分钟，百度走队列统一轮询，' +
+      '全程约 2-6 分钟、约 $' + (n * 0.035).toFixed(2) + '。</p>' + srpScope(sp) + srcLine + caveBox);
+  }
+
+  const s = sp.summary || {};
+  const engOf = e => ({top10: (s.top10 || {})[e] || 0, top30: (s.top30 || {})[e] || 0,
+    top100: (s.top100 || {})[e] || 0, unseen: (s.unseen || {})[e] || 0,
+    abnormal: (s.abnormal || {})[e] || 0, asked: s.asked || 0});
+  const hero = '<div class="srp-hero"><h3>分布（每段是几个词，最近一轮 ' + esc(sp.last_run) +
+    (sp.by ? ' · ' + esc(sp.by) : '') + '）</h3>' +
+    SRP_ENGINES.map(e => srpEngBar(e.name + (e.id === 'bing' ? '（前20）' : ''), engOf(e.id))).join('') +
+    '<div class="srp-legend">' +
+    '<span><s class="srp-dot-g"></s>蓝=Google（美国区）</span>' +
+    '<span><s style="background:#722ED1"></s>紫=Bing（美国区·前20）</span>' +
+    '<span><s style="background:var(--red)"></s>红=百度（中国区）</span>' +
+    '<span><s style="background:var(--green)"></s>首页</span>' +
+    '<span><s style="background:var(--blue)"></s>前30</span>' +
+    '<span><s style="background:var(--amber)"></s>前100</span>' +
+    '<span><s style="background:#C9CDD4"></s>未见</span>' +
+    '<span><s style="background:var(--red-soft);border:1px solid var(--red)"></s>异常（≠未见）</span>' +
+    '</div>' +
+    '<p class="meta" style="margin:8px 0 0">台账 ' + sp.runs_count + ' 轮 · 累计 $' +
+    (sp.cost_total || 0).toFixed(2) + ' · 一眼该看的：三个引擎的分布差多少——' +
+    '某家先动了别家没动，通常意味着内容被那个市场先认了。注意 Bing 只查前 20，它的「未见」别和另两家横比。</p></div>';
+
+  const rows = sp.rows || [];
+  const hitNotes = [];
+  rows.forEach(r => {
+    for (const eg of SRP_ENGINES) {
+      const v = (r.engines || {})[eg.id] || {};
+      if (v.ok && v.rank && v.rank <= 30) hitNotes.push('「' + r.kw + '」' + eg.name +
+        ' 第' + v.page + '页·第' + v.rank + '位');
+    }
+  });
+  const good = hitNotes.length
+    ? '<div class="pf-note">已进前 30：' + esc(hitNotes.join(' · ')) + '</div>'
+    : '<div class="pf-note amber">还没有词进前 30 —— 新站正常。排名是慢变量，' +
+      '<b>看趋势不看单次</b>：先让每轮的「未见」变成有数字，再谈进首页。</div>';
+  const abnTotal = SRP_ENGINES.reduce((a, e) => a + ((s.abnormal || {})[e.id] || 0), 0);
+  const abn = abnTotal
+    ? '<div class="pf-note red">本轮有 ' + abnTotal +
+      ' 次「取数异常」—— 那是没拿到数据，<b>不等于没排名</b>，重跑这一轮即可。</div>' : '';
+
+  const head = '<thead><tr><th class="q">关键词</th>' +
+    SRP_ENGINES.map(e => '<th>' + e.head + '</th>').join('') +
+    '<th>趋势（近 ' + Math.min(12, sp.runs_count) + ' 轮）</th></tr></thead>';
+  const body = rows.map(r => {
+    const main = (r.engines || {}).google || {};
+    const gtitle = main.title ? '<span class="srp-title">' + esc(main.title) + '</span>' : '';
+    const badges = SRP_ENGINES.map(e => {
+      const v = (r.engines || {})[e.id] || {};
+      return '<td><span class="srp-badges">' + srpBadge(v, e.unseen) + '</span></td>';
+    }).join('');
+    return '<tr><td class="q"><span class="srp-kw">' + esc(r.kw) + '</span>' + gtitle +
+      (r.note ? '<span class="srp-title">' + esc(r.note) + '</span>' : '') + '</td>' +
+      badges +
+      '<td>' + (srpSpark(r.trend) || '<span class="meta">满 2 轮后出趋势</span>') + '</td></tr>';
+  }).join('');
+
+  return shell(esc(sp.last_run) + ' · ' + sp.runs_count + ' 轮',
+    hero + good + abn +
+    '<h3 style="margin:16px 0 8px;font-size:14px">逐词明细（↑↓ 是与上一轮比的名次变化）</h3>' +
+    '<div style="overflow-x:auto"><table class="mx srp-table">' + head + '<tbody>' + body +
+    '</tbody></table></div>' +
+    srpScope(sp) + srcLine + caveBox);
+}
+
+function openMark(engId, market) {
+  const av = S.st.ai_visibility || {};
+  const e = (av.engines || []).find(x => x.id === engId) || {};
+  const qs = (av.questions || []).filter(q => q.market === market);
+  const box = document.getElementById('ai-form-box');
+  if (!box) return;
+  if (!qs.length) { toast('这个市场还没配问法', true); return; }
+  box.innerHTML = '<div class="vbox" style="margin-top:10px"><h4>登记 ' + esc(e.name || engId) +
+    '（' + esc(market) + '）的人工结果</h4>' +
+    '<p class="meta">在网页版里逐条问，再按你看到的结果点选。登记后与机器探测合并统计。</p>' +
+    qs.map(q => '<div class="mrow" data-i="' + q.index + '" style="padding:8px 0;border-top:1px solid var(--line2)">' +
+      '<div class="meta" style="margin:0 0 6px"><span class="qtype ' + (q.qtype === 'brand' ? 'b' : 'c') + '">' +
+      (q.qtype === 'brand' ? '品牌' : '品类') + '</span>' + esc(q.question) + '</div>' +
+      '<div class="mkbtns">' +
+      '<button class="mkbtn" data-m="ma" onclick="setMark(this)">' +
+      (q.qtype === 'brand' ? '知道你是谁、说得准' : '主动提到了你') + '</button>' +
+      '<button class="mkbtn" data-m="m" onclick="setMark(this)">' +
+      (q.qtype === 'brand' ? '只念了名字 / 说不清' : '提了但没点名你') + '</button>' +
+      '<button class="mkbtn" data-m="n" onclick="setMark(this)">没提到</button>' +
+      '</div></div>').join('') +
+    '<div class="form-row" style="margin-top:10px">' +
+    '<button class="btn primary" onclick="submitMarks(\'' + engId + '\',\'' + market + '\')">登记结果</button>' +
+    '<button class="btn ghost" onclick="document.getElementById(\'ai-form-box\').innerHTML=\'\'">取消</button></div></div>';
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function setMark(btn) {
+  const box = btn.parentNode;
+  [].forEach.call(box.querySelectorAll('.mkbtn'), b => { b.className = 'mkbtn'; });
+  const m = btn.dataset.m;
+  btn.className = 'mkbtn on' + (m === 'm' ? ' v' : m === 'n' ? ' x' : '');
+}
+
+function submitMarks(engId, market) {
+  const marks = [];
+  [].forEach.call(document.querySelectorAll('#ai-form-box .mrow'), row => {
+    const on = row.querySelector('.mkbtn.on');
+    marks.push({ index: parseInt(row.dataset.i, 10), mark: on ? on.dataset.m : 'n' });
+  });
+  act('ai.manual', { engine: engId, market: market, marks: marks });
+}
+
+/* ------------------------------ 自动配词（出建议 → 勾选 → 写入档案） ------------------------------ */
+async function serpSuggest(btn) {
+  if (S.busy) return;
+  S.busy = true;
+  const label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '配词中…';
+  try {
+    const r = await api('/api/action', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'serp.suggest', site: S.site })
+    });
+    openSuggestModal(r);
+  } catch (e) {
+    toast('失败：' + e.message, true);
+  } finally {
+    S.busy = false; btn.disabled = false; btn.innerHTML = label;
+  }
+}
+
+function openSuggestModal(r) {
+  const groups = r.groups || [];
+  const hasAny = groups.some(g => (g.items || []).length);
+  let html = '<div class="sgp-head"><h3 style="margin:0;font-size:15px">自动配词 · 建议 ' +
+    (hasAny ? '（已剔除现有监控词，勾选后写入）' : '') + '</h3>' +
+    '<button class="btn ghost" onclick="closeSuggestModal()">关闭</button></div><div class="sgp-body">';
+  if (!hasAny) {
+    html += '<p class="hint">这次没有提出新词（可能都和现有监控词重复了）。想加特定词，直接改站点档案的 <code>serp.keywords</code>。</p>';
+  }
+  S.suggest = groups;
+  groups.forEach((g, gi) => {
+    if (!(g.items || []).length) return;
+    html += '<p class="sgp-mkt"><b>' + esc(g.market === 'cn' ? '国内市场（中文词）' : g.market === 'intl' ? '国外市场（英文词）' : g.market) +
+      '</b> · 共 ' + g.items.length + ' 条，覆盖 ' + new Set(g.items.map(x => x.page)).size + ' 个页面</p><table>';
+    g.items.forEach((it, ii) => {
+      html += '<tr><td style="width:26px"><input type="checkbox" checked onchange="sgpCount()" data-gi="' + gi + '" data-ii="' + ii + '"></td>' +
+        '<td><code>' + esc(it.kw) + '</code></td>' +
+        '<td class="meta">' + esc(it.note || '') + (it.page ? '<br>来源页 ' + esc(it.page) : '') + '</td></tr>';
+    });
+    html += '</table>';
+  });
+  html += '</div><div class="sgp-foot"><span class="meta" id="sgpCount"></span>' +
+    '<button class="btn ghost" onclick="sgpToggleAll(true)">全选</button>' +
+    '<button class="btn ghost" onclick="sgpToggleAll(false)">全不选</button>' +
+    '<button class="btn primary" onclick="serpSuggestApply(this)">写入选中的词</button></div>';
+  const mask = document.createElement('div');
+  mask.className = 'sgp-mask'; mask.id = 'sgpMask';
+  mask.innerHTML = '<div class="sgp">' + html + '</div>';
+  document.body.appendChild(mask);
+  sgpCount();
+}
+
+function closeSuggestModal() { const m = document.getElementById('sgpMask'); if (m) m.remove(); }
+
+function sgpSel() {
+  return [].map.call(document.querySelectorAll('#sgpMask input[type=checkbox]:checked'), b => {
+    const g = (S.suggest || [])[+b.dataset.gi] || {};
+    return (g.items || [])[+b.dataset.ii];
+  }).filter(Boolean);
+}
+
+function sgpCount() { const n = sgpSel().length; const el = document.getElementById('sgpCount'); if (el) el.textContent = '已选 ' + n + ' 个词'; }
+
+function sgpToggleAll(on) {
+  [].forEach.call(document.querySelectorAll('#sgpMask input[type=checkbox]'), b => { b.checked = on; });
+  sgpCount();
+}
+
+async function serpSuggestApply(btn) {
+  const sel = sgpSel();
+  if (!sel.length) { toast('先勾选要写入的词'); return; }
+  btn.disabled = true; btn.innerHTML = '写入中…';
+  try {
+    await api('/api/action', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'serp.suggest.apply', site: S.site, kws: sel })
+    });
+    closeSuggestModal();
+    toast('已写入监控词表，下一轮「查一轮排名」开始生效');
+    await loadSite();
+  } catch (e) {
+    toast('失败：' + e.message, true);
+    btn.disabled = false; btn.innerHTML = '写入选中的词';
+  }
+}
+
+/* ---------------------------------- ① 内容框架 ---------------------------------- */
+function contentPlan(st) {
+  const cp = st.content_plan || {};
+  if (!cp.layers || !cp.layers.length) return '';
+  const LAY = { '转化层': 'l-tr', '支柱层': 'l-pi', '集群层': 'l-cl' };
+
+  const audited = cp.audited !== false;
+  const skel = (cp.layers || []).map(l => {
+    const chips = (l.pages || []).map(p => {
+      const planned = p.state === 'planned';
+      const unknown = !p.live && !planned && !audited;   // 没审计过就判不了故障，别吓人
+      const cls = p.live ? 'on' : (planned || unknown ? 'plan' : 'off');
+      const mark = p.live ? '' : (planned ? ' 计划中' : (unknown ? ' 未审计' : ' 抓不到'));
+      return '<span class="ptag ' + cls + '" title="' + esc(p.pillar || '') + '">' + esc(p.path) + mark + '</span>';
+    }).join('') || '<span class="meta">还没有页面登记</span>';
+    const cnt = l.have + ' / ' + l.total + ' 页' + (audited ? '' : '（档案已建 ' + (l.built || 0) + '）');
+    const tone = audited ? (l.have === l.total ? 'good' : 'bad') : (l.built ? 'warn' : '');
+    return '<div class="skel-row ' + (LAY[l.name] || '') + '">' +
+      '<div class="skel-head"><b>' + esc(l.name) + '</b>' +
+      '<span class="tag ' + tone + '">' + cnt + '</span>' +
+      '<span class="meta">' + esc(l.desc) + '</span></div><div>' + chips + '</div></div>';
+  }).join('');
+
+  const clusters = (cp.clusters || []).map(c => {
+    const rows = (c.markets || []).map(r => hbar(r.market_name, r.published, r.target,
+      { small: true, health: r.published >= r.target ? 'good' : (r.published ? 'warn' : 'bad') })).join('');
+    const left = ((c.markets || [])[0] || {}).topics_left || [];
+    const topics = left.length
+      ? '<div style="margin-top:8px">' + left.map(t => '<span class="topic">待写 · ' + esc(t) + '</span>').join('') + '</div>'
+      : '<p class="meta" style="margin:8px 0 0;color:var(--green)">计划选题都写完了</p>';
+    const done = [].concat.apply([], (c.markets || []).map(r => r.titles || []));
+    const doneHtml = done.length
+      ? '<div class="meta" style="margin-top:8px">已发布：' + done.map(t => t.url
+          ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.title) + '</a>'
+          : esc(t.title)).join(' · ') + '</div>' : '';
+    const ps = c.pillar_status
+      || (c.pillar_live ? 'live' : (c.pillar_page ? 'unreachable' : 'missing'));
+    const head = ps === 'missing'
+      ? '<span class="tag warn">还没有对应服务页</span> 文章暂时没有归处'
+      : '支柱页 <code>' + esc(c.pillar_page) + '</code> ' + ({
+          live: '<span class="tag good">可访问</span>',
+          unreachable: '<span class="tag bad">档案标已建却抓不到</span>',
+          unaudited: '<span class="tag warn">还没有审计数据，线上未知</span>',
+          planned: '<span class="tag">计划中，还没上线</span>'
+        }[ps] || '');
+    return '<div class="vbox"><h4>' + esc(c.pillar) + '</h4>' +
+      '<div class="meta">' + head + '</div>' + rows + topics + doneHtml +
+      (c.state_text ? '<p class="goal">' + esc(c.state_text) + '</p>' : '') + '</div>';
+  }).join('');
+
+  const road = (cp.horizons || []).map(h => {
+    const stTag = h.state === 'done' ? '<span class="tag good">已达标</span>'
+      : h.state === 'doing' ? '<span class="tag warn">进行中</span>' : '<span class="tag">未开始</span>';
+    const parts = (h.parts || []).map(p => hbar(p.label, p.have, p.target,
+      { small: true, value: p.have + ' / ' + p.target,
+        health: p.pct >= 100 ? 'good' : (p.pct > 0 ? 'warn' : '') })).join('');
+    return '<div class="rcol ' + esc(h.state) + '">' +
+      '<div class="skel-head"><h4>' + esc(h.name) + '</h4>' + stTag + '</div>' +
+      '<div class="meta">' + esc(h.window) + '　总进度 ' + h.pct + '%</div>' +
+      '<div class="bar"><i style="width:' + h.pct + '%"></i></div>' + parts +
+      '<p class="goal">' + esc(h.goal) + '</p>' +
+      (h.note ? '<p class="meta" style="margin:4px 0 0">' + esc(h.note) + '</p>' : '') + '</div>';
+  }).join('');
+
+  const loose = (cp.loose || []).length
+    ? '<p class="risk">⚠ 有 ' + cp.loose.length + ' 条内容没有归到任何支柱：' +
+      cp.loose.map(l => esc(l.title)).join('、') + ' —— 挂到某个支柱下，AI 才有结构可循。</p>' : '';
+  const rules = (cp.rules || []).length
+    ? '<details data-k="cf-rules"><summary>这个站的内链纪律（写死的规则）</summary>' +
+      '<ul class="acts">' + cp.rules.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' +
+      '<p class="meta">规则原文在这里；下面的「内链结构」会给每条规则打实测的钩。</p></details>' : '';
+
+  return '<section class="card"><div class="card-head"><h2>内容框架</h2>' +
+    '<span class="meta">' + esc(cp.model || '') + ' · 已发布 ' + (cp.total_published || 0) +
+    '（站内 ' + (cp.published_site || 0) + ' · 站外 ' + (cp.published_ext || 0) + '）</span></div>' +
+    '<p class="hint">三层骨架 + 每个支柱的进度 + 当前／短期／长期三段目标。' +
+    '「支柱簇」是 AI 认结构的最小单位：一个服务页（支柱）+ 若干问题文（集群）。' +
+    '<b>中英双版按语言分别计</b>——同一篇文章翻成英文不算两篇，否则进度会虚高。' +
+    '三段目标的节奏来源：' + esc(cp.horizon_source || '站点档案') + '（想改节奏就改那里，不用改代码）。</p>' +
+    (audited ? '' : '<p class="risk">⚠ 这个站还没跑过站内审计：页面到底上线没有判不了，'
+      + '下面按档案登记显示（标注「档案已建」）。先跑一次站点审计，数字才作数。</p>') +
+    '<div class="skel">' + skel + '</div>' +
+    '<h3 style="font-size:15px;margin:16px 0 2px">支柱簇</h3>' +
+    '<div class="viz-grid">' + (clusters || '<p class="meta">还没有定义支柱。</p>') + '</div>' +
+    loose +
+    '<h3 style="font-size:15px;margin:16px 0 2px">当前 / 短期 / 长期</h3>' +
+    '<div class="road">' + road + '</div>' +
+    rules + '</section>';
+}
+
+/* ---------------------------------- ② 内链结构 ---------------------------------- */
+function linkPlan(st) {
+  const lp = st.link_plan || {};
+  const cp = st.content_plan || {};
+  const button = '<button class="btn" onclick="act(\'audit\',{},this)">跑站点审计</button>';
+  if (!lp.totals) {
+    return '<section class="card"><div class="card-head"><h2>内链结构</h2>' +
+      '<span class="meta">还没有数据</span></div>' +
+      '<p class="hint">内链的数字来自真实抓取（每个页面抓到几条站内链接、能不能从首页走到）。' +
+      '这个站还没做过审计，所以这里不编数字。</p>' + button + '</section>';
+  }
+  const t = lp.totals;
+  const stats = [['页面', t.pages], ['站内边', t.edges], ['平均入链', t.avg_in],
+    ['孤岛', t.orphans], ['不可达', t.unreachable], ['最大深度', t.max_depth]]
+    .map(([k, v]) => '<div><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>').join('');
+
+  const n = Math.max(1, t.pages);
+  const buckets = (lp.buckets || []).map(b => hbar(b.label, b.have, n,
+    { value: b.have + ' 页', health: b.health, pct: Math.round(b.have / n * 100) })).join('');
+  const depth = (lp.depth || []).map(d => hbar('从首页 ' + d.depth + ' 跳' + (d.depth === '0' ? '' : ''),
+    d.count, n, { value: d.count + ' 页', health: d.ok ? 'good' : 'bad',
+    pct: Math.round(d.count / n * 100) })).join('');
+  const flow = (lp.flow || []).map(f => hbar(f.label, f.have, f.total,
+    { value: f.have + ' / ' + f.total, health: f.ok ? 'good' : 'warn' })).join('');
+  const checks = (lp.checks || []).map(c => '<li class="' + (c.ok ? 'ok' : 'no') + '">' +
+    '<span class="mk">' + (c.ok ? '✔' : '✘') + '</span><div>' + esc(c.rule) +
+    '<div class="dt">' + esc(c.detail) + '</div></div></li>').join('');
+  const need = (lp.need_link || []);
+  const pass = lp.passed || 0, tot = lp.check_total || 0;
+
+  return '<section class="card"><div class="card-head"><h2>内链结构</h2>' +
+    '<span class="pill ' + (pass === tot ? 'done' : 'todo') + '">' + pass + ' / ' + tot + ' 条规则达标</span></div>' +
+    '<p class="hint">入链＝有多少个页面链到它。入链多的页面是「枢纽」，AI 和搜索引擎都更容易顺着走到；' +
+    '入链 0 的页面等于没人指向它。判定标准来自站点档案里写死的内链规则，逐条实测打钩，不是感觉。</p>' +
+    '<div class="vstat">' + stats + '</div>' +
+    '<div class="viz-grid">' +
+      '<div class="vbox"><h4>入链分布</h4><div class="meta">健康的样子：左边两段为 0，右边两段有量</div>' +
+        buckets + '</div>' +
+      '<div class="vbox"><h4>从首页的点击深度</h4><div class="meta">越浅越容易被抓；深度 >2 要重视</div>' +
+        depth + '</div>' +
+      '<div class="vbox"><h4>链路方向达标度</h4><div class="meta">文章 → 支柱页 → 诊断页，这一条链路是资产</div>' +
+        flow + '</div>' +
+    '</div>' +
+    '<h3 style="font-size:15px;margin:16px 0 2px">规则逐条核查</h3>' +
+    '<ul class="ckl">' + checks + '</ul>' +
+    (need.length ? '<p class="risk" style="margin-top:12px">待补链（入链不到 2 条）：' +
+      need.map(p => '<code>' + esc(p) + '</code>').join(' ') +
+      ' —— 补法只有两种：在相关文章末尾加一条指向它的链接，或在支柱页加进「相关阅读」。' +
+      '不做买卖链接，这里说的是自己站内的链接结构。</p>'
+      : '<p class="meta" style="margin-top:10px;color:var(--green)">所有页面入链都够，没有待补链项。</p>') +
+    ((cp.rules || []).length ? '<details data-k="lp-rules"><summary>对照规则原文</summary>' +
+      '<ul class="acts">' + cp.rules.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul></details>' : '') +
+    '</section>';
+}
+
+/* ---------------------------------- ③ 外链 / 提及 ---------------------------------- */
+function watchPlan(st) {
+  const wp = st.watch_plan || {};
+  const posture = (wp.posture || []).map(p => '<div class="vbox"><h4>' + esc(p.name) + '</h4>' +
+    '<div class="meta">' + esc(p.metric) + '</div><p class="goal">' + esc(p.what) + '</p></div>').join('');
+
+  const groups = (wp.groups || []).map(g => '<div class="vbox"><h4>' + esc(g.label) + '　' +
+    '<span class="tag' + (g.live ? ' good' : '') + '">' + g.total + ' 条</span></h4>' +
+    '<div class="meta">' + esc(g.desc) + '</div>' +
+    stackBar(g.total, g.segments || []) + legend(g.segments || [], g.total) + '</div>').join('');
+
+  const chs = (wp.channels || []);
+  const cmax = Math.max.apply(null, [1].concat(chs.map(c => c.total)));
+  const chHtml = chs.map(c => hbar(c.name, c.total, cmax,
+    { value: c.total + ' 条 · 生效 ' + c.live, health: c.live ? 'good' : 'warn',
+      pct: Math.round(c.total / cmax * 100) })).join('');
+
+  const tmax = Math.max.apply(null, [1].concat((wp.timeline || []).map(x => x.count)));
+  const tl = (wp.timeline || []).map(x => '<li><span class="meta">' + esc(x.date) + '</span>' +
+    '<span class="tb" style="width:' + Math.round(x.count / tmax * 100) + '%"></span>' +
+    '<span class="vl" style="font-size:12.5px;font-weight:700">' + x.count + ' 条</span></li>').join('');
+
+  const manual = (wp.manual || []).map(m => '<span class="flag">需人工确认 · ' +
+    esc(m.kind || '') + ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.url) + '</a></span>').join('');
+
+  return '<section class="card"><div class="card-head"><h2>外链 / 提及</h2>' +
+    '<span class="meta">共 ' + (wp.total || 0) + ' 条 · 生效 ' + (wp.live || 0) +
+    ' · 需人工 ' + (wp.manual || []).length + ' · 基线第三方提及 ' +
+    (wp.baseline == null ? '—' : wp.baseline) + '</span></div>' +
+    '<p class="hint">这一栏只做三件合法的事：体检已有的反链、记下该提到你的机会、积累多来源的实体信号。' +
+    '<b>不买链接、不伪造提及</b>——那两条在 2026 年 5 月已被 Google 明确列为操纵行为，惩罚不可逆。' +
+    '生效＝页面能打开且确实提到了你；反爬平台取不到就标「需人工确认」，绝不写成「没有」。</p>' +
+    '<div class="viz-grid">' + (posture || '<p class="meta">还没有配置。</p>') + '</div>' +
+    '<h3 style="font-size:15px;margin:16px 0 2px">按类型</h3>' +
+    '<div class="viz-grid">' + groups + '</div>' +
+    '<div class="viz-grid">' +
+      '<div class="vbox"><h4>状态分布</h4><div class="meta">全部 ' + (wp.total || 0) + ' 条</div>' +
+        stackBar(wp.total || 0, wp.states || []) + legend(wp.states || [], wp.total || 0) + '</div>' +
+      '<div class="vbox"><h4>渠道分布</h4><div class="meta">哪个平台的记录最多</div>' +
+        (chHtml || '<p class="meta">还没有记录。</p>') + '</div>' +
+      '<div class="vbox"><h4>记录时间线</h4><div class="meta">最近登记的日期分布</div>' +
+        (tl ? '<ul class="tl">' + tl + '</ul>' : '<p class="meta">还没有记录。</p>') + '</div>' +
+    '</div>' +
+    (manual ? '<h3 style="font-size:15px;margin:16px 0 2px">必须人工看的（脚本测不到）</h3>' +
+      '<p class="hint" style="margin:4px 0 0">这些平台反爬或要登录，脚本的结论不算数，得你打开看一眼：</p>' + manual : '') +
+    '</section>';
+}
+
+function renderSite() {
+  const st = S.st;
+  document.getElementById('kicker').textContent = 'GROWTH PLATFORM · 单站看板';
+  document.getElementById('siteName').textContent = st.site.name;
+  document.getElementById('siteMeta').textContent =
+    st.site.base + ' · 阶段 ' + (st.site.stage || '—') +
+    ' · 数据源 growth-platform/data/' + st.domain + '/ · ' + st.today;
+  document.getElementById('tools').innerHTML = tools();
+  document.getElementById('foot').innerHTML =
+    '数据源唯一：<code>growth-platform/data/</code>（台账与快照）+ <code>sites/ markets/ channels/</code>（档案）。' +
+    '界面操作、命令行、智能体 skill 三条入口读写同一份数据，可随时用 git 版本化或整体搬走。';
+  // 四组心智：①客户搜得到你吗（监控）②你的站准备得怎样（站内）③谁在提起你（站外）④系统怎么转（运营）
+  // 每组内「计划」和它对应的「台账」紧挨着，不用上下翻找
+  const GROUPS = [
+    { id: 'g1', title: '效果监控 —— 客户搜得到你吗',
+      items: [['issues', '问题清单'], ['ai', 'AI 可见性'], ['perf', 'PageSpeed 性能'], ['serp', '关键词排名']] },
+    { id: 'g2', title: '站内本体 —— 你的站准备得怎样',
+      items: [['contentPlan', '内容框架'], ['content', '内容台账'], ['linkPlan', '内链结构'], ['graph', '内链图谱'], ['profiles', '实体信号']] },
+    { id: 'g3', title: '站外足迹 —— 谁在提起你',
+      items: [['watchPlan', '外链 / 提及'], ['watch', '外链台账'], ['channels', '渠道纪律']] },
+    { id: 'g4', title: '平台运营 —— 系统怎么转',
+      items: [['changes', '与上次审计对比'], ['jobs', '定时任务'], ['path', '执行路径'], ['catalog', '能力清单']] }
+  ];
+  const snav = '<div class="snav">' + GROUPS.map(g =>
+    '<span class="snav-g">' + esc(g.title.split(' —— ')[0]) + '</span>' +
+    g.items.map(([id, label]) => '<button onclick="jump(\'' + id + '\')">' + esc(label) + '</button>').join('')
+  ).join('') + '</div>';
+  const secOf = {
+    issues: issuesPanel(st),
+    ai: aiPanel(st), perf: perfPanel(st), serp: serpPanel(st),
+    contentPlan: contentPlan(st), content: content(st), linkPlan: linkPlan(st), graph: graph(st),
+    profiles: profiles(st), watchPlan: watchPlan(st), watch: watch(st), channels: channels(st),
+    changes: changes(st), jobs: jobs(st), path: path(st), catalog: catalog(st)
+  };
+  document.getElementById('app').innerHTML =
+    ['<div class="crumb"><a href="#/">← 全部站点</a>（' + esc(st.domain) + '）</div>', metrics(st), snav]
+      .concat(GROUPS.map(g =>
+        '<div class="gp-hd" id="sec-' + g.id + '"><span>' + esc(g.title) + '</span></div>' +
+        g.items.map(([id]) => sec(id, secOf[id] || '')).join('')
+      )      ).join('');
+  drawIssueWires();
+}
+
+/* —— 问题脑图：六分支自动汇总（数据来自 st.issues，引擎侧 issues_report） —— */
+const ISS_DOT = { r: '#A93226', y: '#946200', g: '#8A93A3' };
+const ISS_BADGE = { r: '红', y: '黄', g: '灰' };
+
+function issuesPanel(st) {
+  const head = '<div class="card-head"><h2>问题清单</h2>' +
+    '<span class="meta">' + esc(st.today) + ' · 六类台账自动汇总，修好自动消失</span></div>' +
+    '<p class="hint"><b style="color:#A93226">红</b>＝违反达标线，马上处理 · ' +
+    '<b style="color:#946200">黄</b>＝未达标 / 进行中 · <b style="color:#5A6270">灰</b>＝还没查过。' +
+    '点问题卡片跳到对应区块，悬停看证据。这里没有手工维护项——台账里修好了，这里自动少一条。</p>';
+  let body;
+  if (!st.snapshot) {
+    body = '<div class="iss-empty"><div class="big">这个站还没有审计数据</div>' +
+      '跑一次站点审计后，这里会生成第一版问题清单' +
+      '<div style="margin-top:10px"><button class="btn" onclick="act(\'audit\',{},this)">跑一次站点审计</button></div></div>';
+  } else {
+    body = '<div class="iss-stage" id="issStage"><svg id="issWires"></svg>' +
+      '<div id="issuesTree">' + issuesTree(st) + '</div>' +
+      '<div class="iss-tip" id="issTip"></div></div>';
+  }
+  return '<section class="card">' + head + body + '</section>';
+}
+
+function issuesTree(st) {
+  const iss = st.issues || { total: 0, groups: [] };
+  S.issuesClosed = S.issuesClosed || [];
+  if (!iss.total) {
+    return '<div class="iss-empty"><div class="big">✓ 当前没有待办</div>' +
+      '六个台账都没有亮出来的问题——继续保持，问题出现时这里会自动亮。</div>';
+  }
+  let h = '<div class="iss-root"><b>' + esc(st.domain) + '</b><i>待办 ' + iss.total + '</i></div>' +
+    '<div class="iss-cols">';
+  (iss.groups || []).forEach((g, gi) => {
+    const list = g.issues || [], n = list.length;
+    const closed = S.issuesClosed.includes(g.id);
+    h += '<div class="iss-row"><div class="iss-pill" data-gi="' + gi +
+      '" style="background:' + g.color + '" onclick="toggleIssueBranch(\'' + g.id + '\')">' + esc(g.name);
+    if (n) {
+      h += '<span class="iss-fold">' + (closed ? '⊕' : '⊖') + '</span>' +
+        (closed ? '<span class="iss-n">' + n + '</span>' : '');
+    } else {
+      h += '<span class="iss-fold">✓</span>';
+    }
+    h += '</div>';
+    if (n && !closed) {
+      h += '<div class="iss-leaves">' + list.map(it =>
+        '<div class="iss-leaf" data-ev="' + esc(it.ev || '') +
+        '" onclick="jumpHi(\'' + (it.jump || g.jump) + '\')">' +
+        '<span class="iss-dot" style="background:' + ISS_DOT[it.s] + '"></span>' + esc(it.t) +
+        '<span class="iss-badge b-' + it.s + '">' + ISS_BADGE[it.s] + '</span></div>').join('') + '</div>';
+    } else if (!n) {
+      h += '<span class="iss-done">✓ 无待办</span>';
+    }
+    h += '</div>';
+  });
+  return h + '</div>';
+}
+
+function toggleIssueBranch(gid) {
+  S.issuesClosed = S.issuesClosed || [];
+  const i = S.issuesClosed.indexOf(gid);
+  if (i >= 0) S.issuesClosed.splice(i, 1); else S.issuesClosed.push(gid);
+  const el = document.getElementById('issuesTree');
+  if (el) { el.innerHTML = issuesTree(S.st); drawIssueWires(); }
+}
+
+function drawIssueWires() {
+  const stage = document.getElementById('issStage');
+  const wires = document.getElementById('issWires');
+  const tree = document.getElementById('issuesTree');
+  if (!stage || !wires || !tree) return;
+  const iss = (S.st || {}).issues;
+  if (!iss || !iss.total) { wires.setAttribute('width', 0); return; }
+  const sr = stage.getBoundingClientRect();
+  wires.setAttribute('width', stage.offsetWidth);
+  wires.setAttribute('height', stage.offsetHeight);
+  wires.setAttribute('viewBox', '0 0 ' + stage.offsetWidth + ' ' + stage.offsetHeight);
+  const rr = tree.querySelector('.iss-root');
+  if (!rr) { wires.innerHTML = ''; return; }
+  const rb = rr.getBoundingClientRect();
+  const x0 = rb.right - sr.left, y0 = rb.top - sr.top + rb.height / 2;
+  let p = '';
+  tree.querySelectorAll('.iss-pill').forEach(pill => {
+    const g = (iss.groups || [])[(+pill.getAttribute('data-gi'))];
+    if (!g) return;
+    const pr = pill.getBoundingClientRect();
+    const x1 = pr.left - sr.left, y1 = pr.top - sr.top + pr.height / 2;
+    p += '<path d="M' + x0 + ' ' + y0 + ' C' + (x0 + 40) + ' ' + y0 + ',' + (x1 - 40) + ' ' + y1 + ',' +
+      x1 + ' ' + y1 + '" fill="none" stroke="' + g.color + '" stroke-width="2" opacity="0.85"/>';
+    if (!(S.issuesClosed || []).includes(g.id)) {
+      pill.parentNode.querySelectorAll('.iss-leaf').forEach(l => {
+        const lr = l.getBoundingClientRect();
+        const lx = lr.left - sr.left, ly = lr.top - sr.top + lr.height / 2;
+        p += '<path d="M' + (x1 + pr.width) + ' ' + y1 + ' C' + (x1 + pr.width + 22) + ' ' + y1 + ',' +
+          (lx - 22) + ' ' + ly + ',' + lx + ' ' + ly +
+          '" fill="none" stroke="' + g.color + '" stroke-width="2" opacity="0.85"/>';
+      });
+    }
+  });
+  wires.innerHTML = p;
+}
+
+function jumpHi(id) {
+  const el = document.getElementById('sec-' + id);
+  if (!el) { jump(id); return; }
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.style.transition = 'box-shadow .3s';
+  el.style.boxShadow = '0 0 0 3px rgba(45,107,196,.4)';
+  setTimeout(function () { el.style.boxShadow = ''; }, 1800);
+}
+
+document.addEventListener('mousemove', function (e) {
+  const tip = document.getElementById('issTip');
+  if (!tip) return;
+  const leaf = e.target && e.target.closest ? e.target.closest('.iss-leaf') : null;
+  if (!leaf) { tip.style.display = 'none'; return; }
+  tip.textContent = leaf.getAttribute('data-ev') || '';
+  tip.style.display = 'block';
+  const stage = document.getElementById('issStage');
+  const sr = stage.getBoundingClientRect();
+  let x = e.clientX - sr.left + 14, y = e.clientY - sr.top + 14;
+  if (x + 290 > stage.offsetWidth) x = e.clientX - sr.left - 300;
+  if (y + 90 > stage.offsetHeight) y = e.clientY - sr.top - 80;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+window.addEventListener('resize', function () {
+  if (document.getElementById('issStage')) drawIssueWires();
+});
+
+function jump(id) {
+  const el = document.getElementById('sec-' + id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function tools() {
+  const st = S.st;
+  const opts = [['全部', null]].concat(st.markets_all.map(m =>
+    [m === 'cn' ? '国内' : m === 'intl' ? '国外' : m, m]));
+  const chips = opts.map(([label, val]) => {
+    const on = (S.markets || null) === val;
+    return '<button class="chip' + (on ? ' on' : '') + '" onclick="setMarket(' +
+      (val === null ? 'null' : "'" + val + "'") + ')">' + esc(label) + '</button>';
+  }).join('');
+  return '<a class="btn ghost" href="#/">全部站点</a>' + chips +
+    '<button class="btn" onclick="refresh()">刷新</button>' +
+    '<button class="btn" onclick="act(\'audit\',{},this)">跑站点审计</button>' +
+    '<button class="btn primary" onclick="act(\'plan\',{markets:S.markets},this)">生成计划</button>' +
+    (S.auth.local && S.auth.local_bypass ? '' : '<button class="btn ghost" onclick="logout()">退出</button>');
+}
+
+function metric(label, value, sub, ok, title) {
+  const cls = ok === true ? ' ok' : ok === false ? ' warn' : '';
+  return '<div class="metric' + cls + '"' + (title ? ' title="' + esc(title) + '"' : '') +
+    '><div class="m-label">' + esc(label) + '</div>' +
+    '<div class="m-value">' + esc(value) + '</div><div class="m-sub">' + esc(sub || '') + '</div></div>';
+}
+
+function metrics(st) {
+  const s = st.summary || {}, p = st.plan;
+  if (!st.snapshot) {
+    return '<div class="card warn"><b>还没有审计数据。</b>点右上「跑站点审计」抓一次站点，' +
+      '就会生成基线快照，之后每次审计都会与上一次对比出涨跌。</div>';
+  }
+  const cards = [
+    metric('站内可引用性', s.sitemap_urls + ' URL', 'FAQ 页 ' + s.faq_pages + ' · 异常页 ' + s.page_errors,
+      s.sitemap_ok && s.faq_ok && s.page_errors === 0),
+    metric('内链图谱', '孤岛 ' + s.orphans, '最大深度 ' + s.max_depth + ' · 总边数 ' +
+      ((st.graph || {}).edges_total || 0), s.orphans_ok),
+    metric('实体信号', 'sameAs ' + s.sameas, '平台建档 ' + s.profiles_live + ' / ' + (st.profile_rows || []).length,
+      s.sameas_ok && s.profiles_ok,
+      'sameAs＝官网结构化数据里声明「同一实体」的其它档案页链接（领英/公众号/百科等），AI 靠它把品牌名、官网和建档页对上号。详见下方「实体信号」面板'),
+    metric('内容台账', '发布 ' + s.content_published, '站外 ' + s.content_published_external +
+      ' · 站内 ' + (s.content_published - s.content_published_external), s.content_ok),
+    metric('外链/提及', '生效 ' + s.watch_live, '需人工 ' + s.watch_manual + ' · 共 ' + (st.watch || []).length,
+      s.watch_live > 0),
+    metric('执行进度', p.done + ' / ' + p.total, '阶段 ' + st.plan.stages.length + ' 个 · 基线 ' +
+      ((st.site.baseline || {}).date || '—'), p.done > 0)
+  ].join('');
+  const h1 = s.h1_home || '';
+  return '<div class="metrics">' + cards + '</div>' +
+    (h1 ? '<p class="meta" style="margin:-4px 0 6px">首页 H1：' + esc(h1) + '</p>' : '') +
+    (st.snapshot.date !== st.today ?
+      '<p class="meta">最近审计日期 ' + esc(st.snapshot.date) + '，不是今天——点「跑站点审计」刷新。</p>' : '');
+}
+
+function changes(st) {
+  const ch = st.changes || [];
+  if (!ch.length) return '';
+  const rows = ch.map(c => {
+    const cls = c.delta > 0 ? 'good' : c.delta < 0 ? 'bad' : '';
+    const arrow = c.delta === 0 ? '→' : (c.delta > 0 ? '↑' : '↓');
+    return '<span class="tag ' + cls + '">' + esc(c.metric) + ' ' + arrow + ' ' +
+      esc(c.to) + (c.delta ? '（' + (c.delta > 0 ? '+' : '') + c.delta + '）' : '') + '</span>';
+  }).join('');
+  return '<div class="card"><div class="card-head"><h2>与上次审计对比</h2>' +
+    '<span class="meta">对比基准：上一次快照</span></div>' +
+    '<div style="margin-top:6px">' + rows + '</div>' +
+    '<p class="hint" style="margin-bottom:0">注意：孤岛、异常页是「越少越好」，其余是「越多越好」。</p></div>';
+}
+
+/* ---------- 定时任务与自动化 ---------- */
+const AGO = d => d == null ? '' : d === 0 ? '今天' : d === 1 ? '昨天' : d + ' 天前';
+
+function jobName(j, id) {
+  const r = (j.rows || []).find(x => x.id === id);
+  return r ? r.name : id;
+}
+
+function jobCard(r) {
+  const st = r.status;
+  const cls = st === 'overdue' ? 'overdue'
+    : (st === 'ok' || st === 'done') ? 'ok'
+    : st === 'waiting' ? 'waiting' : 'todo';
+  const tierTag = r.tier === 'auto' ? '<span class="tag good">全自动</span>'
+    : r.tier === 'semi' ? '<span class="tag warn">半自动</span>'
+    : '<span class="tag">纯人工</span>';
+  const stTag = st === 'overdue' ? '<span class="tag bad">逾期</span>'
+    : st === 'ok' ? '<span class="tag good">按期</span>'
+    : st === 'done' ? '<span class="tag good">已完成</span>'
+    : st === 'none' ? '<span class="tag warn">尚无记录</span>'
+    : '<span class="tag">' + esc(r.status_label) + '</span>';
+  const ctx = r.period_days === 0
+    ? '<span class="meta">一次性任务 · 按达标判定，不看时间</span>'
+    : (r.last_run
+      ? '<span class="meta">上次 ' + esc(r.last_run) + '（' + AGO(r.days_ago) + ' · 据' + esc(r.source) + '）</span>'
+      : '<span class="meta">' + (r.start_from ? '首跑 ' + esc(r.start_from) : '暂无运行记录') + '</span>');
+  const btns =
+    (r.triggerable ? '<button class="tiny" onclick="runJob(\'' + r.id + '\',this)">立即跑一次</button>' : '') +
+    (r.human_part ? '<button class="tiny" onclick="markJob(\'' + r.id + '\',this)">登记完成</button>' : '');
+  return '<div class="job ' + cls + '">' +
+    '<div class="job-top"><span class="dot ' + cls + '"></span><b>' + esc(r.name) + '</b>' +
+      tierTag + '<span class="tag">' + esc(r.cadence) + '</span>' + stTag +
+      (r.scope === '通用' ? '<span class="tag">通用任务</span>' : '<span class="tag">本站专属</span>') +
+      (r.automation_id ? '<span class="tag good" title="调度器任务：' + esc(r.automation) + '">已接调度</span>'
+        : (r.triggerable ? '<span class="tag">可手动触发</span>' : '')) +
+      '<span class="spacer"></span>' + ctx + btns +
+    '</div>' +
+    '<p class="hint" style="margin:7px 0 0"><b>做什么：</b>' + esc(r.what) + '</p>' +
+    '<p class="hint" style="margin:3px 0 0"><b>' + (r.tier === 'auto' ? '为什么能自动' : '为什么必须人工') +
+      '：</b>' + esc(r.why_auto) + '</p>' +
+    (r.human_part ? '<p class="risk" style="margin:6px 0 0"><b>必须人工的那一步：</b>' + esc(r.human_part) + '</p>' : '') +
+    (r.last_summary ? '<p class="cmd" style="margin:6px 0 0">上次结果：' + esc(r.last_summary) + '</p>' : '') +
+    '<p class="cmd" style="margin:4px 0 0">怎么验证：' + esc(r.verify) + '</p>' +
+  '</div>';
+}
+
+function jobs(st) {
+  const j = st.jobs;
+  if (!j || !j.rows || !j.rows.length) return '';
+  const s = j.summary || {};
+  const run = (j.journal || []).map(x => {
+    const cls = x.result === 'fail' ? 'bad' : x.result === 'warn' ? 'warn' : 'good';
+    return '<li><span class="tag ' + cls + '">' + esc(x.result || '') + '</span> ' +
+      '<code>' + esc(x.ts) + '</code> · ' + esc(jobName(j, x.job)) + ' · ' + esc(x.summary || '') +
+      ' <span class="meta">（来源：' + esc(x.by || '') + (x.site ? ' · ' + esc(x.site) : '') + '）</span></li>';
+  }).join('');
+  return '<section class="card"><div class="card-head"><h2>定时任务与自动化</h2>' +
+    '<span class="meta">全自动 ' + (s.auto || 0) + ' · 半自动 ' + (s.semi || 0) + ' · 纯人工 ' + (s.manual || 0) +
+    '　|　已接调度 ' + (s.automated || 0) + ' / ' + j.total +
+    '　|　逾期 <b style="color:' + (s.overdue ? 'var(--red)' : 'inherit') + '">' + (s.overdue || 0) + '</b></span></div>' +
+    '<p class="hint">三档分开，别混为一谈：<b>全自动</b>＝机器能判定成败，无人值守也会按期跑；' +
+    '<b>半自动</b>＝机器负责准备与检查，但有一步必须人做（登录态 / 平台无 API）；' +
+    '<b>纯人工</b>＝机器测不到，只做提醒与登记，绝不把「测不到」写成「没有」。' +
+    '「上次」只认真实痕迹（快照 / 报告 / 运行流水），不采信配置声明；' +
+    '带「通用任务」的对每个站点都适用，带「本站专属」的只算这一个站。' +
+    '任务清单里没给这个站接调度的，会显示「可手动触发」而不是假装已自动跑。</p>' +
+    j.rows.map(jobCard).join('') +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:14px">运行流水（最近 ' +
+      (j.journal || []).length + ' 条）</summary><ul class="jl">' +
+      (run || '<li class="meta">还没有运行记录</li>') + '</ul></details>' +
+    '<p class="hint" style="margin:10px 0 0">调度状态来自最近一次与调度器核对（' + esc(j.synced || '—') +
+      '）。全自动任务若显示逾期，先点「立即跑一次」补跑；连续两期逾期说明调度失效，要重建。</p></section>';
+}
+
+function runJob(id, btn) {
+  if (id === 'monthly-geo-recheck' && !confirm('GEO 复测要联网跑一两分钟，期间页面保持打开，确认现在跑？')) return;
+  act('job.run', { id: id }, btn);
+}
+
+function markJob(id, btn) {
+  const note = prompt('记一句你做了什么（写进运行流水，便于回溯；可留空）');
+  if (note === null) return;
+  act('job.mark', { id: id, note: note }, btn);
+}
+
+function stepCard(sp) {
+  const done = sp.status === 'done';
+  const pre = sp.precheck === true ? '<span class="tag good">技术前提 ✅</span>'
+    : sp.precheck === false ? '<span class="tag bad">技术前提异常</span>' : '';
+  const acts = (sp.actions || []).length
+    ? '<ul class="acts">' + sp.actions.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : '';
+  return '<div class="step' + (done ? ' done' : '') + '">' +
+    '<div class="step-top">' +
+      '<button class="chk" title="点击标记完成/撤销" onclick="toggleStep(\'' + sp.id + '\',' + (!done) + ')">' +
+        (done ? '☑' : '☐') + '</button>' +
+      '<div class="step-title">' + esc(sp.title) +
+        '<div class="tags">' +
+          (sp.weight === 'critical' ? '<span class="tag crit">关键路径</span>' : '') +
+          '<span class="tag">' + esc(sp.channel_name || '—') + '</span>' +
+          '<span class="tag ' + (done ? 'good' : '') + '">' + esc(sp.basis) + '</span>' + pre +
+          '<span class="tag id">' + esc(sp.id) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="why"><b>为什么：</b>' + esc(sp.why) + '</div>' + acts +
+    '<table class="mini"><tr><th>完成标准</th><th>怎么验证</th></tr><tr><td>' + esc(sp.criteria) +
+      '</td><td>' + esc(sp.verify) + '</td></tr></table>' +
+    (sp.risk_note ? '<p class="risk">⚠ ' + esc(sp.risk_note) + '</p>' : '') +
+    '<p class="cmd">' + (sp.auto_checked ? '<span class="tag">含自动检查条件</span> ' : '') +
+      '<code>' + esc(sp.command) + '</code>' +
+      '<button class="tiny" data-cmd="' + esc(sp.command) + '" onclick="copyCmd(this)">复制</button></p>' +
+  '</div>';
+}
+
+function path(st) {
+  const p = st.plan;
+  const pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+  let html = '<section class="card"><div class="card-head"><h2>执行路径与待办</h2>' +
+    '<span class="pill ' + (p.done === p.total ? 'done' : 'todo') + '">' + p.done + ' / ' + p.total +
+    ' 步完成 · ' + pct + '%</span></div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<p class="hint">点方框即推进（写入 progress.json）。判定来源分两类：' +
+    '<b>自动检查</b>＝脚本能真实判定完成；<b>人工确认</b>＝脚本测不到（收录数、AI 有没有提到你、平台后台数据），看过再勾。' +
+    '带「技术前提」标记的步骤，脚本只能替你验证条件具备，不等于效果达成。</p>';
+
+  (p.ai_engines || []).forEach(ae => {
+    html += '<details class="engine" data-k="engine-' + ae.market + '">' +
+      '<summary>' + esc(ae.market_name) + '：为什么按这个顺序做</summary>' +
+      '<p class="why">' + esc(ae.why) + '</p>' +
+      '<div class="tbl-wrap"><table><tr><th>AI 引擎</th><th>主要素材来源</th><th>备注</th></tr>' +
+      ae.engines.map(e => '<tr><td>' + esc(e.name) + '</td><td>' +
+        esc((e.main_sources || []).join('、')) + '</td><td>' + esc(e.note || '') + '</td></tr>').join('') +
+      '</table></div></details>';
+  });
+
+  p.stages.forEach(sg => {
+    html += '<div class="stage"><div class="stage-head"><h3>' + esc(sg.name) + '</h3>' +
+      '<span class="meta">' + esc(sg.window) + ' · 完成 ' + sg.done + '/' + sg.total + '</span></div>' +
+      '<p class="stage-goal">目标：' + esc(sg.goal) + '</p>';
+    sg.steps.forEach(sp => { html += stepCard(sp); });
+    html += '</div>';
+  });
+
+  if ((p.acceptance || []).length) {
+    html += '<details data-k="accept"><summary>验收线（到什么时间、看到什么算过）</summary>' +
+      '<div class="tbl-wrap"><table><tr><th>市场</th><th>时间</th><th>标准</th></tr>' +
+      p.acceptance.map(a => a.rows.map(r =>
+        '<tr><td>' + esc(a.market_name) + '</td><td>' + esc(r.at) + '</td><td>' + esc(r.criteria) + '</td></tr>'
+      ).join('')).join('') + '</table></div></details>';
+  }
+  if ((p.manual || []).length) {
+    html += '<details data-k="manual"><summary>人工验证（脚本永远测不到的部分，每月固定做）</summary>' +
+      p.manual.map(m => '<p><b>' + esc(m.market_name) + '</b> · 问：' +
+        esc((m.engines || []).join(' / ')) + '</p><ul class="acts">' +
+        (m.questions || []).map(q => '<li>' + esc(q) + '</li>').join('') + '</ul>' +
+        '<p class="meta">记录：' + esc((m.record || []).join('、')) + '</p>').join('') + '</details>';
+  }
+  return html + '</section>';
+}
+
+function content(st) {
+  const items = st.content || [];
+  const opts = (st.channel_options || []).map(c =>
+    '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('');
+  const mkt = (st.markets_all || []).map(m =>
+    '<option value="' + esc(m) + '"' + (st.markets_active[0] === m ? ' selected' : '') + '>' +
+    (m === 'cn' ? '国内' : m === 'intl' ? '国外' : esc(m)) + '</option>').join('');
+  const rows = items.map(c => {
+    const pub = c.status === 'published';
+    return '<tr><td>' + c.id + '</td>' +
+      '<td><span class="tag ' + (pub ? 'good' : '') + '">' + (pub ? '已发布' : '草稿') + '</span></td>' +
+      '<td>' + esc(c.channel || '—') + '</td><td>' + esc(c.market || '—') + '</td>' +
+      '<td>' + esc(c.title) + '</td>' +
+      '<td>' + (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">链接</a>'
+        : '<span class="meta">缺 URL</span>') + '</td>' +
+      '<td>' + (pub ? '<span class="meta">—</span>'
+        : '<button class="tiny" onclick="publishItem(' + c.id + ')">回填发布</button>') + '</td></tr>';
+  }).join('');
+  const missing = items.filter(c => c.status === 'published' && !c.url).length;
+  return '<section class="card"><div class="card-head"><h2>内容台账</h2>' +
+    '<span class="meta">共 ' + items.length + ' 条 · 已发布 ' +
+    items.filter(c => c.status === 'published').length + ' 条</span></div>' +
+    '<p class="hint">AI 引用你的时候需要落点 URL——已发布但没有 URL 的记录等于没发' +
+    (missing ? '（当前 <b>' + missing + ' 条缺 URL</b>）' : '') + '。</p>' +
+    '<div class="form-row"><div><label>标题（用买家的真实问法）</label>' +
+      '<input class="in" id="c-title" placeholder="例如：询盘表单为什么没人填"></div>' +
+      '<div><label>渠道</label><select class="in" id="c-channel">' + opts + '</select></div>' +
+      '<div><label>市场</label><select class="in" id="c-market">' + mkt + '</select></div>' +
+      '<div><label>支柱</label><input class="in" id="c-pillar" placeholder="GEO / SEO / 建站转化"></div>' +
+      '<div><button class="btn" onclick="addContent(this)">登记选题</button></div></div>' +
+    (items.length ? '<div class="tbl-wrap"><table><tr><th>ID</th><th>状态</th><th>渠道</th><th>市场</th>' +
+      '<th>标题</th><th>URL</th><th>操作</th></tr>' + rows + '</table></div>' : '<p class="meta">台账为空。</p>') +
+    '</section>';
+}
+
+function publishItem(id) {
+  const url = window.prompt('这条内容发布在哪里？粘贴完整 URL（AI 靠它找到你）：', 'https://');
+  if (url === null) return;
+  act('content.publish', { id: id, url: url.trim() });
+}
+function addContent(btn) {
+  const t = document.getElementById('c-title').value.trim();
+  if (!t) { toast('先填标题', true); return; }
+  act('content.add', {
+    title: t,
+    channel: document.getElementById('c-channel').value,
+    market: document.getElementById('c-market').value,
+    pillar: document.getElementById('c-pillar').value.trim()
+  }, btn).then(ok => {
+    if (!ok) return;
+    const a = document.getElementById('c-title'), b = document.getElementById('c-pillar');
+    if (a) a.value = ''; if (b) b.value = '';
+  });
+}
+
+function stateTag(s) {
+  const map = {
+    live: ['good', '已生效（提到本站）'],
+    exists_no_mention: ['bad', '页面存在但没提到你'],
+    manual_check: ['warn', '需人工检查（反爬/需登录）'],
+    planned: ['', '待处理'],
+    dead: ['bad', '页面打不开'],
+    unreachable: ['bad', '连不上']
+  };
+  const m = map[s] || ['', s || '未知'];
+  return '<span class="tag ' + m[0] + '">' + esc(m[1]) + '</span>';
+}
+
+function watch(st) {
+  const items = st.watch || [];
+  const chOpts = (st.channel_options || []).map(c =>
+    '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('');
+  const rows = items.map(w => '<tr>' +
+    '<td>' + stateTag(w.state) + (w.check_mode === 'manual' ? '<div class="meta">' +
+      esc(w.note_check || '') + '</div>' : '') + '</td>' +
+    '<td>' + esc(w.kind || '') + '</td><td>' + esc(w.channel || '—') + '</td>' +
+    '<td><a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + esc(w.url) + '</a>' +
+      (w.note ? '<div class="meta">' + esc(w.note) + '</div>' : '') + '</td>' +
+    '<td class="meta">' + esc(w.last_checked || '未检查') + '</td></tr>').join('');
+  return '<section class="card"><div class="card-head"><h2>外链 / 提及台账</h2>' +
+    '<button class="btn" onclick="act(\'watch.check\',{},this)">检查全部</button></div>' +
+    '<p class="hint">只做「机会与风险」的跟踪：记录哪些第三方页面提到了你、是否 nofollow、是否还活着。' +
+    '反爬平台（Reddit / Quora / 知乎）脚本取不到，会自动标成「需人工检查」而不是假装测到。</p>' +
+    '<div class="form-row narrow"><div><label>页面 URL</label>' +
+      '<input class="in" id="w-url" placeholder="https://..."></div>' +
+      '<div><label>类型</label><select class="in" id="w-kind">' +
+      '<option value="mention">提及（已有内容提到你）</option>' +
+      '<option value="opportunity">机会（可参与的话题/问题）</option>' +
+      '<option value="backlink">外链（已带链接）</option>' +
+      '<option value="profile">档案页</option></select></div>' +
+      '<div><label>渠道</label><select class="in" id="w-channel">' + chOpts + '</select></div>' +
+      '<div><button class="btn" onclick="addWatch(this)">加入跟踪</button></div></div>' +
+    (items.length ? '<div class="tbl-wrap"><table><tr><th>状态</th><th>类型</th><th>渠道</th>' +
+      '<th>页面</th><th>上次检查</th></tr>' + rows + '</table></div>' : '<p class="meta">台账为空。</p>') +
+    '</section>';
+}
+function addWatch(btn) {
+  const u = document.getElementById('w-url').value.trim();
+  if (!u || u.indexOf('http') !== 0) { toast('请填完整 URL（以 http 开头）', true); return; }
+  act('watch.add', {
+    url: u, kind: document.getElementById('w-kind').value,
+    channel: document.getElementById('w-channel').value
+  }, btn).then(() => { const e = document.getElementById('w-url'); if (e) e.value = ''; });
+}
+
+function graph(st) {
+  const g = st.graph || {};
+  const pages = g.pages || [];
+  if (!pages.length) return '';
+  const rows = pages.slice().sort((a, b) => (a.in || 0) - (b.in || 0)).map(p =>
+    '<tr><td>' + esc(p.path) + '</td><td>' + esc(p.role || '') + '</td><td>' + esc(p.pillar || '') + '</td>' +
+    '<td' + ((p.in || 0) < 2 ? ' style="color:#A93226;font-weight:700"' : '') + '>' + (p.in || 0) + '</td>' +
+    '<td>' + (p.out || 0) + '</td><td>' + (p.depth == null ? '不可达' : p.depth) + '</td></tr>').join('');
+  const weak = pages.filter(p => (p.in || 0) < 2 && p.path !== '/');
+  return '<section class="card"><div class="card-head"><h2>内链图谱</h2>' +
+    '<span class="meta">孤岛 ' + (g.orphans || []).length + ' · 最大深度 ' + g.max_depth +
+    ' · 边 ' + (g.edges_total || 0) + '</span></div>' +
+    '<p class="hint">按入链从少到多排序——红色是入链 <2 的页面，优先补链。规则：' +
+    '每篇博客向上链所属服务页；文末固定 2 条平级互链；全站任何页面距免费诊断页最多 2 次点击。</p>' +
+    '<div class="tbl-wrap"><table><tr><th>页面</th><th>层级</th><th>支柱</th><th>入链</th><th>出链</th>' +
+    '<th>深度</th></tr>' + rows + '</table></div>' +
+    (weak.length ? '<p class="meta">待补链：' + weak.map(p => esc(p.path)).join('、') + '</p>' : '') +
+    '</section>';
+}
+
+function profiles(st) {
+  const rows = (st.profile_rows || []).map(r =>
+    '<tr><td>' + esc(r.name) + '<div class="meta">' + esc(r.channel) + '</div></td>' +
+    '<td>' + (r.url ? stateTag(r.state === '可访问' ? 'live' : (r.state === '未建档' ? 'planned' : 'manual_check')) :
+      '<span class="tag">未建档</span>') + '</td>' +
+    '<td><input class="in" id="pf-' + esc(r.channel) + '" placeholder="https://...（建档后把主页地址填这里）" value="' +
+      esc(r.url) + '"><button class="tiny" onclick="saveProfile(\'' + esc(r.channel) +
+      '\')">保存</button></td></tr>').join('');
+  const cur = (st.sameas || {}).current || [];
+  return '<section class="card"><div class="card-head"><h2>平台建档与实体信号</h2>' +
+    '<span class="meta">sameAs ' + cur.length + ' 条（目标 ≥4）</span></div>' +
+    '<details data-k="sameas-explain" open style="margin-top:10px"><summary>sameAs 是什么？为什么重要</summary>' +
+    '<p class="hint"><code>sameAs</code> 是官网结构化数据（JSON-LD 里的一个字段）中、用来声明' +
+    '「与这个组织/人物是同一实体」的其它档案页链接——比如领英、公众号、知乎机构号、百科词条、GitHub、' +
+    '领奖记录页等。它本身不被用户看见，是给机器看的。<br>' +
+    '为什么重要：AI 和搜索引擎靠它把「品牌名 ↔ 官网 ↔ 各平台建档页」对上号，确认「这些都是同一个你」。' +
+    '没有 sameAs，AI 看到的是散落各处的同名陌生人；有了它，你在 AI 眼里才是一个可验证的实体。' +
+    '所以上面每建一个平台档案，都要把同一个 URL 写回官网的 sameAs 字段，两边互相印证。</p></details>' +
+    '<p class="hint">「AI 能说出你是谁」的前提是：网上有几处独立来源都能印证你。' +
+    '这里填的 URL 会写进站点档案，之后每次审计自动检查是否可访问。' +
+    '填完还要把同样的链接写进官网的 <code>sameAs</code> 结构化数据（Person/Organization），' +
+    'AI 才能把「各处的你」认成同一个人。</p>' +
+    '<div class="tbl-wrap"><table><tr><th>平台</th><th>状态</th><th>档案 URL</th></tr>' + rows + '</table></div>' +
+    (cur.length ? '<p class="meta">官网当前已声明 sameAs：' + cur.map(u =>
+      '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>').join('、') + '</p>'
+      : '<p class="risk">⚠ 官网 sameAs 目前为 0——这是 AI 认不出「你是谁」的直接原因，优先补。</p>') +
+    '</section>';
+}
+function saveProfile(cid) {
+  const v = document.getElementById('pf-' + cid).value.trim();
+  act('profile.set', { channel: cid, url: v });
+}
+
+function channels(st) {
+  const list = st.channels || [];
+  if (!list.length) return '';
+  const items = list.map(c => {
+    const w = Object.entries(c.ai_weight || {}).map(([k, v]) =>
+      esc(k) + ' ' + (v === 'high' ? '高' : v === 'medium' ? '中' : '低')).join(' · ');
+    const ctrl = c.controllability === 'own' ? '自有（想发就发）'
+      : c.controllability === 'third_party' ? '第三方（发布权在别人手里）' : '半开放';
+    return '<details data-k="ch-' + esc(c.id) + '"><summary><b>' + esc(c.name) + '</b> ' +
+      '<span class="tag">' + esc(ctrl) + '</span>' +
+      '<span class="tag">' + (c.api ? '有 API' : '人工发布') + '</span>' +
+      '<span class="tag ' + (c.risk === '高' ? 'bad' : 'good') + '">风险 ' + esc(c.risk || '—') + '</span></summary>' +
+      '<p><b>角色：</b>' + esc(c.role) + '</p>' +
+      '<p><b>怎么用：</b>' + esc(c.how) + '</p>' +
+      '<p><b>怎么验证：</b>' + esc(c.verify) + '</p>' +
+      (w ? '<p><b>AI 权重：</b>' + w + '</p>' : '') +
+      ((c.formats || []).length ? '<p class="meta">内容形式：' + c.formats.map(esc).join(' / ') + '</p>' : '') +
+      '</details>';
+  }).join('');
+  return '<section class="card"><div class="card-head"><h2>渠道纪律</h2>' +
+    '<span class="meta">本市场要占的 ' + list.length + ' 个渠道</span></div>' +
+    '<p class="hint">每个渠道「怎么用才对」——尤其第三方渠道，用错方式会被封号，' +
+    '这些纪律是硬的，不是建议。</p>' + items + '</section>';
+}
+
+function catalog(st) {
+  const rows = (st.actions || []).map(a =>
+    '<tr><td><b>' + esc(a.name) + '</b><div class="meta">' + esc(a.entry) + '</div></td>' +
+    '<td>' + esc(a.what) + '</td>' +
+    '<td><code>' + esc(a.cli) + '</code>' +
+      '<button class="tiny" data-cmd="' + esc(a.cli) + '" onclick="copyCmd(this)">复制</button></td>' +
+    '<td class="meta">' + esc(a.writes) + '</td></tr>').join('');
+  return '<section class="card"><div class="card-head"><h2>能力清单 · 一个数据源，三个入口</h2></div>' +
+    '<p class="hint">下面每个动作都能用三种方式做，读写<b>同一份数据</b>：' +
+    '① 在本页点（界面入口）；② 在对话里让智能体执行（skill <code>growth-platform-ops</code>）；' +
+    '③ 直接敲命令（终端 / 定时任务）。没有「界面一套数据、脚本另一套数据」。</p>' +
+    '<div class="tbl-wrap"><table><tr><th>动作</th><th>做什么</th><th>命令 / 入口</th><th>写入</th></tr>' +
+    rows + '</table></div>' +
+    '<div class="foot-note"><b>智能体怎么接：</b>让智能体读 <code>growth-platform/README.md</code> 与' +
+    ' skill <code>growth-platform-ops</code>，它就能用自然语言替你加站点、跑审计、推进步骤、登记内容、检查外链。' +
+    '<b>不接智能体时：</b>本页所有按钮功能完整，或直接敲上面的命令。' +
+    '<br><b>调度（可选）：</b>审计与文档更新可交给定时任务，例如每周一自动巡检、每月 22 日 GEO 复测。</div>' +
+    '</section>';
+}
+
+boot();
+</script>
+</body>
+</html>
