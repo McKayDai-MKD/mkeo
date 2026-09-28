@@ -2181,8 +2181,14 @@ def ai_ask(engine, key, question, style):
     elif kind == "dataforseo_llm":
         # 借道 DataForSEO 的 LLM Responses API 问 ChatGPT/Claude/Gemini/Perplexity——
         # 不用各家直连密钥，复用 perf-keys.json 里那对 dataforseo 凭据（2026-09-27 四平台实测通过）。
+        # 引擎登记里带 "web_search": true 会开联网检索（2026-09-28 实测：回答带引用 annotations，
+        # 单次约 $0.03，比裸问贵约 40 倍）——模型侧与检索侧是两种口径，分引擎登记，别混在一条里。
         payload = [{"user_prompt": question[:500], "model_name": engine.get("model"),
                     "temperature": style.get("temperature", 0)}]
+        if engine.get("web_search"):
+            payload[0]["web_search"] = True
+            if engine.get("force_web_search"):
+                payload[0]["force_web_search"] = True
         login, pw = perf_cred()
         headers["Authorization"] = "Basic " + base64.b64encode(f"{login}:{pw}".encode("utf-8")).decode("ascii")
     else:

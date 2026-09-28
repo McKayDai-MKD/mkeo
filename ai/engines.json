@@ -5,7 +5,7 @@
     "openai_compatible": "POST {endpoint}，Header: Authorization: Bearer <key>，body: {model, messages:[{role:user,content}]}",
     "anthropic": "POST {endpoint}，Header: x-api-key + anthropic-version，body: {model, max_tokens, messages}",
     "gemini": "POST {endpoint}?key=<key>，body: {contents:[{parts:[{text}]}]}",
-    "dataforseo_llm": "POST {endpoint}（DataForSEO LLM Responses live），Header: Authorization: Basic <perf-keys 里那对 dataforseo 凭据>，body: [{user_prompt, model_name, temperature}]；回答在 tasks[0].result[0].items[]（type=message → sections type=text），引用在 annotations。四平台 2026-09-27 实测通过，约 $0.0006-0.007/次",
+    "dataforseo_llm": "POST {endpoint}（DataForSEO LLM Responses live），Header: Authorization: Basic <perf-keys 里那对 dataforseo 凭据>，body: [{user_prompt, model_name, temperature}]；回答在 tasks[0].result[0].items[]（type=message → sections type=text），引用在 annotations。四平台 2026-09-27 实测通过，约 $0.0006-0.007/次。登记里加 \"web_search\": true 开联网检索（2026-09-28 实测回答带引用，约 $0.03/次）；\"force_web_search\": true 强制每次都检索（仅 ChatGPT/Claude 支持）",
     "manual": "无 API 或需登录态：系统不探测，只按周期提醒人工去问并登记结果"
   },
   "ask_style": {
@@ -178,6 +178,36 @@
       "why": "Google 系生态位，无需 Google 直连密钥"
     },
     {
+      "id": "dfs-chatgpt-search",
+      "name": "ChatGPT 搜索（经 DataForSEO）",
+      "vendor": "OpenAI / DataForSEO",
+      "kind": "dataforseo_llm",
+      "endpoint": "https://api.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/live",
+      "model": "gpt-4.1-mini",
+      "markets": ["intl"],
+      "enabled": true,
+      "timeout": 180,
+      "web_search": true,
+      "force_web_search": true,
+      "caveat": "带联网检索、强制每次都搜（2026-09-28 实测回答带引用）。约 $0.03/次，比模型侧贵约 40 倍——它是「AI 引用源榜单」的主要数据源，但跑之前想清楚这轮预算。",
+      "why": "检索侧口径：回答带引用来源，喂「AI 到底信谁」榜单；与 dfs-chatgpt（模型侧）分开登记，两边的分数不可横比"
+    },
+    {
+      "id": "dfs-claude-search",
+      "name": "Claude 搜索（经 DataForSEO）",
+      "vendor": "Anthropic / DataForSEO",
+      "kind": "dataforseo_llm",
+      "endpoint": "https://api.dataforseo.com/v3/ai_optimization/claude/llm_responses/live",
+      "model": "claude-haiku-4-5",
+      "markets": ["intl"],
+      "enabled": true,
+      "timeout": 180,
+      "web_search": true,
+      "force_web_search": true,
+      "caveat": "带联网检索、强制每次都搜（claude 系全模型 web_search_supported）。成本与 ChatGPT 搜索同量级，跑前看预算。",
+      "why": "检索侧第二位：不同引擎引用的源不完全重合，两个都跑才能看出「谁家更信谁」"
+    },
+    {
       "id": "dfs-perplexity",
       "name": "Perplexity（经 DataForSEO）",
       "vendor": "Perplexity AI / DataForSEO",
@@ -188,7 +218,7 @@
       "enabled": true,
       "timeout": 150,
       "returns_citations": true,
-      "caveat": "sonar 比 sonar-reasoning-pro 便宜一个量级；约 $0.002/次。带检索回答，最接近真实用户看到的 Perplexity。",
+      "caveat": "sonar 比 sonar-reasoning-pro 便宜一个量级；约 $0.002/次。带检索回答（sonar 系默认联网，文档口径），最接近真实用户看到的 Perplexity。",
       "why": "带检索的问答引擎位，无需 Perplexity 直连密钥；引用来源直接进台账"
     },
     {
