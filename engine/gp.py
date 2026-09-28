@@ -3300,6 +3300,126 @@ def act_serp_suggest_apply(domain, kws, by="UI"):
             "message": f"已加入 {len(added)} 个监控词：{'、'.join(a['kw'] for a in added)}"}
 
 
+# ---------------------------------------------------------------- Fan-out 扩词（种子词 → 意图模板变体）
+# 借鉴 AI 可见性追踪工具（LLMrefs 等）的通用机制：一个种子词在真实用户嘴里不会只以原样出现——
+# 搜索框和 AI 对话都会按固定意图散开：怎么选 / 哪家好 / 替代品 / 对比 / 价位。
+# 这里刻意用纯模板、不调 LLM：结果可预期、零成本、每次扩出来的词一样（可复现、可成批回滚）。
+# 两个消费方共用一套核心：
+#   serp 路 → 变体写进站点档案 serp.keywords（每轮排名探测开始查它们）；
+#   ai 路   → 变体写进 questions[market]（每轮 AI 探测开始问它们）。
+# 注意：ai 路的模板刻意不含品牌名——品牌问法测「认不认识你」，品类问法测「推不推荐你」，
+# 模板出来的全是品类型（_qtype_of 会自动判为 category），混不进品牌统计。
+FANOUT_TPL = {
+    "serp": {
+        "en": ["best {k}", "{k} alternatives", "how to {k}", "{k} comparison", "{k} pricing"],
+        "zh": ["{k}哪家好", "{k}怎么选", "{k}怎么样", "{k}对比", "{k}一般什么价位"],
+    },
+    "ai": {
+        "en": ["What are the best {k}?",
+               "Who are the top {k} providers or companies?",
+               "Any recommendations for {k}?",
+               "Are there good alternatives to the well-known {k} options?",
+               "How much does {k} usually cost?"],
+        "zh": ["有哪些好的{k}？",
+               "值得推荐的{k}有哪些？",
+               "有什么{k}可以推荐吗？",
+               "常见的{k}之外还有哪些替代选择？",
+               "{k}一般什么价位？"],
+    },
+}
+
+
+def _fanout_lang(seed):
+    return "zh" if re.search(r"[\u4e00-\u9fff]", seed) else "en"
+
+
+def fanout_variants(seed, kind="serp"):
+    """一个种子词 → 模板变体。返回 [{variant, tpl}]，保序去重；中英按种子词自动分路。"""
+    k = (seed or "").strip()
+    if not k:
+        return []
+    out, seen = [], set()
+    for tpl in FANOUT_TPL.get(kind, {}).get(_fanout_lang(k), []):
+        v = tpl.replace("{k}", k).strip()
+        if v and v not in seen:
+            seen.add(v)
+            out.append({"variant": v, "tpl": tpl})
+    return out
+
+
+def act_serp_fanout(domain, seeds=None, by="UI"):
+    """排名监控的 fan-out：默认拿现有监控词当种子，每词按意图模板扩 5 个变体，
+    剔除已在监控表里的，按种子分组返回。只出建议不写档案——确认后走
+    act_serp_suggest_apply 落库（note 记模板与种子，日后可按「fanout·」前缀成批认出与回滚）。"""
+    site = site_by_domain(domain)
+    have = {w["kw"] for w in serp_keywords(site)}
+    seed_list = [s.strip() for s in (seeds or []) if s.strip()] or [w["kw"] for w in serp_keywords(site)]
+    if not seed_list:
+        raise ValueError("没有种子词：先在站点档案配 serp.keywords，或显式传 seeds")
+    groups, total = [], 0
+    for seed in seed_list:
+        items = []
+        for v in fanout_variants(seed, "serp"):
+            if v["variant"] in have:
+                continue
+            have.add(v["variant"])
+            items.append({"kw": v["variant"], "note": f"fanout·{v['tpl']}·种子「{seed}」"})
+            total += 1
+        if items:
+            groups.append({"market": f"种子「{seed}」", "items": items})
+    return {"groups": groups, "seeds": seed_list, "new_count": total}
+
+
+def act_ai_fanout(domain, market=None, seeds=None, by="UI"):
+    """AI 问法的 fan-out：给业务主题种子词（如「AI SEO 工具」），按问法模板扩成品类问法，
+    按市场分语言、与该市场现有问法去重。只出建议不写档案——确认后走 act_ai_fanout_apply。"""
+    site = site_by_domain(domain)
+    mids = [market] if market else list(site.get("markets") or [])
+    if not mids:
+        raise ValueError("站点还没配市场：先在站点档案 markets 里写")
+    seed_list = [s.strip() for s in (seeds or []) if s.strip()]
+    if not seed_list:
+        raise ValueError("fan-out 要给种子词（业务主题，如 'AI SEO 工具' / 'AMR robots'）：传 seeds")
+    cur = site.get("questions") or {}
+    groups, total = [], 0
+    for mid in mids:
+        have = {q.strip() for q in (cur.get(mid) or [])}
+        items = []
+        for seed in seed_list:
+            for v in fanout_variants(seed, "ai"):
+                if v["variant"] in have:
+                    continue
+                have.add(v["variant"])
+                items.append({"kw": v["variant"], "note": f"fanout·{v['tpl']}·种子「{seed}」"})
+                total += 1
+        if items:
+            groups.append({"market": mid, "items": items})
+    return {"groups": groups, "seeds": seed_list, "markets": mids, "new_count": total}
+
+
+def act_ai_fanout_apply(domain, market, questions, by="UI"):
+    """把确认过的 fan-out 问法写进站点档案 questions[market]，与现有问法去重。"""
+    site = site_by_domain(domain)
+    if not market:
+        raise ValueError("要指定写入哪个市场（market）")
+    f = SITES_DIR / f"{domain}.json"
+    cur = site.get("questions") or {}
+    have = {q.strip() for q in (cur.get(market) or [])}
+    added = []
+    for q in (questions or []):
+        s = str(q or "").strip()
+        if s and s not in have:
+            have.add(s)
+            added.append(s)
+    if not added:
+        return {"ok": True, "added": 0, "message": "没有新增问法（全部与现有问法重复）"}
+    cur[market] = (cur.get(market) or []) + added
+    site["questions"] = cur
+    jdump(f, site)
+    return {"ok": True, "added": len(added),
+            "message": f"已给 {market} 市场加 {len(added)} 条问法，下一轮 AI 探测开始生效"}
+
+
 def _serp_tier(hit):
     """徽章档位：top10 / top30 / top100 / unseen / error。异常与未见是两回事——
     没取到数据（接口失败）和取到 0 条结果（同样不可信，可能是校验码）都算 error，
@@ -3417,6 +3537,24 @@ def serp_cmd(a):
         print("✓ " + r["message"])
         site = site_by_domain(a.site)
         print_serp_report(site, serp_report(a.site, site), a.site)
+        return
+    if a.action == "fanout":
+        seeds = [x.strip() for x in (a.seeds or "").split(",") if x.strip()] or None
+        r = act_serp_fanout(a.site, seeds, by="CLI")
+        flat = [it for g in r["groups"] for it in g["items"]]
+        if not flat:
+            print("✓ 没有新词可扩（变体都已在监控表里）")
+            return
+        for g in r["groups"]:
+            print(f"  {g['market']}")
+            for it in g["items"]:
+                print(f"    {it['kw']}　# {it['note']}")
+        if a.apply:
+            res = act_serp_suggest_apply(a.site, flat, by="CLI")
+            print("✓ " + res["message"])
+        else:
+            print(f"（共 {r['new_count']} 个新词，仅建议未写入；确认后加 --apply 落库。"
+                  f"注意：每加一个词，每轮排名探测多约 $0.035）")
         return
     site = site_by_domain(a.site)
     sr = serp_report(a.site, site)
@@ -3910,6 +4048,13 @@ def serve(port=8787, open_browser=True, site=None, host="127.0.0.1", require_aut
                     res = act_serp_suggest(dom, payload.get("market"), by="UI")
                 elif act == "serp.suggest.apply":
                     res = act_serp_suggest_apply(dom, payload.get("kws"), by="UI")
+                elif act == "serp.fanout":
+                    res = act_serp_fanout(dom, payload.get("seeds"), by="UI")
+                elif act == "ai.fanout":
+                    res = act_ai_fanout(dom, payload.get("market"), payload.get("seeds"), by="UI")
+                elif act == "ai.fanout.apply":
+                    res = act_ai_fanout_apply(dom, payload.get("market"),
+                                              payload.get("questions"), by="UI")
                 elif act == "profile.set":
                     res = act_profile_set(dom, payload.get("channel"), payload.get("url") or "")
                 elif act == "job.run":
@@ -4016,6 +4161,29 @@ def ai_cmd(a):
         st = run["stats"]
         print(f"✓ 已登记 {run['engine_name']}（{run['market']}）：提到 {st['mentioned']}/{st['asked']}"
               f" · 说得准 {st['accurate']}")
+        return
+
+    if a.action == "fanout":
+        seeds = [x.strip() for x in (a.seeds or "").split(",") if x.strip()]
+        if not seeds:
+            sys.exit('✗ fan-out 要给种子词：--seeds "AI SEO 工具,AMR robots"（业务主题，中英都可以）')
+        r = act_ai_fanout(domain, a.market, seeds, by="CLI")
+        if not r["groups"] or not any(g["items"] for g in r["groups"]):
+            print("✓ 没有新问法可扩（变体都已在各市场的问法表里）")
+            return
+        for g in r["groups"]:
+            print(f"  [{g['market']}]")
+            for it in g["items"]:
+                print(f"    {it['kw']}")
+        if a.apply:
+            for g in r["groups"]:
+                if g["items"]:
+                    res = act_ai_fanout_apply(domain, g["market"],
+                                              [it["kw"] for it in g["items"]], by="CLI")
+                    print("✓ " + res["message"])
+        else:
+            print(f"（共 {r['new_count']} 条新问法，仅建议未写入；确认后加 --apply 落库。"
+                  f"扩出来的全是品类问法——测「推不推荐你」，不影响品牌认识度统计口径）")
         return
 
     print_ai_report(site, ai_visibility(domain, site), domain)
@@ -4357,10 +4525,12 @@ def main():
     p_jobs = sub.add_parser("jobs", help="列出定时任务与运行状态")
     p_jobs.add_argument("--site", required=True)
     p_ai = sub.add_parser("ai", help="AI 可见性：引擎接入状态 / 探测 / 人工登记 / 报告")
-    p_ai.add_argument("action", choices=["engines", "probe", "log", "show"])
+    p_ai.add_argument("action", choices=["engines", "probe", "log", "show", "fanout"])
     p_ai.add_argument("--site", required=True)
     p_ai.add_argument("--market"); p_ai.add_argument("--engine")
     p_ai.add_argument("--limit", type=int)
+    p_ai.add_argument("--seeds", help="fanout 用：业务主题种子词（逗号分隔，中英都可以）")
+    p_ai.add_argument("--apply", action="store_true", help="fanout 出的建议直接写入档案（默认只看不写）")
     p_ai.add_argument("--marks", help="人工登记用，形如 \"0:ma,1:n\"（ma=提到且准确 / m=提到了但说不清 / n=没提到）")
     p_ai.add_argument("--note", default="")
     p_pf = sub.add_parser("perf", help="页面性能：监控范围 / 探测 / 报告（Google Lighthouse，移动端优先）")
@@ -4369,9 +4539,11 @@ def main():
     p_pf.add_argument("--pages", help="只测这些路径（逗号分隔）；不填就按站点档案的 perf.watch")
     p_pf.add_argument("--strategies", help="mobile,desktop；不填就按站点档案（默认只测手机版）")
     p_sp = sub.add_parser("serp", help="关键词排名：监控词 / 探测 / 报告（Google 美国区 + 百度中国区，前 100 名）")
-    p_sp.add_argument("action", choices=["probe", "show", "keywords"])
+    p_sp.add_argument("action", choices=["probe", "show", "keywords", "fanout"])
     p_sp.add_argument("--site", required=True)
     p_sp.add_argument("--kws", help="只查这些词（逗号分隔）；不填就按站点档案的 serp.keywords")
+    p_sp.add_argument("--seeds", help="fanout 用：种子词（逗号分隔）；不填就拿现有监控词当种子")
+    p_sp.add_argument("--apply", action="store_true", help="fanout 出的建议直接写入档案（默认只看不写）")
     p_jr = sub.add_parser("job-run", help="手动跑一次机器可判定的定时任务")
     p_jr.add_argument("--site", required=True); p_jr.add_argument("--id", required=True)
     p_jm = sub.add_parser("job-mark", help="登记一个纯人工任务已完成")

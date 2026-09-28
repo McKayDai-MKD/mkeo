@@ -1502,7 +1502,8 @@ function serpPanel(st) {
   const sp = st.serp;
   if (!sp) return '';
   const runBtn = '<button class="btn" onclick="act(\'serp.probe\',{},this)">查一轮排名（Google+Bing+百度）</button>' +
-    '<button class="btn ghost" onclick="serpSuggest(this)" title="按审计快照里的页面，让 AI 按页提议监控词，勾选后才写入">自动配词</button>';
+    '<button class="btn ghost" onclick="serpSuggest(this)" title="按审计快照里的页面，让 AI 按页提议监控词，勾选后才写入">自动配词</button>' +
+    '<button class="btn ghost" onclick="serpFanout(this)" title="把监控词当种子，按固定意图模板（哪家好/怎么选/替代品/对比/价位）扩词，勾选后才写入">模板扩词</button>';
   const srcLine = '<p class="pf-src">数据来源：DataForSEO SERP API（Google / Bing / 百度自然排名）· ' +
     'Google/百度查前 100 名、Bing 只查前 20 名 · 台账 <code>data/' + esc(st.domain) + '/serp.json</code></p>';
   const caveBox = '<details data-k="srp-caveat" style="margin-top:8px"><summary>这份数据的边界（怎么读它）</summary>' +
@@ -1656,9 +1657,14 @@ async function serpSuggest(btn) {
 function openSuggestModal(r) {
   const groups = r.groups || [];
   const hasAny = groups.some(g => (g.items || []).length);
-  let html = '<div class="sgp-head"><h3 style="margin:0;font-size:15px">自动配词 · 建议 ' +
-    (hasAny ? '（已剔除现有监控词，勾选后写入）' : '') + '</h3>' +
-    '<button class="btn ghost" onclick="closeSuggestModal()">关闭</button></div><div class="sgp-body">';
+  const srcTitle = r._fanout ? '模板扩词 · 按意图模板从种子词扩出来的（已剔除现有监控词，勾选后写入）'
+                             : '自动配词 · 建议（已剔除现有监控词，勾选后写入）';
+  const costHint = r._fanout && hasAny
+    ? '<p class="meta" style="margin:0 0 8px">变体是固定模板扩的（零成本），但<b>写进去之后每轮排名探测每词多查 3 个引擎（约 $0.035/词）</b>——只勾真正值得长期看的。</p>'
+    : '';
+  let html = '<div class="sgp-head"><h3 style="margin:0;font-size:15px">' + srcTitle +
+    '</h3>' +
+    '<button class="btn ghost" onclick="closeSuggestModal()">关闭</button></div><div class="sgp-body">' + costHint;
   if (!hasAny) {
     html += '<p class="hint">这次没有提出新词（可能都和现有监控词重复了）。想加特定词，直接改站点档案的 <code>serp.keywords</code>。</p>';
   }
@@ -1716,6 +1722,25 @@ async function serpSuggestApply(btn) {
   } catch (e) {
     toast('失败：' + e.message, true);
     btn.disabled = false; btn.innerHTML = '写入选中的词';
+  }
+}
+
+/* ------------------------------ 模板扩词（fan-out：种子词 → 意图变体，复用配词弹窗） ------------------------------ */
+async function serpFanout(btn) {
+  if (S.busy) return;
+  S.busy = true;
+  const label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '扩词中…';
+  try {
+    const r = await api('/api/action', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'serp.fanout', site: S.site })
+    });
+    openSuggestModal(Object.assign({ _fanout: true }, r));
+  } catch (e) {
+    toast('失败：' + e.message, true);
+  } finally {
+    S.busy = false; btn.disabled = false; btn.innerHTML = label;
   }
 }
 
