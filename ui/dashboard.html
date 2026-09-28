@@ -1206,6 +1206,23 @@ function aiPanel(st) {
     ? '<div class="vbox" style="margin-top:12px"><h4>排名的趋势（每次探测一个点）</h4>' + trend + '</div>'
     : '<p class="meta" style="margin-top:10px">趋势要两次以上探测才有意义 —— 再跑一轮就能看到线。</p>';
 
+  /* 累计引用源榜单：全部台账按回答去重计数，含自家域名（从回答原文重新提取） */
+  const ct = st.citations || {};
+  const ctMax = Math.max(1, ...(ct.rows || []).map(c => c.count));
+  const citeBox = '<div class="vbox" style="margin-top:12px"><h4>AI 引用源榜单 · 累计 ' + (ct.answers || 0) +
+    ' 次回答</h4>' +
+    ((ct.rows || []).length
+      ? (ct.rows || []).map(c => hbar((c.own ? '★ ' : '') + c.domain, c.count, ctMax,
+          { small: true,
+            value: (c.share != null ? Math.round(c.share * 100) + '%' : '') + ' · ' + c.count + ' 次',
+            health: c.own ? 'good' : '' })).join('')
+      : '<p class="meta">还没有带引用来源的回答 —— 跑一轮带联网检索的引擎（如 Perplexity、ChatGPT Search）后这里开始累积。</p>') +
+    '<p class="meta" style="margin-top:7px">全部历史探测合并统计：带引用的回答 ' + (ct.cited || 0) +
+    ' / ' + (ct.answers || 0) + ' 次，一个回答里同一域名只计一次。' +
+    (ct.own_hits ? '<b style="color:var(--green)">你的站已被引用 ' + ct.own_hits + ' 次 —— MKEO 在生效。</b>'
+      : '你的站还没进过引用名单。') +
+    '榜上是谁，AI 答这类问题时就信谁 —— 内容往榜上那些地方放，是进这份名单最短的路。</p></div>';
+
   const caves = (av.caveats || []).map(c =>
     '<div class="ai-note"><b>' + esc(c.engine) + '</b>：' + esc(c.text) + '</div>').join('');
   const howto = '<div class="vbox" style="margin-top:12px"><h4>这一块怎么读</h4>' +
@@ -1223,7 +1240,7 @@ function aiPanel(st) {
     '<button class="btn" onclick="act(\'ai.probe\',{},this)">跑一轮探测（全部引擎）</button>' +
     '</div></div>' + hero + cards + form +
     '<h3 style="margin:16px 0 0;font-size:14px">问法 × 引擎</h3>' + mx +
-    side + trendBox + caves + howto + aiAnswers(av) + '</div>';
+    side + citeBox + trendBox + caves + howto + aiAnswers(av) + '</div>';
 }
 
 /* ---------- PageSpeed 性能（第二置顶区块） ---------- */

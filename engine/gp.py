@@ -2575,6 +2575,55 @@ def ai_visibility(domain, site):
     }
 
 
+def citations_report(domain, site, cap_rows=15):
+    """AI 引用源榜单：把台账里所有 API 探测「AI 回答引用了哪些域名」拉出来按出现次数
+    排序，回答「这个话题 AI 到底信谁 / 该去哪发内容 / 我们的站进没进引用名单」。
+    计数单位 = 一次成功回答（同一回答里同一域名只计一次，防止单回答刷榜）。
+    自家域名在判定阶段被从 citations/domains 里剔除了，但回答原文（answer）一直存着——
+    这里从原文重新提取，把自家域名的被引用次数补回来，它是 MKEO 生效的硬证据。
+    人工登记的 run 没有回答原文，自然跳过，不掺假数据。"""
+    own = (site.get("domain") or "").lower().strip(".")
+    runs = [r for r in (probes_load(domain).get("runs") or []) if r.get("source") == "api"]
+    eng_names = {e["id"]: e.get("name", e["id"]) for e in ai_engine_rows(site)}
+    agg = {}
+    answers = cited = own_hits = 0
+    for r in runs:
+        eid = r.get("engine") or ""
+        ts = r.get("ts") or ""
+        for x in (r.get("results") or []):
+            if not x.get("ok"):
+                continue
+            answers += 1
+            urls = ai_urls(x.get("answer", ""), x.get("citations") or [])
+            doms = sorted({d for d in (_dom_of(u) for u in urls) if d and "." in d})
+            if not doms:
+                continue
+            cited += 1
+            if own and own in doms:
+                own_hits += 1
+            for d in doms:
+                a = agg.setdefault(d, {"domain": d, "count": 0, "engines": {},
+                                       "last_seen": "", "urls": []})
+                a["count"] += 1
+                a["engines"][eid] = a["engines"].get(eid, 0) + 1
+                if ts > a["last_seen"]:
+                    a["last_seen"] = ts
+                for u in urls:
+                    if _dom_of(u) == d and u not in a["urls"]:
+                        a["urls"].append(u)
+                        break
+    base = cited or 1          # 份额按「有引用的回答」算——没引用的回答说明不了 AI 信谁
+    rows = sorted(agg.values(), key=lambda a: -a["count"])[:int(cap_rows)]
+    for a in rows:
+        a["share"] = round(a["count"] / base, 3)
+        a["engines"] = [{"id": k, "name": eng_names.get(k, k), "count": v}
+                        for k, v in sorted(a["engines"].items(), key=lambda kv: -kv[1])]
+        a["urls"] = a["urls"][:2]
+        a["own"] = bool(own) and a["domain"] == own
+    return {"answers": answers, "cited": cited, "own_hits": own_hits, "own_domain": own,
+            "domains_total": len(agg), "runs_counted": len(runs), "rows": rows}
+
+
 # ---------------------------------------------------------------- 页面性能（PageSpeed / Lighthouse）
 def perf_source():
     """性能监控的数据源登记表（单一真源）。端点、口径、预算阈值都读 perf/pagespeed.json，
@@ -3781,6 +3830,7 @@ def build_state(domain, markets_override=None):
 
     serp = serp_report(domain, site)
     av = ai_visibility(domain, site)
+    cites = citations_report(domain, site)
     jobs = jobs_state(domain)
     issues = issues_report(domain, site, snap, serp, av, jobs)
 
@@ -3811,6 +3861,7 @@ def build_state(domain, markets_override=None):
         "link_plan": link_plan(domain, site, snap),
         "watch_plan": watch_plan(site, watch),
         "ai_visibility": av,
+        "citations": cites,
         "perf": perf_report(domain, site),
         "serp": serp,
         "plans": sorted(p.name for p in ddir(domain).glob("plan-*.html")),
@@ -4226,9 +4277,18 @@ def print_ai_report(site, av, domain="", today=None):
                 txt = f"{c['label']}（{c.get('src', '')}）" if c else "未探测"
                 print(f"        {e.get('name', ''):<22}{txt}")
     if av["citations"]:
-        print("\n【AI 引用了谁】")
+        print("\n【AI 引用了谁】（最近 10 组 run）")
         for c in av["citations"][:8]:
             print(f"  {c['count']:>3} 次  {c['domain']}")
+    cr = citations_report(domain or site.get("domain", ""), site)
+    if cr["rows"]:
+        print("\n【AI 引用源榜单】（全部台账累计，按回答去重）")
+        line = f"  带引用的回答 {cr['cited']}/{cr['answers']} 次"
+        line += (f" · 你的站已被引用 {cr['own_hits']} 次" if cr["own_hits"]
+                 else " · 你的站还没进过引用名单")
+        print(line)
+        for c in cr["rows"][:10]:
+            print(f"  {c['count']:>3} 次  {'★ ' if c['own'] else ''}{c['domain']}")
     if av["rivals"]:
         print("\n【AI 在谈这行时点名的第三方（对照物）】")
         for r in av["rivals"][:8]:
