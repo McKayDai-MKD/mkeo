@@ -11,6 +11,8 @@
 
 本仓库是 **MKEO 度量口径的参考实现**：一个自包含、零依赖的运营平台，持续监控你的站在搜索引擎和 AI 引擎里的可见性，审计它的机器可读性，把证据存进你完全拥有的纯 JSON 文件里。
 
+> **术语定义出处：<https://mkeo.io/>**（中文版 <https://mkeo.io/zh/>）。术语定义、四层框架、度量口径都发布在那里，并附这个词的公开采用时间线。本仓库就是那些口径背后的参考实现——定义里的每个数字都可以用它复现。
+
 > 面板与引擎中文优先，英文界面逐步完善。English README: [README.md](README.md)。
 
 ## 它做什么
@@ -31,7 +33,7 @@
 环境要求：**Python 3.11+**（实测 3.13）。无需 pip install——引擎是纯标准库。
 
 ```bash
-git clone https://github.com/<you>/mkeo.git
+git clone https://gitee.com/daibinhua/mkeo.git
 cd mkeo
 
 # 1. 登记站点（复制模板，改成你的域名）
@@ -86,4 +88,4 @@ docker compose -f deploy/docker-compose.example.yml up -d --build
 
 这是从真实站点日常生产使用中抽出来的能打的工具，按 [MIT 协议](LICENSE) **按原样**提供：欢迎 PR；不承诺 issue 响应时效。
 
-*MKEO 是作者自创的术语，本仓库同时是它的工作定义。*
+*MKEO 是 MK Service 自创的术语，本仓库是它的参考实现；术语本身定义在 <https://mkeo.io/>。*

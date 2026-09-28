@@ -11,6 +11,8 @@
 
 This repository is the **reference implementation of MKEO measurement**: a self-contained, zero-dependency operations platform that continuously monitors how visible your site is in search engines and AI engines, audits its machine-readability, and keeps the evidence in plain JSON files you own.
 
+> **Definition of record: <https://mkeo.io/>** (English; Chinese version at <https://mkeo.io/zh/>). The term's definition, four-layer framework, and measurement criteria are published there, with a public timeline of the term's adoption. This repository is the reference implementation behind those metrics — every number they define can be reproduced with it.
+
 > Language note: the engine and dashboard are bilingual (Chinese + English). This README is English; a Chinese version is in [README.zh-CN.md](README.zh-CN.md).
 
 ## What it does
@@ -31,7 +33,7 @@ Everything is stored as **plain JSON files in a directory you own** (`data/`, `s
 Requirements: **Python 3.11+** (tested on 3.13). No pip installs — the engine is pure standard library.
 
 ```bash
-git clone https://github.com/<you>/mkeo.git
+git clone https://gitee.com/daibinhua/mkeo.git   # Gitee (primary mirror)
 cd mkeo
 
 # 1. Register your site (copy the template, fill in your domain)
@@ -90,4 +92,4 @@ Put your reverse proxy in front (nginx/caddy), add `X-Robots-Tag: noindex` for t
 
 This is a working tool extracted from daily production use on real sites. It is provided **as-is** under the [MIT license](LICENSE): PRs are welcome; there is no issue-response guarantee. Some engine messages are currently Chinese-first; English surfaces are improving.
 
-*MKEO is a term coined by the authors; this repo doubles as its working definition.*
+*MKEO is a term coined by MK Service. This repo is its reference implementation; the term itself is defined at <https://mkeo.io/>.*
