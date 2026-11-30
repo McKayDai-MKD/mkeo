@@ -88,6 +88,13 @@ Put your reverse proxy in front (nginx/caddy), add `X-Robots-Tag: noindex` for t
 3. **Files over databases.** You can read, diff, grep and `tar` everything. The dashboard and CLI are views on the same files.
 4. **Registry pattern.** Engines, markets, channels, jobs and data sources are JSON registries — extending the platform means adding a record, not patching code.
 
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `engine/`, `ai/`, `markets/`, `channels/`, `jobs/`, `perf/`, `ui/` | The measuring platform (zero-dependency Python + a single-file dashboard). |
+| `site/` | Source of <https://mkeo.io/> — the definition-of-record site: `framework.yaml` (the 5 pillars + 18 nodes + 6 leaves), 8 HTML templates, `build.mjs`. `node site/build.mjs` renders the static output. |
+
 ## Status & support
 
 This is a working tool extracted from daily production use on real sites. It is provided **as-is** under the [MIT license](LICENSE): PRs are welcome; there is no issue-response guarantee. Some engine messages are currently Chinese-first; English surfaces are improving.

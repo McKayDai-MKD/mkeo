@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metrics — how MKEO is measured</title>
+<meta property="og:title" content="Metrics — how MKEO is measured">
+<meta property="og:description" content="MKEO measurement criteria: AI recognition, AI recommendation, search visibility, and site-audit gates — defined precisely enough to be reproduced from the open-source reference implementation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/metrics/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="MKEO measurement criteria: AI recognition, AI recommendation, search visibility, and site-audit gates — defined precisely enough to be reproduced from the open-source reference implementation.">
+<link rel="canonical" href="https://mkeo.io/metrics/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/metrics/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/metrics/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/metrics/">
+<!--MKEO:JSONLD-->
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.3}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}
+  .brand em{font-style:normal;color:var(--brand)}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:30px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 26px}
+  .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  .m h2{font-size:20px;margin:0 0 8px}
+  .m p{margin:0 0 10px}
+  .m .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .m .kv b{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#F1EFE8;font-weight:600}
+  .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:var(--mut);margin:18px 0}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+  .fig{margin:26px 0 10px}
+  .fig .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .fig svg{width:100%;height:auto;display:block;min-width:660px}
+  .fig figcaption{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.6;max-width:680px}
+  .fig figcaption b{color:#3A3748}
+  .fig .hint{display:none;font-size:11.5px;color:#9A97A8;margin-top:4px}
+  @media (max-width:700px){.fig .hint{display:block}}
+  svg text{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><em>MKEO</em> definition</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a href="/framework/">Framework</a>
+    <a class="on" href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <span class="langsep"></span>
+    <a class="on" href="/metrics/">EN</a>
+    <a href="/zh/metrics/">中文</a>
+  </nav>
+</header>
+
+<p class="crumb"><a href="/">MKEO</a> / Metrics</p>
+<nav aria-label="breadcrumb" style="font-size:12.5px;color:#8b929e;margin:0 0 10px;line-height:1.6"><a href="https://mkeo.io/">Home</a> <span style="opacity:.5">/</span> <a href="https://mkeo.io/metrics/">Metrics</a> <span style="opacity:.5">/</span> <span aria-current="page">How MKEO is measured</span></nav>
+<h1>How MKEO is measured</h1>
+<p class="lead">Three monitored quantities plus audit gates. Each is defined so an independent party can reproduce the number from the open-source reference implementation.</p>
+
+<figure class="fig">
+<div class="scroller">
+<svg viewBox="0 0 800 268" role="img" aria-labelledby="mtT mtD">
+  <title id="mtT">The three monitored quantities and why their denominators differ</title>
+  <desc id="mtD">AI recognition: 62 of 200 probes mention the entity, 31 percent. AI recommendation: 18 of the same 200 probes place it among candidates, 9 percent. Search visibility: 12 of 45 keyword-and-engine pairs rank in the top 100, 27 percent. The figures are illustrative. The point is that recognition and recommendation share a denominator and still diverge sharply: being known is not being chosen.</desc>
+  <defs>
+    <linearGradient id="mg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4A43B8"/><stop offset="1" stop-color="#7B74E0"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <text x="24" y="42" fill="#1F1D2B" font-size="13.5" font-weight="600">AI recognition</text>
+    <rect x="250" y="29" width="350" height="16" rx="8" fill="#EFEDF6"/>
+    <rect x="250" y="29" width="108" height="16" rx="8" fill="url(#mg)"/>
+    <text x="628" y="43" fill="#4A43B8" font-size="19" font-weight="700">31%</text>
+    <text x="24" y="62" fill="#9A97A8" font-size="10">does the model know the entity exists at all?</text>
+    <text x="628" y="62" fill="#B0ADBC" font-size="9.5">62 of 200 probes</text>
+  </g>
+  <path d="M24 86h752" stroke="#F1EFF7" stroke-width="1.2"/>
+
+  <g>
+    <text x="24" y="112" fill="#1F1D2B" font-size="13.5" font-weight="600">AI recommendation</text>
+    <rect x="250" y="99" width="350" height="16" rx="8" fill="#EFEDF6"/>
+    <rect x="250" y="99" width="32" height="16" rx="8" fill="url(#mg)"/>
+    <text x="628" y="113" fill="#4A43B8" font-size="19" font-weight="700">9%</text>
+    <text x="24" y="132" fill="#9A97A8" font-size="10">does it place you among the candidates for a category?</text>
+    <text x="628" y="132" fill="#B0ADBC" font-size="9.5">18 of the same 200</text>
+  </g>
+  <path d="M24 156h752" stroke="#F1EFF7" stroke-width="1.2"/>
+
+  <g>
+    <text x="24" y="182" fill="#1F1D2B" font-size="13.5" font-weight="600">Search visibility</text>
+    <rect x="250" y="169" width="350" height="16" rx="8" fill="#EFEDF6"/>
+    <rect x="250" y="169" width="95" height="16" rx="8" fill="url(#mg)"/>
+    <text x="628" y="183" fill="#4A43B8" font-size="19" font-weight="700">27%</text>
+    <text x="24" y="202" fill="#9A97A8" font-size="10">top-100 presence, per keyword per engine and region</text>
+    <text x="628" y="202" fill="#B0ADBC" font-size="9.5">12 of 45 pairs</text>
+  </g>
+
+  <rect x="24" y="222" width="752" height="34" rx="10" fill="#F7F5FD" stroke="#E7E3F8"/>
+  <text x="400" y="243" text-anchor="middle" fill="#4A4759" font-size="10.5">Same 200 probes: 62 recognitions, 18 recommendations. <tspan font-weight="700" fill="#4A43B8">The gap is why the two scores stay apart.</tspan></text>
+</svg>
+</div>
+<div class="hint">← scroll to see the full diagram →</div>
+<figcaption><b>Different denominators, deliberately.</b> Recognition and recommendation share the same probe set, so a fall from 62 to 18 is a real finding, not a rounding artifact. Search visibility runs on a different denominator entirely — keywords × engine × region — and is never added to the AI numbers. Figures above are illustrative, not a client result.</figcaption>
+</figure>
+
+<div class="m">
+  <h2>1. AI recognition</h2>
+  <p><em>Does the model know the entity exists?</em> Ask engines unaided questions of the form <strong>"What is &lt;brand&gt;?"</strong> (neutral phrasing, no leading hints). Record per engine whether the answer mentions the entity at all, and whether the description is materially correct.</p>
+  <p><b>"Materially correct" is judged on four fields:</b> name, category, region, core capability. One wrong field makes the answer incorrect, and the field that failed is recorded. A model that states it has no information about the entity is recorded as <em>unknown</em> — a separate value from <em>absent</em>, because "the model does not know you exist" and "the model knows you but did not bring you up" need opposite fixes.</p>
+  <p class="kv"><b>Unit:</b> mentioned / correct / incorrect / unknown / absent, per engine, per probe date</p>
+  <p class="kv"><b>Interpretation:</b> recognition precedes everything — an engine that cannot name you cannot recommend you</p>
+</div>
+
+<div class="m">
+  <h2>2. AI recommendation</h2>
+  <p><em>Does the model recommend it when a buyer asks a category question?</em> Ask category-intent questions (<strong>"best / how to choose / alternatives for &lt;category&gt;"</strong>) without naming the brand. Record whether the brand appears among the answers, and at what rank.</p>
+  <p><b>Rank has to be defined, or it is not reproducible.</b> Rank is the 1-based position of the brand's first appearance in the answer. In list answers, count list items only; in prose answers, count the order in which candidate names are introduced. Ties take the lowest number. A brand mentioned in passing but never put forward as a candidate is recorded as <em>mentioned, unranked</em>.</p>
+  <p class="kv"><b>Unit:</b> present / rank / mentioned-unranked, per engine, per question, per probe date</p>
+  <p class="kv"><b>Interpretation:</b> the commercial metric — this is where AI visibility turns into demand</p>
+</div>
+
+<div class="m">
+  <h2>3. Search visibility</h2>
+  <p><em>Where do the target keywords stand in classic search?</em> For each monitored keyword: top-100 presence per engine and region (e.g., Google US desktop, Bing US, Baidu CN). Engines that return no result for a keyword at all are marked as an anomaly, not as "not found". A probe that is refused (HTTP 403/406) is recorded as <em>blocked</em> and never counted as absent — being shut out by a firewall and not existing are different facts.</p>
+  <p class="kv"><b>Unit:</b> best rank per keyword × engine × region, per probe date</p>
+</div>
+
+<div class="m">
+  <h2>4. Audit gates (binary, per site)</h2>
+  <table>
+    <tr><th>Gate</th><th>Meaning</th><th>Target</th></tr>
+    <tr><td>Orphan pages</td><td>pages with fewer than two internal inbound links</td><td>0</td></tr>
+    <tr><td>sameAs links</td><td>entity links from the site's schema to its platform profiles</td><td>≥ 4</td></tr>
+    <tr><td>Profiles live</td><td>platform profiles that exist and are discoverable</td><td>≥ 4</td></tr>
+    <tr><td>FAQ coverage</td><td>key pages carrying answerable question content</td><td>site-specific</td></tr>
+  </table>
+</div>
+
+<div class="note">Measurement discipline: probes run on a schedule, never ad hoc; baselines are taken before work starts; "0 results" is recorded as an engine anomaly, distinct from "present but not ranked". All criteria are implemented in the open-source <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> toolkit</a>, so any number on the <a href="/timeline/">timeline</a> can be independently reproduced.</div>
+
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · Methodology implemented in the open-source <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> toolkit</a> · <a href="/">Definition</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+# MKEO — robots.txt
+# 三扇门要分开看：训练爬虫拿得走文字、还不了引用；检索爬虫才会在答案里点名你。
+# 两组策略互相独立，改一组不影响另一组。
+
+User-agent: *
+Allow: /
+
+Sitemap: https://mkeo.io/sitemap.xml
+
+# ── ① 检索类：决定「AI 答案里会不会出现你」 ──────────────────────────
+# 关掉这些 = 主动放弃引用机会。除非有明确理由，一律 Allow。
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+# ── ② 训练类：决定「模型记忆里会不会有你」，与引用无关 ──────────────
+# 这一组全部 Allow 是一个有意的决定，不是顺手写的默认值：
+#   · 一个新术语要进入模型权重，只能靠训练语料，没有别的路径；
+#   · 代价是无法追溯、无法撤回，且永远不产生任何引用；
+#   · 所以「允许训练」不等于「会被引用」，两条线必须分别推进。
+# 若某天要收回（例如不愿内容被无偿用于训练），只把这一组的 Allow 改成 Disallow，
+# 上面 ① 组的检索与引用不受影响。
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /

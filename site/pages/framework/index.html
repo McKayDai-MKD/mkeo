@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Framework — five surfaces and one requirement</title>
+<meta property="og:title" content="Framework — five surfaces and one requirement">
+<meta property="og:description" content="The MKEO framework: three execution layers — readable, trustworthy, visible — plus one requirement that runs across all three: measurable. Each with what it means, what you deliver, and how it is verified.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/framework/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="The MKEO framework: three execution layers — readable, trustworthy, visible — plus one requirement that runs across all three: measurable. Each with what it means, what you deliver, and how it is verified.">
+<link rel="canonical" href="https://mkeo.io/framework/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/framework/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/framework/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/framework/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.3}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}
+  .brand em{font-style:normal;color:var(--brand)}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:30px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 26px}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  .layer .n{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand2);margin-bottom:4px}
+  .layer h2{font-size:20px;margin:0 0 8px}
+  .layer p{margin:0 0 10px}
+  .layer .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .layer .kv b{color:var(--ink);font-weight:600}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+  .fig{margin:26px 0 10px}
+  .fig .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .fig svg{width:100%;height:auto;display:block;min-width:680px}
+  .fig figcaption{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.6;max-width:680px}
+  .fig figcaption b{color:#3A3748}
+  .fig .hint{display:none;font-size:11.5px;color:#9A97A8;margin-top:4px}
+  @media (max-width:720px){.fig .hint{display:block}}
+  svg text{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+  .nodes{border-top:1px solid var(--line);margin:0 0 20px}
+  .nodes a{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+  .nodes a:hover{color:var(--brand)}
+  .nodes a span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--brand2)}
+  .nodes a em{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:2px}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+<!--MKEO:JSONLD-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><em>MKEO</em> definition</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a class="on" href="/framework/">Framework</a>
+    <a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <span class="langsep"></span>
+    <a class="on" href="/framework/">EN</a>
+    <a href="/zh/framework/">中文</a>
+  </nav>
+</header>
+
+<p class="crumb"><a href="/">MKEO</a> / Framework</p>
+<nav aria-label="breadcrumb" style="font-size:12.5px;color:#8b929e;margin:0 0 10px;line-height:1.6"><a href="https://mkeo.io/">Home</a> <span style="opacity:.5">/</span> <a href="https://mkeo.io/framework/">Framework</a> <span style="opacity:.5">/</span> <span aria-current="page">Five surfaces and one requirement</span></nav>
+<h1>Five surfaces and one requirement</h1>
+<p class="lead">Each surface answers one question a machine asks about you. The fifth is not a stage after the others — it is what you do once the machine has already got you wrong. Only the first is a hard blocker: a page that cannot be parsed contributes nothing downstream. The other four compensate for each other, and every one of them has to resolve to a number someone else can recompute.</p>
+
+<figure class="fig">
+<div class="scroller">
+<svg viewBox="0 0 800 388" role="img" aria-labelledby="fwT fwD" style="font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif">
+  <title id="fwT">Five working surfaces, with measurable cutting across all of them</title>
+  <desc id="fwD">S1 Reached asks whether a machine can get the page and keep it; S2 Retrievable whether it can find the passage that answers the question; S3 Trustworthy whether it can resolve who is speaking and believe it; S4 Corroborated whether anyone who is not you says the same thing; S5 Corrective what you do when the machine gets you wrong. Measurable is not a sixth surface: it is a requirement applied to all five, so every output becomes a number an independent party can recompute.</desc>
+  <defs>
+    <linearGradient id="fwG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6A63D9"/><stop offset="1" stop-color="#3A3490"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <rect x="20" y="14" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="33" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S1 · REACHED</text>
+    <text x="38" y="53" fill="#1F1D2B" font-size="15" font-weight="700">Can a machine get the page — and will it keep it?</text>
+    <text x="38" y="69" fill="#9A97A8" font-size="10.5">crawlable · indexable · one canonical · no soft 404</text>
+  </g>
+  <g>
+    <rect x="20" y="84" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="103" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S2 · RETRIEVABLE</text>
+    <text x="38" y="123" fill="#1F1D2B" font-size="15" font-weight="700">Can it find the passage that answers the question?</text>
+    <text x="38" y="139" fill="#9A97A8" font-size="10.5">answer units · question inventory · one landing page each</text>
+  </g>
+  <g>
+    <rect x="20" y="154" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="173" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S3 · TRUSTWORTHY</text>
+    <text x="38" y="193" fill="#1F1D2B" font-size="15" font-weight="700">Can it resolve who is speaking — and believe it?</text>
+    <text x="38" y="209" fill="#9A97A8" font-size="10.5">one entity @id · sameAs graph · named author · sourced claims</text>
+  </g>
+  <g>
+    <rect x="20" y="224" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="243" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S4 · CORROBORATED</text>
+    <text x="38" y="263" fill="#1F1D2B" font-size="15" font-weight="700">Does anyone who is not you say the same thing?</text>
+    <text x="38" y="279" fill="#9A97A8" font-size="10.5">staged: own evidence → earnable traces → third-party citation</text>
+  </g>
+  <g>
+    <rect x="20" y="294" width="576" height="62" rx="11" fill="#fff" stroke="#854F0B"/>
+    <text x="38" y="313" fill="#854F0B" font-size="9.5" letter-spacing="1.6" font-weight="700">S5 · CORRECTIVE</text>
+    <text x="38" y="333" fill="#1F1D2B" font-size="15" font-weight="700">What do you do when the machine is already wrong?</text>
+    <text x="38" y="349" fill="#9A97A8" font-size="10.5">map the error to an authoritative source · re-probe before closing</text>
+  </g>
+
+  <g stroke="#D8D5C9" stroke-width="1.4" stroke-dasharray="2 3">
+    <path d="M596 45h18"/><path d="M596 115h18"/><path d="M596 185h18"/><path d="M596 255h18"/><path d="M596 325h18"/>
+  </g>
+  <rect x="620" y="14" width="146" height="342" rx="16" fill="url(#fwG)"/>
+  <text transform="rotate(-90 693 185)" x="693" y="185" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="3">MEASURABLE</text>
+</svg>
+</div>
+<div class="hint">← scroll to see the full diagram →</div>
+<figcaption><b>One requirement, not a sixth surface.</b> Only S1 is a hard blocker — nothing downstream survives an unparseable page. S2, S3 and S4 compensate for each other: a well-corroborated entity gets cited with mediocre structure, and a perfectly structured page with nobody vouching for it rarely does. S5 is the only reactive surface, and it exists because a system that can be right can also be wrong.</figcaption>
+</figure>
+
+<div class="layer">
+  <div class="n">Surface 1</div>
+  <h2>Reached — can a machine get the page, and will it keep it?</h2>
+  <p>Two different failures live here and are constantly confused. A page can be crawlable and still never be indexed: one canonical version, a real status code, no duplicate competing with it. The most common one is a URL that answers 200 for a page that does not exist.</p>
+  <p class="kv"><b>Deliverables:</b> server-rendered templates · JSON-LD (Organization, DefinedTerm, FAQPage, Dataset) · llms.txt · sitemap with true lastmod · 404/410 handling</p>
+  <p class="kv"><b>Verified by:</b> site audit — every key page fetchable and parseable, zero JS-only content, zero URLs returning 200 for a page that does not exist</p>
+</div>
+
+<div class="layer">
+  <div class="n">Surface 2</div>
+  <h2>Retrievable — can it find the passage that answers the question?</h2>
+  <p>This is where most AI citations are lost, and it is not a ranking problem. The passage that answers the question does not exist as a self-contained unit, or it is split across three sections that each need the other two. An answer unit is 40–120 words that stand alone, name the entity inside them, and sit under a heading phrased the way the question is phrased.</p>
+  <p class="kv"><b>Deliverables:</b> versioned question inventory · one answer unit per question · headings as questions · one landing page per inventory item</p>
+  <p class="kv"><b>Verified by:</b> answer-unit coverage · orphan pages = 0 · published-vs-planned ratio</p>
+</div>
+
+<div class="layer">
+  <div class="n">Surface 3</div>
+  <h2>Trustworthy — can it resolve who is speaking, and believe it?</h2>
+  <p>Machines resolve claims to entities. One name, one identity, everywhere: an identifiable organisation behind the practice, named people with verifiable profiles, claims that point at a source, and no unverifiable superlatives — engines discount them, and so does every buyer who checks.</p>
+  <p class="kv"><b>Deliverables:</b> one entity @id reused site-wide · sameAs graph (target ≥4 live profiles) · named author page · sourced claims</p>
+  <p class="kv"><b>Verified by:</b> entity audit — sameAs live count, named author count, unsourced superlatives = 0</p>
+</div>
+
+<div class="layer">
+  <div class="n">Surface 4</div>
+  <h2>Corroborated — does anyone who is not you say the same thing?</h2>
+  <p>Corroboration is staged, not a single gate. Stage 0 is evidence you can produce alone: raw data, a published method, stable IDs. Stage 1 is a trace you do not control but can earn: a fork, a mention in a Q&amp;A thread, an inclusion in someone's list. Stage 2 is a third party citing the term in its own words. Only stage 0 belongs in the start conditions.</p>
+  <p class="kv"><b>Deliverables:</b> published dataset and method · earned traces · citation assets (copy-ready block, BibTeX, stable IDs)</p>
+  <p class="kv"><b>Verified by:</b> corroboration stage — stage 0 complete before work starts; stages 1 and 2 are reported, never promised</p>
+</div>
+
+<div class="layer">
+  <div class="n">Surface 5</div>
+  <h2>Corrective — what do you do when the machine is already wrong?</h2>
+  <p>Arguing with a model is not a mechanism. What you can actually change are the sources it resolves to: your own pages, the structured data on them, an encyclopedia entry once one exists, the platform profiles describing the same entity. And a correction only counts once the next probe shows it worked — otherwise it is a hypothesis with a date on it.</p>
+  <p class="kv"><b>Deliverables:</b> error list with four-field labels · one mapped authoritative source per error · before/after probe pairs</p>
+  <p class="kv"><b>Verified by:</b> errors-mapped ratio · correction verified rate (a correction without a re-probe stays open)</p>
+</div>
+
+<div class="layer">
+  <div class="n">Across surfaces 1–5</div>
+  <h2>Measurable — is every deliverable a reproducible number?</h2>
+  <p>Measurable is not a sixth surface; it is a requirement placed on each of the five. Every deliverable has to resolve to a number that someone else can recompute: AI recognition and recommendation are probed across engines, search visibility is tracked per keyword and region, corrections are re-probed before they close. A baseline is taken before any work starts, and trends are reported against it. See <a href="/metrics/">metrics</a> and the <a href="/data/">dataset</a>.</p>
+  <p class="kv"><b>Deliverables:</b> one defined number per surface output · monitoring schedule · baseline report · periodic trend reports</p>
+  <p class="kv"><b>Verified by:</b> an independent party recomputing the same numbers from the published data and the recompute script</p>
+</div>
+
+<!--MKEO:NODEINDEX-->
+
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · Methodology implemented in the open-source <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> toolkit</a> · <a href="/">Definition</a>
+</footer>
+</body>
+</html>

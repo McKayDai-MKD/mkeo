@@ -1,0 +1,77 @@
+# Cloudflare Pages _headers
+# 注意：规则会叠加，同一条指令在两处匹配会被拼在一起（"max-age=0, max-age=31536000"）。
+# 所以 Cache-Control 只在具体路径上写，全局块里不放 Cache-Control。
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/index.html
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/404.html
+  Cache-Control: public, max-age=0, s-maxage=600
+
+/framework/*
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/metrics/*
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/timeline/*
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/zh/*
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=3600
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=600, s-maxage=3600
+
+/probes-v1.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=600, s-maxage=3600
+
+/data/
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/data/index.html
+  Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
+
+/data/probes-raw.jsonl
+  Content-Type: application/x-ndjson; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=600
+
+/data/sample.jsonl
+  Content-Type: application/x-ndjson; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/data/index.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300, s-maxage=600
+
+/data/README.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=600, s-maxage=3600
+
+/data/recompute.py
+  Content-Type: text/x-python; charset=utf-8
+  Cache-Control: public, max-age=600, s-maxage=3600

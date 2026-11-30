@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>框架 — 五个工作面与一条硬要求</title>
+<meta property="og:title" content="框架 — 五个工作面与一条硬要求">
+<meta property="og:description" content="MKEO 框架：五个工作面——到达、可检索、可信、互证、纠错——外加一条压在五面之上的硬要求：可测。每一面都说明它是什么、交付什么、怎么验收。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/zh/framework/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="MKEO 框架：五个工作面——到达、可检索、可信、互证、纠错——外加一条压在五面之上的硬要求：可测。每一面都说明它是什么、交付什么、怎么验收。">
+<link rel="canonical" href="https://mkeo.io/zh/framework/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/framework/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/framework/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/framework/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}
+  .brand em{font-style:normal;color:var(--brand)}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:30px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 26px}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  .layer .n{font-size:12px;letter-spacing:1.6px;color:var(--brand2);margin-bottom:4px}
+  .layer h2{font-size:20px;margin:0 0 8px}
+  .layer p{margin:0 0 10px}
+  .layer .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .layer .kv b{color:var(--ink);font-weight:600}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+  .fig{margin:26px 0 10px}
+  .fig .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .fig svg{width:100%;height:auto;display:block;min-width:660px}
+  .fig figcaption{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.6;max-width:680px}
+  .fig figcaption b{color:#3A3748}
+  .fig .hint{display:none;font-size:11.5px;color:#9A97A8;margin-top:4px}
+  @media (max-width:700px){.fig .hint{display:block}}
+  svg text{font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+  .nodes{border-top:1px solid var(--line);margin:0 0 20px}
+  .nodes a{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+  .nodes a:hover{color:var(--brand)}
+  .nodes a span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--brand2)}
+  .nodes a em{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:2px}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+<!--MKEO:JSONLD-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/"><em>MKEO</em> 定义</a>
+  <nav class="topnav">
+    <a href="/zh/">定义</a>
+    <a class="on" href="/zh/framework/">框架</a>
+    <a href="/zh/metrics/">度量</a>
+    <a href="/zh/timeline/">时间线</a>
+    <span class="langsep"></span>
+    <a href="/framework/">EN</a>
+    <a class="on" href="/zh/framework/">中文</a>
+  </nav>
+</header>
+
+<p class="crumb"><a href="/zh/">MKEO</a> / 框架</p>
+<h1>五个工作面，一条硬要求</h1>
+<p class="lead">每个面回答机器对你提出的一个问题。第五个面不是在前四个之后接着走的阶段——它是机器已经把你弄错之后，你还能做什么。只有第一个面是硬阻断：解析不了的页面，对下游贡献为零。其余四个互相补偿，而且每一个都必须落成一个别人能复算的数字。</p>
+
+<figure class="fig">
+<div class="scroller">
+<svg viewBox="0 0 800 388" role="img" aria-labelledby="fwT fwD" style="font-family:-apple-system,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif">
+  <title id="fwT">五个工作面，可测横贯其上</title>
+  <desc id="fwD">S1 到达：机器拿得到这一页、并且愿意留下它吗；S2 可检索：找得到回答那个问题的那一段吗；S3 可信：认得出说话的是谁、并且相信它吗；S4 互证：除你之外还有人说同样的话吗；S5 纠错：机器已经说错了，你还能做什么。可测不是第六个面，它压在五个面之上的同一条要求：每一项交付物都要变成别人能复算的数字。</desc>
+  <defs>
+    <linearGradient id="fwG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6A63D9"/><stop offset="1" stop-color="#3A3490"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <rect x="20" y="14" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="33" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S1 · 到达</text>
+    <text x="38" y="53" fill="#1F1D2B" font-size="15" font-weight="700">机器拿得到这一页，并且愿意留下它吗？</text>
+    <text x="38" y="69" fill="#9A97A8" font-size="10.5">能抓 · 能进索引 · 一个 canonical · 没有软 404</text>
+  </g>
+  <g>
+    <rect x="20" y="84" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="103" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S2 · 可检索</text>
+    <text x="38" y="123" fill="#1F1D2B" font-size="15" font-weight="700">找得到回答那个问题的那一段吗？</text>
+    <text x="38" y="139" fill="#9A97A8" font-size="10.5">答案单元 · 问题清单 · 每项一个落地页</text>
+  </g>
+  <g>
+    <rect x="20" y="154" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="173" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S3 · 可信</text>
+    <text x="38" y="193" fill="#1F1D2B" font-size="15" font-weight="700">认得出说话的是谁，并且相信它吗？</text>
+    <text x="38" y="209" fill="#9A97A8" font-size="10.5">一个实体 @id · sameAs 图谱 · 具名作者 · 有出处的论断</text>
+  </g>
+  <g>
+    <rect x="20" y="224" width="576" height="62" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="38" y="243" fill="#6A63D9" font-size="9.5" letter-spacing="1.6" font-weight="700">S4 · 互证</text>
+    <text x="38" y="263" fill="#1F1D2B" font-size="15" font-weight="700">除你之外，还有人说同样的话吗？</text>
+    <text x="38" y="279" fill="#9A97A8" font-size="10.5">分段：自有证据 → 挣得到的痕迹 → 第三方引用</text>
+  </g>
+  <g>
+    <rect x="20" y="294" width="576" height="62" rx="11" fill="#fff" stroke="#854F0B"/>
+    <text x="38" y="313" fill="#854F0B" font-size="9.5" letter-spacing="1.6" font-weight="700">S5 · 纠错</text>
+    <text x="38" y="333" fill="#1F1D2B" font-size="15" font-weight="700">机器已经把你弄错了，你还能做什么？</text>
+    <text x="38" y="349" fill="#9A97A8" font-size="10.5">把错误映射到权威源 · 复测之后才算关闭</text>
+  </g>
+
+  <g stroke="#D8D5C9" stroke-width="1.4" stroke-dasharray="2 3">
+    <path d="M596 45h18"/><path d="M596 115h18"/><path d="M596 185h18"/><path d="M596 255h18"/><path d="M596 325h18"/>
+  </g>
+  <rect x="620" y="14" width="146" height="342" rx="16" fill="url(#fwG)"/>
+  <text transform="rotate(-90 693 185)" x="693" y="185" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="4">可测</text>
+</svg>
+</div>
+<div class="hint">← 左右滑动看完整图 →</div>
+<figcaption><b>一条要求，不是第六个面。</b>只有 S1 是硬阻断——解析不了的页面，下游全都无从谈起。S2、S3、S4 互相补偿：互证强的实体，结构平庸也会被引用；结构完美但没人背书的，通常不会。S5 是唯一的反应型面——它之所以存在，是因为一个能说对的系统，也一定能说错。</figcaption>
+</figure>
+
+<div class="layer">
+  <div class="n">第一个面</div>
+  <h2>到达——机器拿得到这一页，并且愿意留下它吗？</h2>
+  <p>这里藏着两种完全不同的失败，而且经常被混为一谈。能抓，不等于被收录：一个 URL 只有在一个 canonical 版本、返回真实状态码、且没有重复页与之竞争时，才挣得到索引位。最常见的一种，是对一个不存在的页面回 200。</p>
+  <p class="kv"><b>交付物：</b>服务端渲染模板 · JSON-LD（Organization、DefinedTerm、FAQPage、Dataset）· llms.txt · 真实 lastmod 的 sitemap · 404/410 处理</p>
+  <p class="kv"><b>验收：</b>站点审计——每个关键页可抓可取、零 JS-only 核心内容、零个「不存在的页面回 200」</p>
+</div>
+
+<div class="layer">
+  <div class="n">第二个面</div>
+  <h2>可检索——找得到回答那个问题的那一段吗？</h2>
+  <p>AI 引用大多丢在这里，而且不是排名问题。真正回答问题的段落没有作为独立单元存在，或者被拆在三节里、每一节都要靠另外两节。答案单元是 40–120 字：脱离上下文也能成立，单元内部点名实体，标题就用提问的句式写。</p>
+  <p class="kv"><b>交付物：</b>带版本号的问题清单 · 每个问题一个答案单元 · 用问句作标题 · 每个清单项一个落地页</p>
+  <p class="kv"><b>验收：</b>答案单元覆盖率 · 孤岛页 = 0 · 已发布与已规划之比</p>
+</div>
+
+<div class="layer">
+  <div class="n">第三个面</div>
+  <h2>可信——认得出说话的是谁，并且相信它吗？</h2>
+  <p>机器把主张解析到实体。一个名字，一个身份，全站一致：方法论背后有一个可识别的组织，有具名且可核验的人，主张指向来源，不写无法验证的最高级——引擎会折价，会去核对的买家也会。</p>
+  <p class="kv"><b>交付物：</b>全站复用一个实体 @id · sameAs 图谱（目标 ≥4 个活档案）· 具名作者页 · 有出处的论断</p>
+  <p class="kv"><b>验收：</b>实体审计——sameAs 可达数、具名作者数、无出处最高级 = 0</p>
+</div>
+
+<div class="layer">
+  <div class="n">第四个面</div>
+  <h2>互证——除你之外，还有人说同样的话吗？</h2>
+  <p>互证是分段的，不是一道门。第 0 段是你能独立产出的证据：原始数据、公开的方法、稳定 ID。第 1 段是你不控制、但挣得到的痕迹：一次 fork、一条问答区提及、被别人的清单收录。第 2 段是第三方用自己的话引用这个术语。只有第 0 段属于开工条件。</p>
+  <p class="kv"><b>交付物：</b>公开的数据集与方法 · 挣得到的痕迹 · 引用资产（可复制定义块、BibTeX、稳定 ID）</p>
+  <p class="kv"><b>验收：</b>互证分段——第 0 段开工前必须完成；第 1、2 段只报进度，不作承诺</p>
+</div>
+
+<div class="layer">
+  <div class="n">第五个面</div>
+  <h2>纠错——机器已经把你弄错了，你还能做什么？</h2>
+  <p>跟模型讲理不是一个机制。你真正能改的是它用来消歧的来源：你自己的页面、页面上的结构化数据、将来存在之后的百科条目、描述同一实体的平台档案。而且纠错只有在下一次探针显示它生效之后才算数——否则那只是一个带日期的假设。</p>
+  <p class="kv"><b>交付物：</b>带四字段标注的错误清单 · 每条错误映射到一处权威源 · 改前/改后成对的探针记录</p>
+  <p class="kv"><b>验收：</b>错误映射率 · 纠错验证率（没有复测的纠错保持未关闭）</p>
+</div>
+
+<div class="layer">
+  <div class="n">贯穿一至五个面</div>
+  <h2>可测——每一项交付物都能变成可复现的数字吗？</h2>
+  <p>可测不是第六个面，是压在五个面之上的同一条要求。每一项交付物都必须落成一个别人能复算的数字：认知与推荐跨引擎探测，搜索可见性按关键词×引擎×地域跟踪，纠错在关闭之前必须复测。基线在开工前取，趋势对着基线报。见 <a href="/zh/metrics/">度量</a> 与 <a href="/data/">数据集</a>。</p>
+  <p class="kv"><b>交付物：</b>每个面的产出对应一个明确数字 · 监控排期 · 基线报告 · 周期性趋势报告</p>
+  <p class="kv"><b>验收：</b>独立第三方用公开数据与复算脚本得出同样的数字</p>
+</div>
+
+<!--MKEO:NODEINDEX-->
+
+<footer>
+  由 <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> 维护 · 方法论已在开源 <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> 工具集</a>中实现 · <a href="/zh/">定义</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,847 @@
+# MKEO framework registry — 架构真相文件
+# 阶段 1：把现有 4 个页面（8 个 URL）里的每一条主张拆进节点表。页面视觉与 URL 一个不动。
+#
+# 规则：
+#   core  主干 5 条，冻结。改文本必须升 version，否则 check-framework.py 阻断构建。
+#   node  节点 17 个，封板 20。缺 gate / metric / verify 一律阻断。
+#   leaf  叶子无上限，必须声明 parent，必须带 updated。
+#
+#   state: live   = 这段文字已经在线上的页面上（where 指向位置）
+#          target = 只在架构里，页面上还没有（这就是缺口清单）
+#
+# 本文件不在部署目录内：mkeo-site/ 是 Cloudflare Pages 的部署根，src 与 out 分离。
+# 校验：python scripts/check-framework.py
+
+meta:
+  term: MKEO
+  registry_version: "1.1"
+  frozen_since: 2026-09-27
+  maintainer: MKD Studio
+  node_cap: 25
+  unit_words_lint: # 仅告警，不作构建闸
+    en: [30, 110]
+    zh: [45, 160]
+  note: "字数只是'是否自足'的代理指标。硬闸是 MKEO-S2-N3 的双人判分。"
+
+# ============================================================
+core:
+
+  - id: MKEO-C1
+    layer: core
+    frozen: true
+    version: 1
+    title: { en: "Definition sentence", zh: "定义句" }
+    text:
+      en: "MKEO (Machine-ready Knowledge Engine Optimization) is the practice of making a company's knowledge readable, trustworthy, visible, and measurable to search engines and AI answer engines, so that machines can find, understand, cite, and recommend it."
+      zh: "MKEO 是让企业的知识对搜索引擎与 AI 答案引擎可读、可信、可见、可测的实践，使机器能够找到、理解、引用并推荐它。"
+    rule: "四处逐字一致：首页 .def 段 / meta description / DefinedTerm.description / FAQ 第一条。"
+    where: ["/", "/zh/", "JSON-LD ×2"]
+
+  - id: MKEO-C2
+    layer: core
+    frozen: true
+    version: 2
+    title: { en: "Five working surfaces", zh: "五个工作面" }
+    text:
+      en: "Reached, Retrievable, Trustworthy, Corroborated, Corrective — five parallel surfaces. The first four decide whether you get cited correctly; the fifth decides whether you can still fix it after the machine gets you wrong. Only the first is a hard blocker."
+      zh: "到达、可检索、可信、互证、纠错——五个并行工作面。前四个决定你能不能被正确地引用，第五个决定机器引错之后你还能不能改回来。只有第一个是硬阻断。"
+    note: "线上目前写的是三层（Readable / Trustworthy / Visible）。四层是注册表口径，阶段性替换。"
+    where: ["/framework/"]
+
+  - id: MKEO-C3
+    layer: core
+    frozen: true
+    version: 1
+    title: { en: "Outcome surface", zh: "结果面" }
+    text:
+      en: "What the client buys is reported separately from the work: recognition, recommendation, share of answer, search visibility."
+      zh: "客户买到的东西与工作分开报：认知、推荐、答案份额、搜索可见性。"
+
+  - id: MKEO-C4
+    layer: core
+    frozen: true
+    version: 1
+    title: { en: "Measurable requirement", zh: "可测要求" }
+    text:
+      en: "Every output must resolve to a number an independent party can recompute: published probe set, fixed sampling rule, archived raw answers, baseline before work."
+      zh: "每个交付物都必须落成一个可被独立第三方复算的数字：探针集公开、采样规则固定、原始回答存档、开工前先取基线。"
+    where: ["/framework/ Measurable", "/metrics/"]
+
+  - id: MKEO-C5
+    layer: core
+    frozen: true
+    version: 1
+    title: { en: "Boundary of applicability", zh: "适用边界" }
+    text:
+      en: "Not applicable when the decision happens inside a platform you do not control, when the brand is absent from training data with no independent source, or when demand is needed this quarter."
+      zh: "三种情形不适用：决策发生在你控制不了的平台内；品牌不在训练数据里且无独立来源；客户要当季业绩。"
+    note: "线上完全没有这一节。这是本轮拆解发现的第一个结构性缺口。"
+    where: []
+
+# ============================================================
+nodes:
+
+  # ---------- S1 到达 ----------
+  - id: MKEO-S1-N1
+    layer: node
+    parent: MKEO-S1
+    slug: crawl-reachability
+    state: live
+    version: 1
+    title: { en: "Crawl reachability", zh: "抓取可达" }
+    answer_unit:
+      en: "A page is crawl-reachable when its core content exists in the server-rendered HTML. If a machine must run JavaScript to see the answer, treat the page as empty — semantic HTML, server-rendered text, schema.org, llms.txt at the root."
+      zh: "抓取可达指核心内容存在于服务端渲染的 HTML 里。如果机器必须执行 JavaScript 才能看到答案，就当这页是空的——语义化 HTML、服务端渲染文本、schema.org 结构化数据、根目录 llms.txt。"
+    gate: { en: "zero JS-only core content", zh: "仅靠 JS 渲染的核心内容 = 0" }
+    metric: js_only_pages
+    verify:
+      en: "Fetch the raw HTML with JS disabled and grep for the key sentence; a page that needs JS is recorded as failing"
+      zh: "关 JS 渲染取原始 HTML，grep 关键句；有则记为该页不达标"
+    body:
+      en:
+      - "What you see in a browser and what a crawler receives are two different documents. Most modern pages assemble themselves after the HTML arrives: the heading is there, the answer is not, and a browser fills the gap in forty milliseconds while a fetcher gets an empty shell."
+      - "The test is blunt. Turn JavaScript off, reload, and read. If the thing you want cited is missing, it is missing — no amount of structured data repairs a page whose content is assembled by the reader. Server-rendered text first, enhancement second."
+      zh:
+      - "你在浏览器里看到的，和爬虫收到的是两个不同的文档。现代页面大多在 HTML 到达之后才开始组装：标题在，答案不在，浏览器用四十毫秒把缺口补上，而抓取程序拿到的是一个空壳。"
+      - "测试很直接：关掉 JavaScript，刷新，读一遍。你想被引用的那段东西不在，它就是不在——再多结构化数据也补不回来，因为内容是靠读者那边组装出来的。先服务端渲染，再谈增强。"
+    updated: 2026-11-29
+    where: ["/framework/ Layer 1"]
+
+  - id: MKEO-S1-N2
+    layer: node
+    parent: MKEO-S1
+    slug: index-selection
+    state: live
+    version: 1
+    title: { en: "Index selection", zh: "索引选择" }
+    answer_unit:
+      en: "Being crawlable is not being indexed. A URL earns an index slot only when it has one canonical version, a real status code, and no duplicate competing with it. This is the most common failure point and the one most frameworks skip."
+      zh: "能抓不等于被收录。一个 URL 只有在只有一个 canonical 版本、返回真实状态码、且没有重复页与之竞争时，才挣得到索引位。这是最常见的失败点，也是大多数框架直接跳过的一环。"
+    gate: { en: "soft 404 = 0; one indexable version per URL", zh: "软 404 = 0；每个 URL 只有一个可索引版本" }
+    metric: soft_404_count
+    verify:
+      en: "curl -o /dev/null -w '%{http_code}' https://<domain>/<random-path>"
+      zh: "curl -o /dev/null -w '%{http_code}' https://<domain>/<随机路径>"
+    body:
+      en:
+      - "Two failures hide under one word. Not being crawlable is a rules problem; not being indexed is a selection problem. You can fix the first one completely and still lose the second, because an engine that is allowed to fetch a page still has to decide the page deserves one of its slots."
+      - "Most of that decision is lost in one place: answering 200 for a page that does not exist. Every address becomes a valid page, the index fills with copies of whatever your server falls back to, and the pages you actually care about end up competing with a thousand near-identical ones. The site looks healthy and behaves like a hall of mirrors."
+      - "One command checks it. Request a URL that should not exist: a 200 means soft 404s, and nothing you publish later will be indexed cleanly until that is fixed. This site had exactly that problem until the day it grew a real 404 page — the fix took an afternoon, the cost of not having it was every page written before it."
+      zh:
+      - "两件事被一个词盖住了。抓不到，是规则问题；不被收录，是选择问题。你可以把第一个修得干干净净，仍然输掉第二个——被允许抓取，不等于引擎愿意把一个索引位分给你。"
+      - "这项决定大多丢在同一个地方：对一个不存在的页面回 200。于是每个地址都是有效页，索引里塞满服务器兜底返回的那一页，而你真正在乎的页面，要去和上千个近乎一样的页面抢位置。它看起来是个健康网站，行为像一间镜子宫。"
+      - "一条命令就能查：请求一个本该不存在的 URL，返回 200 就说明有软 404——在修掉它之前，你之后发布的任何东西都不会被干净地收录。**本站直到长出真正的 404 页那天，一直有这个问题**：修它花了一个下午，不修的代价是它之前写下的每一页。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-S1-N3
+    layer: node
+    parent: MKEO-S1
+    slug: url-and-sitemap-hygiene
+    state: live
+    version: 1
+    title: { en: "URL and sitemap hygiene", zh: "URL 与 sitemap 卫生" }
+    answer_unit:
+      en: "A sitemap that stamps every URL with today's date teaches crawlers to ignore lastmod entirely. Real dates per page, or no lastmod at all — and a sitemap only helps if the URLs in it actually return 200."
+      zh: "给每个 URL 都盖当天日期的 sitemap，会教会爬虫彻底忽略 lastmod。要么逐页真实日期，要么干脆不写——而且 sitemap 里的 URL 必须真的返回 200，否则它只是给爬虫递了一张错误清单。"
+    gate: { en: "lastmod accuracy = 100%", zh: "lastmod 真实率 = 100%" }
+    metric: lastmod_accuracy
+    verify:
+      en: "Build twice on consecutive days: pages nobody touched must keep their lastmod"
+      zh: "连续两天构建，未改动页面的 lastmod 必须不变"
+    body:
+      en:
+      - "A sitemap is not a gift to the engine, it is a contract: these URLs exist, these are their real dates. Stamp every URL with today and you have taught the crawler that your dates mean nothing — after which it ignores the field entirely, including on the day it mattered."
+      - "The other half of the contract is that the URLs resolve. A sitemap listing pages that answer 404 is worse than no sitemap: you have spent the crawler's budget to prove you cannot be trusted about your own site."
+      zh:
+      - "sitemap 不是送给引擎的礼物，是一份契约：这些 URL 存在，这是它们真实的日期。给每个 URL 都盖当天的日期，你就教会了爬虫「这个字段没有意义」——从此它彻底忽略它，包括真正重要的那一天。"
+      - "契约的另一半是这些 URL 得能打开。一份列着 404 页面的 sitemap，比没有 sitemap 更糟：你花掉了抓取预算，只证明了你在自己站点的事上都不可信。"
+    updated: 2026-11-29
+    where: ["/framework/ Layer 1 Deliverables: sitemap.xml"]
+
+  # ---------- S2 可检索 ----------
+  - id: MKEO-S2-N1
+    layer: node
+    parent: MKEO-S2
+    slug: answer-unit
+    state: live
+    version: 1
+    title: { en: "Answer unit", zh: "答案单元" }
+    answer_unit:
+      en: "An answer unit is 40–120 words that answer one question without the surrounding page, name the entity inside the unit, and sit under a heading phrased the way the question is phrased. This is what a retrieval system can actually hand to a user."
+      zh: "答案单元是 40–120 字：脱离上下文也能独立回答一个问题，单元内部点名实体，标题就用提问的句式写。这才是检索系统真正能递给用户的那一段。"
+    gate: { en: "every target question has exactly one answer unit", zh: "每个目标问题恰好有一个答案单元" }
+    metric: answer_unit_coverage
+    verify:
+      en: "Check each question on the inventory; a question with no unit counts in the denominator"
+      zh: "按问题清单逐条核对，缺单元的问题计入分母"
+    updated: 2026-11-29
+    body:
+      en:
+      - "Ranking and retrieval are different problems. A search engine picks a page and shows a snippet; an answer engine picks a passage and puts it into a sentence. The unit of competition moved from the page to the paragraph — and most pages were never written in paragraphs that survive being lifted out."
+      - "Three things make a passage liftable. It names the thing it is about instead of relying on the heading above it. It finishes its own argument instead of deferring to the next section. And it sits under a heading phrased the way the question is asked, so passage and question share vocabulary."
+      - "The failure is easy to spot and hard to fix: read the passage with everything around it removed. If it still answers the question, it is a unit. If it opens with 'as mentioned above', it is a fragment of a page that happened to be about the right topic."
+      zh:
+      - "排名和检索是两个不同的问题。搜索引擎挑一页、给一段摘要；答案引擎挑一段、把它放进一句话里。竞争的单位因此从「页」变成了「段」——而大多数页面从来不是按「能被剪下来」的方式写的。"
+      - "一段能被剪走，需要三件事。它自己点名说的是什么，而不是靠上面的标题。它自己把话说完整，而不是「详见下文」。它待在一个用提问句式写的标题下面，让段落和问题共用同一套词。"
+      - "失败很容易发现，却很难改：把这一段周围的东西全删掉，再读一遍。还答得上，它就是单元。以「如上所述」开头，它就是某个恰好对题的页面的一块碎片。"
+    where: []
+
+  - id: MKEO-S2-N2
+    layer: node
+    parent: MKEO-S2
+    slug: question-inventory
+    state: live
+    version: 1
+    title: { en: "Question inventory", zh: "问题清单" }
+    answer_unit:
+      en: "Coverage is only measurable against a fixed list. The question inventory is versioned, published, and never quietly extended after the fact — otherwise every coverage number you report is moving its own goalposts."
+      zh: "覆盖率只有对着固定清单才可测。问题清单带版本号、公开、且不允许事后悄悄加题——否则你报的每个覆盖率数字都在移动自己的球门。"
+    gate: { en: "one versioned inventory per product line", zh: "每个产品线一份，带版本号" }
+    metric: questions_versioned
+    verify:
+      en: "questions-v<n>.json maps one-to-one to the probe IDs"
+      zh: "questions-v<n>.json 与探针集 ID 一一对应"
+    updated: 2026-11-29
+    body:
+      en:
+      - "A coverage number needs a denominator, and the denominator is a list. If the list is built after the work, or quietly extended when a bad month arrives, then every coverage figure you have ever reported was measured against a different question set."
+      - "Version it, publish it, date it. Adding a question is allowed; adding one retroactively is not — that is not measuring the same thing twice, it is measuring two different things and drawing a line between them."
+      zh:
+      - "覆盖率需要一个分母，分母就是一张清单。如果清单是干完活之后才凑出来的，或者在某个数据难看的月份被悄悄加了几条，那你报过的每一个覆盖率，都是对着不同的问题集算出来的。"
+      - "给它版本号、公开、标日期。加题是允许的；事后追加不行——那不是把同一件事量了两遍，而是把两件不同的事各量了一遍，再连成一条线。"
+    where: []
+
+  - id: MKEO-S2-N3
+    layer: node
+    parent: MKEO-S2
+    slug: passage-self-sufficiency
+    state: live
+    version: 1
+    title: { en: "Passage self-sufficiency", zh: "段落自足性" }
+    answer_unit:
+      en: "A passage is retrievable when it survives being cut out. If it opens with 'as mentioned above', or leans on a table three sections earlier, no retrieval system can hand it to a user — and this, not ranking, is why most AI citations fail."
+      zh: "一个段落能被检索的前提是它经得起被剪下来。如果它以'如上所述'开头，或者要靠三节之外的表格才读得懂，任何检索系统都递不出它——AI 引用失败的主因在这里，不在排名。"
+    gate: { en: "two-rater self-sufficiency score ≥ 0.8", zh: "双人自足性判分 ≥ 0.8" }
+    metric: self_sufficiency_score
+    verify:
+      en: "Sample 20 passages, two blind raters score 0 / 0.5 / 1, report Kappa"
+      zh: "随机抽 20 段，两人盲评 0/0.5/1，报 Kappa"
+    updated: 2026-11-29
+    body:
+      en:
+      - "The test is mechanical: cut the passage out of the page and read it alone. If it still answers the question, it is a unit. If it needs the paragraph above, the table below, or the H2 for context, no retrieval system can deliver it — the system does not ship the page, it ships the passage."
+      - "The expensive habit is writing for a reader who starts at the top. Retrieval has no top. Every paragraph is somebody's first paragraph, and 'as mentioned above' is a sentence that only exists for people who were already here."
+      zh:
+      - "测试是机械的：把这一段从页面里剪出来，单独读。还答得上，它就是单元。要依赖上一段、下面那张表、或者靠 H2 才成立，那任何检索系统都递不出它——系统递的不是页面，是段落。"
+      - "最贵的习惯，是按「从第一行开始读的读者」来写。检索没有第一行。每个段落都可能是某个人的第一段，而「如上所述」这种句子，只对已经在这里的人成立。"
+    where: []
+
+  - id: MKEO-S2-N4
+    layer: node
+    parent: MKEO-S2
+    slug: question-page-coverage
+    state: live
+    version: 1
+    title: { en: "Question-to-page coverage", zh: "问题到页面的覆盖" }
+    answer_unit:
+      en: "A question with no page behind it cannot be retrieved, however good the pages you do have. Coverage means every item on the question inventory has exactly one landing page, and that page is one hop from the pillar that owns the question."
+      zh: "再好的页面也救不了「这个问题没有页面」——没有落地页，就无从检索。覆盖指的是问题清单上的每一项恰好有一个落地页，且该页距所属支柱页只有一跳。"
+    gate: { en: "one landing page per inventory item; ≥2 inbound links each", zh: "每个清单项一个落地页；每页 ≥2 条入链" }
+    metric: question_page_ratio
+    verify:
+      en: "Join the question inventory against the sitemap; list the missing pages"
+      zh: "问题清单 × sitemap 对表，缺页项直接列出"
+    updated: 2026-11-29
+    body:
+      en:
+      - "A question with no page behind it cannot be retrieved, however good the pages you do have. Coverage is therefore a production question disguised as a content question: for each item on the inventory, is there exactly one landing page, and is it one hop from the page that owns the topic?"
+      - "Most content plans are written as a list of ideas. This one is written as a ratio: inventory items divided by landing pages, recomputed every time either side changes."
+      zh:
+      - "一个问题背后没有页面，就无从检索——不管你已经有的页面多好。所以覆盖率表面是内容问题，实质是生产问题：清单上的每一项，是不是恰好有一个落地页，而且距所属主题页只有一跳？"
+      - "大多数内容计划是一串点子。这一项是一道比值：清单项除以落地页，两边任一侧变化就重算一次。"
+    where: ["/framework/ Layer 3"]
+
+  # ---------- S3 可信 ----------
+  - id: MKEO-S3-N1
+    layer: node
+    parent: MKEO-S3
+    slug: entity-singularity
+    state: live
+    version: 1
+    title: { en: "Entity singularity", zh: "实体唯一" }
+    answer_unit:
+      en: "One name, one identity. A term is not an organisation: the entity that maintains a practice has a legal name, a URL, and one stable @id reused on every page it appears on."
+      zh: "一个名字，一个身份。术语不是组织：维护一个方法论的主体有法定名称、有 URL、有一个在所有页面复用的稳定 @id。"
+    gate: { en: "one @id per entity, reused site-wide", zh: "同一实体全站复用一个 @id" }
+    metric: entity_id_conflicts
+    verify:
+      en: "Extract JSON-LD site-wide and check that one entity carries exactly one @id"
+      zh: "抽取全站 JSON-LD，检查同名实体的 @id 是否唯一"
+    body:
+      en:
+      - "The first version of this site declared the term as an organisation. MKEO was published with an Organization type, a logo, and itself as publisher — a coined word wearing a company's clothes. Machines resolve that kind of contradiction by trusting neither half."
+      - "One entity, one identity: the practice is a DefinedTerm, the studio that maintains it is an Organization with its own URL, and every page reuses the same @id so scattered declarations merge into a single node instead of three competing ones."
+      zh:
+      - "这个站的第一版，把一个术语声明成了组织。MKEO 被写成 Organization 类型，配了 logo，还把自己当发布者——一个自造词穿着公司的衣服。机器遇到这种矛盾，处理方式是两边都不信。"
+      - "一个实体，一个身份：这套实践是一个 DefinedTerm，维护它的工作室是一个有自己的 URL 的 Organization，每个页面复用同一个 @id，让散落的声明合并成一个节点，而不是三个互相竞争的。"
+    updated: 2026-11-29
+    where: ["/framework/ Layer 2", "JSON-LD"]
+
+  - id: MKEO-S3-N2
+    layer: node
+    parent: MKEO-S3
+    slug: sameas-graph
+    state: live
+    version: 1
+    title: { en: "sameAs graph", zh: "sameAs 图谱" }
+    answer_unit:
+      en: "sameAs is a checkable claim, not a decorative one: four live profiles that a stranger can open in a browser. Four dead links are worse than none, because they read as fabrication rather than an honest omission."
+      zh: "sameAs 是一个可以被核查的主张：四个陌生人能在浏览器里点开的活档案。四条死链比没有更糟，因为它们读起来像编造，而不是诚实的遗漏。"
+    gate: { en: "≥ 4 live profiles", zh: "≥ 4 个真实可访问档案" }
+    metric: sameas_live_count
+    verify:
+      en: "Probe every sameAs URL for HTTP 200; anything unreachable is not counted"
+      zh: "逐条 HTTP 200 探测，不可达一律不计"
+    body:
+      en:
+      - "sameAs is the only self-declared field a stranger can check in ten seconds. That is what separates it from a logo or an about page: it is a claim with a verification procedure built in."
+      - "Which is why dead links are worse than no links. An empty sameAs says nothing; four dead ones say you filled a field without looking — and the model learns that about every other field you filled too."
+      zh:
+      - "sameAs 是唯一一个陌生人十秒内就能核查的自述字段。这就是它区别于 logo 和「关于我们」的地方：它内建了验证程序。"
+      - "所以死链比没有更糟。空的 sameAs 什么也没说；四条死链说的是「你填了个字段但没看」——而模型会把你填过的其他字段也一并这样看待。"
+    updated: 2026-11-29
+    where: ["/framework/ Layer 2", "/metrics/ gates"]
+
+  - id: MKEO-S3-N3
+    layer: node
+    parent: MKEO-S3
+    slug: named-authorship
+    state: live
+    version: 1
+    title: { en: "Named authorship", zh: "具名作者" }
+    answer_unit:
+      en: "An organisation cannot be accountable for a claim the way a person can. A methodology without a named maintainer with a verifiable profile is a brochure, and engines that resolve claims to entities treat it accordingly."
+      zh: "组织无法像人一样为一句论断负责。没有具名维护者、没有可核验档案的方法论就是一本宣传册，而把主张解析到实体的引擎也正是这样对待它的。"
+    gate: { en: "≥ 1 named author with verifiable profile", zh: "≥ 1 位可核验身份的具名作者" }
+    metric: named_author_count
+    verify:
+      en: "An author page exists, and at least one external profile opens"
+      zh: "作者页存在，且至少一个外部档案可打开"
+    body:
+      en:
+      - "An organisation can publish a sentence; only a person can be wrong about it. Accountability does not scale down to a logo, and engines that resolve claims to entities keep looking for the human behind the claim — a name, a profile that opens, a history."
+      - "This is the cheapest item on the whole list and the most commonly skipped: one author page with a real photo, a real bio, and links that resolve. An afternoon of work, against every claim on the site being formally orphaned."
+      zh:
+      - "组织可以发布一句话；但只有人能为这句话负责。责任不会缩水成一个 logo，而把主张解析到实体的引擎，一直在找主张背后那个人——一个名字、一个点得开的档案、一段历史。"
+      - "这是整张清单上最便宜、也最常被跳过的一项：一个作者页，真照片、真履历、点得开的链接。一个下午的成本，换的是站上每一句论断不至于在形式上无主。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-S3-N4
+    layer: node
+    parent: MKEO-S3
+    slug: sourced-claims
+    state: live
+    version: 1
+    title: { en: "Sourced claims", zh: "有出处的论断" }
+    answer_unit:
+      en: "Engines discount unverifiable superlatives. 'Leading' and 'best' carry no information; a dated, sourced number does. Honest statements about what you are not beat inflated ones about what you are — 'we are not an industry standard yet' is a stronger trust signal than any award badge."
+      zh: "引擎会折价无法验证的最高级。'领先'和'最佳'不携带信息；带日期、带出处的数字才会。诚实说明你'不是'什么，比夸大你'是'什么更有用——'我们还不是行业标准'比任何奖章都更能建立信任。"
+    gate: { en: "unsourced superlatives = 0", zh: "无出处最高级 = 0" }
+    metric: unsourced_superlatives
+    verify:
+      en: "Search for leading / best / #1 and require a source for each hit"
+      zh: "全文检索 leading/best/#1/领先/第一，逐条要求出处"
+    body:
+      en:
+      - "Superlatives are the cheapest words to write and the easiest to discount. 'Leading' carries no information a reader can act on; a dated, sourced number carries all of it. When an engine must choose between an unsourced claim and a sourced one, the choice is not close."
+      - "The strongest trust signal available to a new practice is a negative one. Saying plainly that the term is not yet an industry standard costs nothing and buys more credibility than any badge — because it is the one sentence a competitor would never write."
+      zh:
+      - "最高级是最便宜的字，也是最容易被折价的字。「领先」不携带任何读者能据以行动的信息；一个带日期、带出处的数字携带全部。当引擎必须在无出处和有出处的主张之间选一个，这个选择没有悬念。"
+      - "一个新兴实践能有的最强信任信号是否定式的：明说这个词还不是行业标准，不花任何成本，换来的可信度超过任何奖章——因为这句话，竞品永远不会写。"
+    updated: 2026-11-29
+    where: ["/framework/ Layer 2", "/ 的 note 段"]
+
+  # ---------- S4 互证 ----------
+  - id: MKEO-S4-N1
+    layer: node
+    parent: MKEO-S4
+    slug: corroboration
+    state: live
+    version: 2
+    title: { en: "Corroboration stages", zh: "互证的分段" }
+    answer_unit:
+      en: "Corroboration is not one gate. Stage 0 is evidence you can produce alone: raw data, a recomputable method, stable IDs. Stage 1 is a trace you do not control but can earn: a fork, a mention in a Q&A thread, an inclusion in someone's list. Stage 2 is a third party citing the term in its own words. Only stage 0 belongs in the start conditions; the other two are maturity markers, not entry fees."
+      zh: "互证不是一道门。第 0 段是你能独立产出的证据：原始数据、可复算的方法、稳定 ID。第 1 段是你不控制、但挣得到的痕迹：一次 fork、一条问答区提及、被别人的清单收录。第 2 段是第三方用自己的话引用这个术语。只有第 0 段属于开工条件，另外两段是成熟标志，不是入场费。"
+    gate:
+      en: "Stage 0 complete before work starts; stage 1 and 2 are reported, never promised"
+      zh: "第 0 段开工前必须完成；第 1、2 段只报进度，不作承诺"
+    metric: corroboration_stage
+    verify:
+      en: "Stage 0: dataset + method + IDs exist. Stage 1: count non-owned, non-media traces. Stage 2: count independent sources using the term in the same category."
+      zh: "第 0 段：数据集、方法、ID 齐备。第 1 段：统计非自有、非媒体的痕迹数。第 2 段：统计用同一品类词引用术语的独立来源数。"
+    body:
+      en:
+      - "Corroboration is the one surface where the work is not fully yours. That is exactly why it gets written into start conditions where it does not belong — and then either faked or abandoned."
+      - "Split it into three stages and the paralysis disappears. Stage 0 is evidence you can produce alone: raw data, a published method, stable IDs. Stage 1 is a trace you do not control but can earn: a fork, a mention in a thread, an inclusion in somebody's list. Stage 2 is a third party citing the term in its own words. Only stage 0 gates the start."
+      - "A new term cannot demand citation. It can only make itself citable, then wait."
+      zh:
+      - "互证是唯一一个活不完全由你干的方面。正因如此，它最容易被写进它不该在的地方——开工条件——然后要么造假，要么放弃。"
+      - "拆成三段，瘫痪就消失了。第 0 段是你能独立产出的证据：原始数据、公开的方法、稳定 ID。第 1 段是你不控制、但挣得到的痕迹：一次 fork、一条帖子里的提及、被别人的清单收录。第 2 段是第三方用自己的话引用这个术语。只有第 0 段该当门槛。"
+      - "一个新词没资格要求被引用。它只能先让自己可被引用，然后等。"
+    stages:
+      - id: S0
+        name: { en: "Evidence self-sufficiency", zh: "证据自足" }
+        gate:
+          en: "raw answers archived + published method + stable IDs"
+          zh: "原始回答存档 + 公开方法 + 稳定 ID"
+        progress: 2
+        target: 3
+        note:
+          en: "The only stage you can finish alone. Probes, record format, archive and recompute script are all published at /data/; what is missing is the first real collection."
+          zh: "唯一能独立完成的一段。探针、记录格式、存档与复算脚本都已在 /data/ 就绪；缺的是第一次真实采集。"
+      - id: S1
+        name: { en: "Traces you can earn", zh: "挣得到的痕迹" }
+        gate: { en: "≥1 fork, Q&A mention, or list inclusion", zh: "≥1 次 fork、问答区提及或被清单收录" }
+        progress: 0
+        target: 1
+        note:
+          en: "Cheap to start, slow to arrive. Nothing here can be bought."
+          zh: "起步便宜，见效慢。这一段的任何一项都买不到。"
+      - id: S2
+        name: { en: "Third-party citation", zh: "第三方引用" }
+        gate:
+          en: "≥3 independent sources, same word, same category"
+          zh: "≥3 个独立来源，同一个词，同一个品类"
+        progress: 0
+        target: 3
+        note:
+          en: "A media mention is the result of stage 0 and 1, never a way to skip them."
+          zh: "媒体报道是第 0、1 段的结果，不是跳过它们的方法。"
+    sunset:
+      en: "If S2 is still 0 after 12 months, retire the term: keep MKEO as a service name inside MKD Studio and stop presenting it as a standard."
+      zh: "若 12 个月后第 2 段仍为 0，就该退休这个词：把 MKEO 保留为 MKD Studio 的服务名，不再当标准呈现。"
+    updated: 2026-11-29
+    where: ["/framework/ Layer 2 verify: third-party mentions", "/timeline/ 第 4 个条件"]
+
+  - id: MKEO-S4-N2
+    layer: node
+    parent: MKEO-S4
+    slug: category-agreement
+    state: live
+    version: 1
+    title: { en: "Category agreement", zh: "品类一致" }
+    answer_unit:
+      en: "A mention only counts when it puts you in the same category you claim. Being praised as something else is worse than silence, because it teaches the model the wrong slot to file you under."
+      zh: "只有把你放进你自己声称的品类里的提及才算数。被夸成别的东西比沉默更糟，因为它教模型把你归错档。"
+    gate: { en: "≥ 2 sources use the same category term", zh: "≥ 2 个来源使用同一品类词" }
+    metric: category_agreement
+    verify:
+      en: "Read the sources by hand and record the category term each one used"
+      zh: "人工抽读来源，记录其使用的品类表述"
+    body:
+      en:
+      - "A mention counts only when it files you under the category you claim. Being praised as something else is worse than silence: silence leaves the slot empty, while a wrong category fills it with somebody else's definition, and the model keeps that."
+      - "The check is manual and cheap. Read the source and ask one question — which category did they put us in? If the answer is that they called you an SEO agency and you sell a measurement method, you were not corroborated. You were reclassified."
+      zh:
+      - "只有把你归进你声称的那个品类，这条提及才算数。被夸成别的东西比沉默更糟：沉默留下一个空位，而错的品类会把那个位置填上别人的定义，模型会把它记住。"
+      - "检查是手工的，也很便宜。读那条来源，只问一句——他们把我们归到哪一类了？如果答案是「他们管我们叫一家 SEO 代运营」，而你在卖的是一套度量方法，那你不算被互证，你算被重新分类。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-S4-N3
+    layer: node
+    parent: MKEO-S4
+    slug: citation-assets
+    state: live
+    version: 1
+    title: { en: "Citation assets", zh: "引用资产" }
+    answer_unit:
+      en: "If quoting you requires retyping you, nobody quotes you. A copy-ready definition block, a BibTeX entry and a stable ID lower the cost of citation to zero — and cost is the only reason a stranger decides not to cite you."
+      zh: "如果引用你要靠手打，就没人引用你。可复制的定义块、一条 BibTeX、一个稳定 ID，把引用成本降到零——而成本正是陌生人决定不引用你的唯一原因。"
+    gate: { en: "definition block + BibTeX + dataset, all three", zh: "定义块 / BibTeX / 数据集 三件齐备" }
+    metric: citation_assets
+    verify:
+      en: "All three handles are one click away on the page"
+      zh: "三个入口都在页面上可一键复制"
+    body:
+      en:
+      - "Citation has a cost, and the person citing you pays it. If quoting you means retyping you, most people will paraphrase instead — and paraphrase is where attribution goes to die."
+      - "Three assets push that cost toward zero: a copy-ready definition block with a stable anchor, a BibTeX entry, and a dataset with a version number. None of them is content. All of them are the handles other people need in order to hold on to you."
+      zh:
+      - "引用是有成本的，而成本由引用你的人承担。如果引用你就得手打一遍，多数人会改成转述——而归因正是在转述里死掉的。"
+      - "三样东西能把成本压到接近零：一个带稳定锚点的可复制定义块、一条 BibTeX、一个带版本号的数据集。它们都不是内容，它们是别人用来抓住你的把手。"
+    updated: 2026-11-29
+    where: []
+
+  # ---------- 结果面 ----------
+  - id: MKEO-O-N1
+    layer: node
+    parent: MKEO-O
+    slug: recognition
+    state: live
+    version: 1
+    title: { en: "Recognition", zh: "认知" }
+    answer_unit:
+      en: "Recognition is asked unaided — 'What is X?' — with no leading hints, and judged on four fields: name, category, region, core capability. One wrong field makes the answer incorrect, and the failed field is recorded."
+      zh: "认知用无提示提问——'X 是什么？'——按四个字段判：名称、品类、地域、核心能力。错一个字段即判错，并记录错的是哪个字段。"
+    gate: { en: "recorded per engine, per probe date", zh: "按引擎、按探针日期记录" }
+    metric: recognition_correct_rate
+    verify:
+      en: "Run the probes across engines and archive the raw answers"
+      zh: "probes 脚本跨引擎跑，结果存档"
+    body:
+      en:
+      - "Recognition is asked the way a stranger would ask it — 'What is X?' — with no hint, no category, no city. Then the answer is scored on four fields: name, category, region, core capability. One wrong field makes the whole answer incorrect, and the failed field is recorded, because which one failed decides whether you have a content fix or an entity fix."
+      - "Three values, not two. Mentioned-but-wrong, unknown, and absent are different results: unknown means the model has nothing on you, absent means it has something and did not bring it up. They need opposite remedies, and collapsing them into 'not mentioned' guarantees you treat both the same way."
+      zh:
+      - "认知要用陌生人的问法问——「X 是什么」——不给提示、不给品类、不给城市。然后按四个字段判分：名称、品类、地域、核心能力。错一个字段，整条答案就算错，并记下错的是哪个——因为错在哪，决定了你该改内容还是改实体。"
+      - "是三种值，不是两种。提到了但说错、不知道、没提，是三个不同结果：unknown 是模型对你一无所知，absent 是它知道却没提。两者需要完全相反的治法，把它们并成「没提到」，就等于保证自己用同一种办法处理两种病。"
+    updated: 2026-11-29
+    where: ["/metrics/ 1"]
+
+  - id: MKEO-O-N2
+    layer: node
+    parent: MKEO-O
+    slug: recommendation
+    state: live
+    version: 1
+    title: { en: "Recommendation", zh: "推荐" }
+    answer_unit:
+      en: "Recommendation asks a category question without naming the brand. Rank is the 1-based position of the brand's first appearance — and a brand mentioned in passing but never put forward as a candidate is recorded as mentioned, unranked."
+      zh: "推荐用不提品牌的品类问题去问。位次是品牌首次出现的 1-based 位置——一笔带过但从未被列为候选的品牌，记为'提及未排位'。"
+    gate: { en: "rank definition must be fixed before probing", zh: "位次定义必须先固化再开跑" }
+    metric: recommendation_presence_rate
+    verify:
+      en: "Same probe set, per engine; conditional answers report presence and first position only"
+      zh: "同一探针集跨引擎统计；条件型答案只报出现率与首位率"
+    body:
+      en:
+      - "Recommendation is asked as a category question with no brand name in it — 'best X', 'how to choose X', 'alternatives to X'. This is the commercial metric: recognition measures whether you exist, recommendation measures whether you appear when somebody is buying."
+      - "Rank has to be defined before the first probe or the number is not reproducible. First appearance in the answer, list items only in list answers, order of introduction in prose, ties take the lowest. And a conditional answer — 'it depends on your budget' — has no linear order at all, so report presence and first position instead of an average rank."
+      zh:
+      - "推荐要用不带品牌的品类问题去问——「最好的 X」「怎么选 X」「X 的替代方案」。这是商业指标：认知量的是你存不存在，推荐量的是有人要买的时候你会不会出现。"
+      - "位次必须在跑第一条探针之前定义好，否则这个数字不可复现。答案里首次出现的顺序，列表型只数列表项，散文型按引入顺序，并列取最小号。而条件型答案——「取决于你的预算」——根本没有线性序，所以只报出现率与首位率，不报平均位次。"
+    updated: 2026-11-29
+    where: ["/metrics/ 2"]
+
+  - id: MKEO-O-N3
+    layer: node
+    parent: MKEO-O
+    slug: share-of-answer
+    state: live
+    version: 1
+    title: { en: "Share of answer", zh: "答案份额" }
+    answer_unit:
+      en: "Share of answer is your mentions divided by all brand mentions across the probe set. It is the only AI-visibility number a finance director can read against a competitor, because it has a competitor in the denominator."
+      zh: "答案份额是你在探针集里的提及数，除以所有品牌提及总数。这是唯一一个财务负责人能和竞品对照着读的 AI 可见性数字，因为它的分母里有竞品。"
+    gate: { en: "reported alongside competitor share, never absolute only", zh: "必须与竞品份额同时报，不许只报绝对值" }
+    metric: share_of_answer
+    verify:
+      en: "Fixed probe set plus a fixed competitor list, recomputed monthly"
+      zh: "固定探针集 + 固定竞品名单，按月复算"
+    body:
+      en:
+      - "Share of answer is your mentions divided by all brand mentions across the probe set — the only AI metric with a competitor in the denominator, and therefore the only one a finance director can read against something."
+      - "Absolute mention counts feel good and prove nothing. Ten mentions means nothing until you know whether the category produced ten or a thousand."
+      zh:
+      - "答案份额是你在探针集里的提及数，除以所有品牌提及总数——唯一一个分母里有竞品的 AI 指标，也因此是唯一一个财务负责人能拿去对照着读的指标。"
+      - "绝对提及数让人感觉良好，却什么也证明不了。十次提及没有意义，除非你知道这个品类一共产生了十次还是一千次。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-O-N4
+    layer: node
+    parent: MKEO-O
+    slug: search-visibility
+    state: live
+    version: 1
+    title: { en: "Search visibility", zh: "搜索可见性" }
+    answer_unit:
+      en: "Search visibility tracks top-100 presence per keyword, per engine, per region, on a denominator of its own. A refused probe is recorded as blocked and an empty result set as an anomaly — never as absent."
+      zh: "搜索可见性按关键词 × 引擎 × 地域统计前 100 名在位情况，分母自成一套。被拒绝的探测记为 blocked、空结果集记为异常——绝不记为 absent。"
+    gate: { en: "never added to the AI numbers", zh: "不得与 AI 指标相加" }
+    metric: best_rank_per_keyword
+    verify:
+      en: "Record per keyword × engine × region; 403/406 is blocked"
+      zh: "按 keyword × engine × region 逐对记录；403/406 记 blocked"
+    body:
+      en:
+      - "Search visibility keeps its own denominator — keyword times engine times region — and is never added to the AI numbers. Two quantities with different denominators cannot be summed; a report that adds them produces a number that describes nothing."
+      - "Three kinds of nothing also have to stay apart. A refused probe is blocked, an engine returning no result is an anomaly, and a keyword with no presence is absent. Only the third is a finding about you; the first two are findings about the measurement."
+      zh:
+      - "搜索可见性有自己的一套分母——关键词 × 引擎 × 地域——永不与 AI 指标相加。两个分母不同的量加不起来；把它们加在一起的报告，产出的数字什么也不描述。"
+      - "三种「没有」也必须分开。探测被拒是 blocked，引擎返回空是异常，关键词毫无在位是 absent。只有第三种是关于你的发现，前两种是关于测量的发现。"
+    updated: 2026-11-29
+    where: ["/metrics/ 3"]
+
+  - id: MKEO-O-N5
+    layer: node
+    parent: MKEO-O
+    slug: competitor-set
+    state: live
+    version: 1
+    title: { en: "Competitor set — the denominator", zh: "竞品集 —— 分母" }
+    answer_unit:
+      en: "Share of answer means nothing without a fixed competitor set. If the list changes between reports, every month is measured against a different denominator, and the trend is an artefact of the list rather than of visibility. Publish the set, version it, and change it only between reporting periods."
+      zh: "没有固定的竞品集，答案份额就没有意义。名单在两次报告之间变了，每个月量的就是不同的分母，趋势成了名单的产物，而不是可见性的变化。名单要公开、带版本号，且只允许在报告周期之间调整。"
+    gate:
+      en: "competitor set is versioned, published, and frozen within a reporting period"
+      zh: "竞品集带版本号、公开、且一个报告周期内冻结"
+    metric: competitor_set_changes
+    verify:
+      en: "Each report states the set version; historical versions stay retrievable"
+      zh: "每份报告注明竞品集版本；历史版本可查"
+    body:
+      en:
+      - "A denominator is a decision, not a fact. Which five competitors sit in the set determines what your share is before a single probe runs."
+      - "Freeze it for the reporting period, publish it, version it. If the set changes mid-period, no number computed across that boundary means anything — the line you drew is the change in the list, not the change in visibility."
+      zh:
+      - "分母是一个决定，不是一个事实。名单里放哪五家竞品，在你跑第一条探针之前就已经决定了你的份额是多少。"
+      - "在一个报告周期内冻结它、公开它、带版本号。如果名单在周期中间变了，任何跨越这个边界的数字都不成立——你画出来的那条线，是名单的变化，不是可见性的变化。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-O-N6
+    layer: node
+    parent: MKEO-O
+    slug: attribution
+    state: live
+    version: 1
+    title: { en: "Attribution", zh: "归因" }
+    answer_unit:
+      en: "Attribution has three layers and they are not equally knowable. Citation source is exact: the record already holds the URLs an answer cited, so which of your pages got used is countable. Referral traffic is only a lower bound, because most AI clicks arrive without a referrer and land in direct. Causality is never a clean test, because you cannot A/B a model — it can only be a time series against an untreated comparison site. Report each layer at the strength it actually has."
+      zh: "归因分三层，三层的可知程度不一样。引用源是精确的：记录里已经存了答案引用的 URL，所以哪一页被用了是可数的。引荐流量只是下界：多数 AI 点击不带 referrer，会落进 direct。因果永远不是干净实验：你没法对模型做 A/B，只能做时间序列加上一个未干预的对照站。每一层都按它真实的强度报，不许把下界说成结果。"
+    gate:
+      en: "citations containing your own domain are recorded per probe; referral traffic is labelled a lower bound"
+      zh: "每条探测记录下引用了自有域名的 URL；引荐流量一律标注为下界"
+    metric: citation_landing_share
+    verify:
+      en: "Join citations against the site's own URL list; reconcile with GA4 referral sessions and state the gap"
+      zh: "把 citations 与自有 URL 列表对表；与 GA4 引荐会话核对，并写明差额"
+    body:
+      en:
+      - "Attribution is where AI visibility either becomes a business number or stays a hobby metric. Three layers, three different strengths of evidence — and conflating them is the fastest way to lose a technical buyer."
+      - "Citation source is exact: the probe record holds the URLs an answer cited, so which of your pages got used is a lookup, not an estimate. Referral traffic is a floor, because most AI clicks arrive without a referrer and land in direct — the honest figure is always 'at least'. Causality is a time series against an untreated comparison site, because you cannot A/B a model, and pretending otherwise produces the before/after screenshot nobody believes twice."
+      - "Report each layer at the strength it has. The exact number carries the argument; the other two are context."
+      zh:
+      - "归因决定了 AI 可见性到底是生意数字，还是自娱指标。三层证据，强度各不相同——把它们混为一谈，是最快失去技术型买家的方式。"
+      - "引用源是精确的：探针记录里存着答案引用的 URL，所以哪一页被用了是查表，不是估算。引荐流量是地板：多数 AI 点击不带 referrer，会落进 direct，所以诚实的说法永远是「至少」。因果是拿一个未干预的对照站做时间序列——你没法对模型做 A/B，假装能做的人，拿出的前后对比图没人会信第二次。"
+      - "每一层按它真实的强度报。精确的那个数字承担论证，另外两个是背景。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-O-N7
+    layer: node
+    parent: MKEO-O
+    slug: engine-entry
+    state: live
+    version: 1
+    title: { en: "Engine entry", zh: "引擎入口" }
+    answer_unit:
+      en: "The same model gives different answers through different doors: a bare API call has no retrieval, a standalone assistant retrieves and cites, a browser sidebar answers from the page in front of it. A number is only meaningful with its entry attached. Reporting an API result as if it were the assistant's is the most common way an AI-visibility figure becomes fiction."
+      zh: "同一个模型，从不同的门进来答案不一样：裸 API 没有检索，独立助手会检索并给引用，浏览器侧栏答的是你眼前这一页。一个数字只有带上入口才有意义。把 API 的结果当成助手的结果报，是 AI 可见性数字变成 fiction 最常见的方式。"
+    gate:
+      en: "every probe record carries an entry field; results from different entries are never pooled"
+      zh: "每条探针记录都带 entry 字段；不同入口的结果永不合并"
+    metric: entries_covered
+    verify:
+      en: "Group probe history by entry before computing any rate"
+      zh: "计算任何比例之前，先按入口分组"
+    body:
+      en:
+      - "The same model answers differently through different doors. A bare API call has no retrieval and speaks from weights; a standalone assistant retrieves and cites; a browser sidebar answers about the page in front of it. Three products, one logo."
+      - "A number without its entry attached is not a measurement, it is an anecdote. State the entry in every figure — and never pool an API result into an assistant result just to make a chart look complete."
+      zh:
+      - "同一个模型，从不同的门进来答案不一样。裸 API 没有检索，只能凭权重说话；独立助手会检索并给引用；浏览器侧栏答的是你眼前这一页。三个产品，一个 logo。"
+      - "一个不带入口的数字不是测量，是轶事。每个数字都标明入口——永远不要把 API 的结果并进助手的结果里，只为让图表看起来完整。"
+    updated: 2026-11-29
+    where: []
+
+  # ---------- S5 纠错 ----------
+  - id: MKEO-S5-N1
+    layer: node
+    parent: MKEO-S5
+    slug: authoritative-correction
+    state: live
+    version: 1
+    title: { en: "Authoritative correction", zh: "权威源修正" }
+    answer_unit:
+      en: "When an answer is wrong, arguing with the model is not a mechanism. What you can actually change are the sources it resolves to: your own pages, the structured data on them, an encyclopedia entry once one exists, and the platform profiles that describe the same entity. Every detected error has to map to one of those, and the mapping is the work — not the complaint."
+      zh: "答案错了，跟模型讲理不是一个机制。你真正能改的是它用来消歧的来源：你自己的页面、页面上的结构化数据、将来存在之后的百科条目，以及描述同一实体的平台档案。每一个被识别出的错误都必须映射到其中一处——映射才是工作，抱怨不是。"
+    gate:
+      en: "every detected error is mapped to at least one authoritative source, and the edit is dated"
+      zh: "每个被识别出的错误都映射到至少一处权威源，且改动带日期"
+    metric: errors_mapped_ratio
+    verify:
+      en: "Take the error list from the probes; for each, name the source edited and the date; unmapped errors are reported as open"
+      zh: "从探针结果取错误清单，逐条写明改了哪个源、何时改的；未映射的如实列为未处理"
+    body:
+      en:
+      - "You cannot argue with a model, and there is no appeals desk. What you can change is the set of sources it resolves your entity to: your own pages, the structured data on them, an encyclopedia entry once one exists, the platform profiles describing the same entity."
+      - "Every detected error therefore has to become a mapped edit — this error, this source, this date. An error list without mappings is a complaint with a spreadsheet attached."
+      zh:
+      - "你没法跟模型讲理，也没有申诉窗口。你能改的，是它用来解析你这个实体的那组来源：你自己的页面、页面上的结构化数据、将来存在之后的百科条目、描述同一实体的平台档案。"
+      - "所以每一个被识别出的错误，都必须变成一次有映射的改动——这个错误、改的哪个源、哪一天。一份没有映射的错误清单，只是一份带表格的抱怨。"
+    updated: 2026-11-29
+    where: []
+
+  - id: MKEO-S5-N2
+    layer: node
+    parent: MKEO-S5
+    slug: correction-verified
+    state: live
+    version: 1
+    title: { en: "Correction closes only when re-probed", zh: "纠错必须复测才算闭环" }
+    answer_unit:
+      en: "A correction is a hypothesis, not a result. The only proof is the next probe: same question, same engine, after the edit. Without a before and after record, a correction is indistinguishable from a hope — and the same error will come back unnoticed, which is exactly what happens when nobody keeps the pair."
+      zh: "纠错是一个假设，不是结果。唯一的证明是下一轮探针：同一个问题、同一个引擎、在改动之后。没有改前改后成对的记录，纠错与许愿没有区别——而且同一个错误会悄悄复发，这正是没人保存这对记录时会发生的事。"
+    gate:
+      en: "every correction carries a before/after probe pair; unresolved ones stay open"
+      zh: "每条纠错都带改前/改后成对的探针记录；未闭环的保持未关闭"
+    metric: correction_verified_rate
+    verify:
+      en: "Join correction records against probe history by question, engine and date"
+      zh: "把纠错记录与探针历史按问题、引擎、日期对表"
+    body:
+      en:
+      - "A correction is a hypothesis with a date on it. The edit is the easy half: the page, the structured data, the profile. The hard half is proving the model changed its mind — same question, same engine, after the edit, recorded."
+      - "Without the pair, three things break. You cannot tell a fix from a coincidence. You cannot tell whether the error came back. And you cannot show a client that the work bought a change."
+      - "Keep the before, keep the after, keep the date between them. That triple is the only evidence a correction actually happened."
+      zh:
+      - "一次纠错，是一个带日期的假设。改动是容易的那一半：页面、结构化数据、平台档案。难的那一半是证明模型真的改了口——同一个问题、同一个引擎、在改动之后、并且被记录下来。"
+      - "没有这一对记录，三件事会坏掉：你分不清修复和巧合；你不知道错误有没有复发；你也无法向客户证明这笔钱买到了变化。"
+      - "改前的记录留着，改后的记录留着，中间那个日期也留着。这三样是纠错真的发生过的唯一证据。"
+    updated: 2026-11-29
+    where: []
+
+# ============================================================
+leaves:
+
+  - id: MKEO-S2-N1-L03
+    layer: leaf
+    parent: MKEO-S2-N1
+    title: { en: "Answer units expire", zh: "答案单元会过期" }
+    body:
+      en: "An answer unit has a shelf life, and a page that has not been touched for three months looks identical to one that is current. Record a reviewed_at date per unit, and treat anything past 90 days as suspect — but judge expiry by whether the probes still cite it, not by the date on the page. A stale date with a live citation is fine; a fresh date with no citation is a warning."
+      zh: "答案单元有保质期，而「三个月没动过」的页面和「刚更新过」的页面在表面上完全一样。给每个单元记 reviewed_at；超过 90 天视为可疑——但**判断是否过期要看探针里它还在不在被引用，不看页面日期**。日期旧但仍在被引用是正常的；日期新却没人引用才是警报。"
+    updated: 2026-11-29
+
+  - id: MKEO-O-N6-L01
+    layer: leaf
+    parent: MKEO-O-N6
+    title: { en: "Never present a lower bound as a result", zh: "下界不许当结果报" }
+    body:
+      en: "AI referral sessions in analytics are a floor, not a total. Clients who hear 'AI brought you 120 visits' will budget against 120, and the real number is unknowable from referrer data alone. Say 'at least 120', show the direct-traffic residual beside it, and let the citation count carry the argument instead — it is the one number that is exact."
+      zh: "分析里的 AI 引荐会话是地板，不是总量。客户听到「AI 给你带来 120 次访问」就会按 120 做预算，而这个真值从 referrer 数据里根本算不出来。要说「至少 120」，把 direct 的残差摆在旁边，让引用数去承担论证——那是唯一精确的数字。"
+    updated: 2026-11-29
+
+  - id: MKEO-S1-N1-L01
+    layer: leaf
+    parent: MKEO-S1-N1
+    title: { en: "Two inbound links, no exceptions", zh: "两条入链，不留例外" }
+    body:
+      en: "New pages need at least two inbound internal links. Orphan pages are invisible to crawlers and unusable to answer engines — this is a binary gate, not a score."
+      zh: "新页至少两条站内入链。孤岛页对爬虫不可见、对答案引擎不可用——这是二元闸，不是打分。"
+    updated: 2026-11-29
+
+  - id: MKEO-S2-N1-L01
+    layer: leaf
+    parent: MKEO-S2-N1
+    title: { en: "Split the FAQ into addressable pages", zh: "把 FAQ 拆成可寻址的独立页" }
+    body:
+      en: "One question per page, the question as the H1, the conclusion in the first sentence, detail after. Anchor the unit as #answer so a third party can cite the exact passage."
+      zh: "一页一问，问句作 H1，第一句给结论，细节在后。答案单元加 #answer 锚点，让第三方能精确引用那一段。"
+    updated: 2026-11-29
+
+  - id: MKEO-S3-N2-L01
+    layer: leaf
+    parent: MKEO-S3-N2
+    title: { en: "Minimum sameAs set", zh: "最小 sameAs 集合" }
+    body:
+      en: "Code host (Gitee/GitHub), professional profile (LinkedIn), one Q&A platform (Zhihu or Stack Overflow), one social account; add Wikidata only after a third party has described the term."
+      zh: "代码托管（Gitee/GitHub）、职业档案（LinkedIn）、一个问答平台（知乎或 Stack Overflow）、一个社交账号；等第三方描述过这个词之后再加 Wikidata。"
+    updated: 2026-11-29
+
+  - id: MKEO-O-N1-L01
+    layer: leaf
+    parent: MKEO-O-N1
+    title: { en: "Unknown is not absent", zh: "unknown 不等于 absent" }
+    body:
+      en: "A model that says it has no information about the entity is recorded as unknown, a separate value from absent — 'does not know you exist' and 'knows you but did not bring you up' need opposite fixes."
+      zh: "模型说自己对这个实体没有信息，记为 unknown，与 absent 是两个值——'不知道你存在'和'知道你但没提你'需要完全相反的修法。"
+    updated: 2026-11-29
+
+  - id: MKEO-O-N2-L01
+    layer: leaf
+    parent: MKEO-O-N2
+    title: { en: "Counting rule for list vs prose answers", zh: "列表与散文两类答案的计数规则" }
+    body:
+      en: "In list answers count list items only; in prose answers count the order candidate names are introduced; ties take the lowest number. Conditional answers have no linear order — report presence and first-position instead of an average rank."
+      zh: "列表型答案只数列表项；散文型答案按候选名引入顺序数；并列取最小号。条件型答案没有线性序——改报出现率与首位率，不要报平均位次。"
+    updated: 2026-11-29
+
+  - id: MKEO-O-N4-L01
+    layer: leaf
+    parent: MKEO-O-N4
+    title: { en: "Blocked and anomaly are not absence", zh: "blocked 与异常都不等于不存在" }
+    body:
+      en: "HTTP 403/406 means a probe was refused, not that the keyword has no result. An engine returning nothing is an anomaly. Recording either as 'absent' is the fastest way to fabricate a trend."
+      zh: "HTTP 403/406 说明探测被拒，不代表关键词没有结果。引擎返回空是异常。把这两种情况记成 absent，是伪造趋势最快的办法。"
+    updated: 2026-11-29
+
+  - id: MKEO-S3-N1-L01
+    layer: leaf
+    parent: MKEO-S3-N1
+    title: { en: "Three rules for picking a JSON-LD type", zh: "JSON-LD 类型的三条判定" }
+    body:
+      en: "schema.org is an open vocabulary — nobody approves anything, so any constraint has to be built. Three rules: (1) the type must describe what the thing is, not what you wish it were — a term is not an organisation, an article is not a web page. (2) One entity, one @id, reused across every page, so separate declarations merge into a single node. (3) Zero validator errors before publishing. And the reason to use a type is never a rich result: Google has been narrowing rich-result support (FAQPage is restricted to government and health sites, HowTo was retired), so the only durable reason is entity resolution and clean passage segmentation."
+      zh: "schema.org 是开放词表，没有任何机构「批准」过它，所以约束只能自建。三条：① 类型必须描述东西本身是什么，不是你想让它是什么——术语不是组织，文章不是网页；② 一个实体一个 @id，跨页复用，让散落的声明合并成同一个节点；③ 校验 0 error 才发布。另外，用某个类型的理由**永远不该是富摘要**：Google 一直在收缩富摘要支持（FAQPage 只对政府与医疗站显示，HowTo 已取消），唯一站得住的理由是实体消歧与段落被正确切分。"
+    updated: 2026-11-29
+
+  - id: MKEO-S2-N2-L01
+    layer: leaf
+    parent: MKEO-S2-N2
+    title: { en: "Where the question inventory comes from", zh: "问题清单的上游：需求源" }
+    body:
+      en: "A question inventory built only from keyword tools inherits the search box's grammar, and AI questions do not use it: they are longer, situational, comparative, and often ask for a recommendation rather than a lookup. Map demand sources first — where the buyer starts, and in what words — then derive questions from each source. Optimising for questions nobody asks is the most common way SEO work fails, and the gap is wider in AI answers than in search."
+      zh: "只从关键词工具建出来的问题清单，继承的是搜索框的语法，而 AI 的问题不是那样：更长、带场景、爱比较，而且经常是要推荐而不是要查找。所以先梳理需求源——买家从哪儿开始、用什么话问——再从每个源派生问题。为没人问的问题做优化，是 SEO 最常见的死法，而在 AI 答案里这个偏差比搜索更大。"
+    updated: 2026-11-29
+
+  - id: MKEO-S2-N2-L02
+    layer: leaf
+    parent: MKEO-S2-N2
+    title: { en: "One question, four intents", zh: "同一句话，四种意图" }
+    body:
+      en: "Intent is not a keyword. \"What is MKEO?\" can be curiosity, vendor evaluation, or looking for an alternative — and the answer shape changes with it: definition, comparison, shortlist, or steps. One answer unit can only land one shape, so write one unit per intent instead of stretching a single paragraph. The failure mode is an answer unit that is technically correct and useless in every intent except the one you happened to imagine."
+      zh: "意图不是关键词。「MKEO 是什么」可以是好奇、可以是评估供应商、也可以是找替代方案，而答案的形状随意图变：定义、对照、候选名单、操作步骤。一个答案单元只能命中一种形状，所以应该为每种意图写一个单元，而不是把一段话拉长。失败的形态是：这个答案单元在技术上正确，但除了你恰好想到的那一种意图之外，其余全都不好用。"
+    updated: 2026-11-29
+
+  - id: MKEO-S2-N1-L02
+    layer: leaf
+    parent: MKEO-S2-N1
+    title: { en: "The follow-up chain decides the citation", zh: "追问链才决定引用" }
+    body:
+      en: "An AI answer is a conversation, not a single query. What actually holds a citation is round two and three — \"so how do I do it\", \"what else is there\", \"which suits a small team\". Content that only survives the first question gets swapped out one turn later, and nothing in a single-query probe will show you that."
+      zh: "AI 答案是对话，不是一次查询。真正撑住引用的是第二、第三轮追问——「那具体怎么做」「还有别的选择吗」「哪个更适合小团队」。只在第一问上站得住的内容，下一轮就被换掉了，而单轮探针永远看不出这件事。"
+    updated: 2026-11-29
+
+# ============================================================
+page_map:
+  - path: /
+    carries: [MKEO-C1, MKEO-C2, MKEO-C3, MKEO-C4]
+  - path: /framework/
+    carries: [MKEO-C2, MKEO-C4, MKEO-S1-N1, MKEO-S1-N3, MKEO-S2-N4, MKEO-S3-N1, MKEO-S3-N2, MKEO-S3-N4, MKEO-S4-N1]
+  - path: /metrics/
+    carries: [MKEO-C4, MKEO-S3-N2, MKEO-O-N1, MKEO-O-N2, MKEO-O-N4]
+  - path: /timeline/
+    carries: [MKEO-S4-N1]
+
+changelog:
+  - date: 2026-11-29
+    registry_version: "1.1"
+    note: "主干 C2 升 v2：四个工作面 → 五个（新增 Corrective 纠错面）。引用失效范围：任何引用「四个工作面」的表述从即日起失效，改为五个；前四个的含义未变。名额 20 → 25，理由见下。新增节点 S5-N1 权威源修正、S5-N2 纠错复测闭环、O-N7 引擎入口。新增叶子 S2-N1-L03 答案单元会过期、S2-N2-L02 同一句话四种意图、S2-N1-L02 追问链才决定引用。"
+  - date: 2026-11-29
+    registry_version: "1.0"
+    note: "阶段 1 首版：从 4 个现有页面拆出 5 主干 + 18 节点 + 6 叶子。拆解过程补进 2 个草稿漏掉的节点：MKEO-O-N4（搜索可见性，现有 metrics 里有、四层模型里没位置）；MKEO-S2-N4（问题到页面的覆盖，原 Layer 3 讲的是页面存不存在，与 S2 的段落可检索是两件事）。"

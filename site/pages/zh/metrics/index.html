@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>度量 — MKEO 怎么测</title>
+<meta property="og:title" content="度量 — MKEO 怎么测">
+<meta property="og:description" content="MKEO 度量口径：AI 认识度、AI 推荐度、搜索可见性与站点审计闸门——定义精确到可用开源参考实现独立复现。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/zh/metrics/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="MKEO 度量口径：AI 认识度、AI 推荐度、搜索可见性与站点审计闸门——定义精确到可用开源参考实现独立复现。">
+<link rel="canonical" href="https://mkeo.io/zh/metrics/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/metrics/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/metrics/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/metrics/">
+<!--MKEO:JSONLD-->
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}
+  .brand em{font-style:normal;color:var(--brand)}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:30px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 26px}
+  .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  .m h2{font-size:20px;margin:0 0 8px}
+  .m p{margin:0 0 10px}
+  .m .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .m .kv b{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#F1EFE8;font-weight:600}
+  .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:var(--mut);margin:18px 0}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+  .fig{margin:26px 0 10px}
+  .fig .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .fig svg{width:100%;height:auto;display:block;min-width:660px}
+  .fig figcaption{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.6;max-width:680px}
+  .fig figcaption b{color:#3A3748}
+  .fig .hint{display:none;font-size:11.5px;color:#9A97A8;margin-top:4px}
+  @media (max-width:700px){.fig .hint{display:block}}
+  svg text{font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/"><em>MKEO</em> 定义</a>
+  <nav class="topnav">
+    <a href="/zh/">定义</a>
+    <a href="/zh/framework/">框架</a>
+    <a class="on" href="/zh/metrics/">度量</a>
+    <a href="/zh/timeline/">时间线</a>
+    <span class="langsep"></span>
+    <a href="/metrics/">EN</a>
+    <a class="on" href="/zh/metrics/">中文</a>
+  </nav>
+</header>
+
+<p class="crumb"><a href="/zh/">MKEO</a> / 度量</p>
+<h1>MKEO 怎么度量</h1>
+<p class="lead">三个受监控的量，加审计闸门。每一项的定义都保证：独立第三方可以用开源参考实现复现这个数字。</p>
+
+<figure class="fig">
+<div class="scroller">
+<svg viewBox="0 0 800 268" role="img" aria-labelledby="zmtT zmtD">
+  <title id="zmtT">三个受监控的量，以及为什么它们的分母不同</title>
+  <desc id="zmtD">AI 认识度：200 次探测中 62 次提到该实体，占 31%。AI 推荐度：同一批 200 次探测中 18 次把它列进候选，占 9%。搜索可见性：45 个关键词×引擎组合中 12 个进前 100 名，占 27%。以上数字仅为示例。要点在于认识度与推荐度共用同一个分母，却相差悬殊：被知道不等于被选中。</desc>
+  <defs>
+    <linearGradient id="zmg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4A43B8"/><stop offset="1" stop-color="#7B74E0"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <text x="24" y="42" fill="#1F1D2B" font-size="13.5" font-weight="600">AI 认识度</text>
+    <rect x="250" y="29" width="350" height="16" rx="8" fill="#EFEDF6"/>
+    <rect x="250" y="29" width="108" height="16" rx="8" fill="url(#zmg)"/>
+    <text x="628" y="43" fill="#4A43B8" font-size="19" font-weight="700">31%</text>
+    <text x="24" y="62" fill="#9A97A8" font-size="10">模型知道这个实体存在吗？</text>
+    <text x="628" y="62" fill="#B0ADBC" font-size="9.5">200 次探测中 62 次</text>
+  </g>
+  <path d="M24 86h752" stroke="#F1EFF7" stroke-width="1.2"/>
+
+  <g>
+    <text x="24" y="112" fill="#1F1D2B" font-size="13.5" font-weight="600">AI 推荐度</text>
+    <rect x="250" y="99" width="350" height="16" rx="8" fill="#EFEDF6"/>
+    <rect x="250" y="99" width="32" height="16" rx="8" fill="url(#zmg)"/>
+    <text x="628" y="113" fill="#4A43B8" font-size="19" font-weight="700">9%</text>
+    <text x="24" y="132" fill="#9A97A8" font-size="10">品类问题里，它把你列进候选了吗？</text>
+    <text x="628" y="132" fill="#B0ADBC" font-size="9.5">同一批 200 次中的 18 次</text>
+  </g>
+  <path d="M24 156h752" stroke="#F1EFF7" stroke-width="1.2"/>
+
+  <g>
+    <text x="24" y="182" fill="#1F1D2B" font-size="13.5" font-weight="600">搜索可见性</text>
+    <rect x="250" y="169" width="350" height="16" rx="8" fill="#EFEDF6"/>
+    <rect x="250" y="169" width="95" height="16" rx="8" fill="url(#zmg)"/>
+    <text x="628" y="183" fill="#4A43B8" font-size="19" font-weight="700">27%</text>
+    <text x="24" y="202" fill="#9A97A8" font-size="10">前 100 名在位，按关键词 × 引擎 × 地区</text>
+    <text x="628" y="202" fill="#B0ADBC" font-size="9.5">45 个组合中的 12 个</text>
+  </g>
+
+  <rect x="24" y="222" width="752" height="34" rx="10" fill="#F7F5FD" stroke="#E7E3F8"/>
+  <text x="400" y="243" text-anchor="middle" fill="#4A4759" font-size="10.5">同一批 200 次探测：62 次认识，18 次推荐。<tspan font-weight="700" fill="#4A43B8">这个落差，就是两个分数必须分开的原因。</tspan></text>
+</svg>
+</div>
+<div class="hint">← 左右滑动查看完整图表 →</div>
+<figcaption><b>分母不同，是刻意的。</b>认识度与推荐度共用同一批探测，所以从 62 掉到 18 是真实发现，不是四舍五入的噪声。搜索可见性用的是完全不同的分母——关键词 × 引擎 × 地区——并且从不与 AI 的数字相加。上图为示例数字，不是某个客户的结果。</figcaption>
+</figure>
+
+<div class="m">
+  <h2>1. AI 认识度</h2>
+  <p><em>模型知道这个实体存在吗？</em>向引擎提不带提示的开放式问题，形如<strong>「&lt;品牌&gt; 是什么？」</strong>（中性措辞，不给引导线索）。逐引擎记录答案是否提及该实体，以及描述是否基本正确。</p>
+  <p><b>「基本正确」按四个字段判定：</b>名称、品类、地域、核心能力。错一项即判为不正确，并记录错在哪一项。模型明确回答「没有关于该实体的信息」，记为<em>未知</em>——与<em>未提及</em>分开，因为「模型不知道你存在」和「模型知道你但没说出来」要改的是相反的东西。</p>
+  <p class="kv"><b>单位：</b>提及 / 正确 / 不正确 / 未知 / 未提及，按引擎 × 探测日期</p>
+  <p class="kv"><b>解读：</b>认识先于一切——叫不出你名字的引擎，不可能推荐你</p>
+</div>
+
+<div class="m">
+  <h2>2. AI 推荐度</h2>
+  <p><em>买方问品类问题时，模型推荐它吗？</em>提品类意图问题（<strong>「最好的 / 怎么选 / &lt;品类&gt; 的替代品」</strong>），不点名品牌。记录品牌是否出现在答案中、排在什么位置。</p>
+  <p><b>「排第几」必须先定义，否则不可复现。</b>排位取品牌在答案中首次出现的序号（从 1 起算）。列表式答案只数列表项；叙述式答案数候选名称被引入的先后顺序。并列取最小的那个数。只是顺带一提、从未被当作候选提出的，记为<em>提及但未入选</em>。</p>
+  <p class="kv"><b>单位：</b>出现 / 排名 / 提及但未入选，按引擎 × 问题 × 探测日期</p>
+  <p class="kv"><b>解读：</b>商业指标——AI 可见性在这里变成需求</p>
+</div>
+
+<div class="m">
+  <h2>3. 搜索可见性</h2>
+  <p><em>目标关键词在经典搜索里站在哪？</em>对每个受监控关键词：逐引擎、逐地区记录前 100 名在位情况（如 Google 美国区桌面端、Bing 美国区、百度中国区）。引擎对某关键词完全返回不了结果的，记为异常，而不是「未见」。探测被拒（HTTP 403/406）记为<em>被挡</em>，绝不计入「未见」——被防火墙挡在外面和根本不存在是两件事。</p>
+  <p class="kv"><b>单位：</b>每关键词 × 引擎 × 地区的最好排名，按探测日期</p>
+</div>
+
+<div class="m">
+  <h2>4. 审计闸门（逐站，二元判定）</h2>
+  <table>
+    <tr><th>闸门</th><th>含义</th><th>目标</th></tr>
+    <tr><td>孤岛页面</td><td>站内入链少于两条的页面</td><td>0</td></tr>
+    <tr><td>sameAs 链接</td><td>站点 schema 指向自身平台档案的实体链接</td><td>≥ 4</td></tr>
+    <tr><td>档案在位</td><td>平台档案已建立且可被发现</td><td>≥ 4</td></tr>
+    <tr><td>FAQ 覆盖</td><td>关键页面带有可回答问题的内容</td><td>按站点定</td></tr>
+  </table>
+</div>
+
+<div class="note">度量纪律：探测按排程跑、从不临时起意；工作开始前先取基线；「0 条结果」记为引擎异常，与「在位但没排名」区分。所有口径都在开源 <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> 工具集</a>中实现，<a href="/zh/timeline/">时间线</a>上的任何一个数字都可以被独立复现。</div>
+
+<footer>
+  由 <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> 维护 · 方法论已在开源 <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> 工具集</a>中实现 · <a href="/zh/">定义</a>
+</footer>
+</body>
+</html>

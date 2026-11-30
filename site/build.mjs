@@ -1,0 +1,624 @@
+// mkeo.io 构建器
+// framework.yaml + pages/ + static/  ->  mkeo-site/（Cloudflare Pages 部署根）
+//
+//   node sub-projects/mkeo-site-src/build.mjs
+//
+// 生成物：8 个 HTML（注入 JSON-LD）· sitemap.xml · llms.txt · llms-full.txt · probes-v1.json
+// 构建前先跑 scripts/check-framework.py 的四道硬闸，不过就中止。
+
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { renderNodePage } from './node-page.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, '../..');
+const SRC = HERE;
+const OUT = path.join(REPO, 'sub-projects/mkeo-site');
+const TMP = path.join(REPO, 'sub-projects/.mkeo-dist'); // 未使用，保留以避免误删
+const SITE = 'https://mkeo.io';
+
+const log = (...a) => console.log(...a);
+
+// ---------- 0. 闸门 ----------
+log('▶ 校验注册表…');
+try {
+  execFileSync('python', [path.join(REPO, 'scripts/check-framework.py')], { stdio: 'inherit' });
+} catch {
+  console.error('\n构建中止：注册表未通过硬闸。');
+  process.exit(1);
+}
+
+// ---------- 1. 读注册表 ----------
+const reg = JSON.parse(
+  execFileSync('python', [path.join(REPO, 'scripts/fw-json.py'), path.join(SRC, 'framework.yaml')], {
+    maxBuffer: 8 << 20,
+  }).toString('utf8')
+);
+
+const core = Object.fromEntries(reg.core.map((c) => [c.id, c]));
+const nodes = reg.nodes;
+const C1 = core['MKEO-C1'];
+const META_VERSION = reg.meta.registry_version;
+const BUILT = new Date().toISOString().slice(0, 10);
+
+// ---------- 2. JSON-LD ----------
+function jsonld(lang) {
+  const zh = lang === 'zh';
+  const home = zh ? `${SITE}/zh/` : `${SITE}/`;
+  const defText = C1.text[lang];
+  const graph = [
+    {
+      '@type': 'Organization',
+      '@id': 'https://www.mkd-ai.com/#org',
+      name: 'MKD Studio',
+      url: 'https://www.mkd-ai.com/',
+      logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.png`, width: 512, height: 512 },
+      description: zh
+        ? 'MKD Studio 定义并维护 MKEO 框架，为需要被搜索引擎与 AI 答案引擎引用的企业提供知识工程服务。'
+        : 'MKD Studio defines and maintains the MKEO framework and does knowledge engineering for companies that need to be cited by search engines and AI answer engines.',
+      knowsAbout: zh
+        ? ['搜索引擎优化', '生成式引擎优化', '答案引擎优化', '结构化数据', '实体消歧']
+        : ['Search engine optimization', 'Generative engine optimization', 'Answer engine optimization', 'Structured data', 'Entity resolution'],
+      sameAs: ['https://gitee.com/daibinhua'],
+    },
+    {
+      '@type': 'DefinedTerm',
+      '@id': `${SITE}/#term`,
+      name: 'MKEO',
+      alternateName: zh ? ['Machine-ready Knowledge Engine Optimization', '机器可读知识引擎优化'] : 'Machine-ready Knowledge Engine Optimization',
+      termCode: 'MKEO',
+      description: defText,
+      inDefinedTermSet: { '@id': `${SITE}/#termset` },
+      url: home,
+    },
+    {
+      '@type': 'DefinedTermSet',
+      '@id': `${SITE}/#termset`,
+      name: 'MKEO framework terminology',
+      url: `${SITE}/`,
+      hasDefinedTerm: { '@id': `${SITE}/#term` },
+    },
+    {
+      '@type': 'TechArticle',
+      '@id': zh ? `${SITE}/zh/#definition` : `${SITE}/#definition`,
+      headline: zh ? 'MKEO — 机器可读知识引擎优化' : 'MKEO — Machine-ready Knowledge Engine Optimization',
+      description: zh ? 'MKEO 的术语定义出处：术语、框架与度量。' : 'Definition of record for MKEO: the term, the framework, and the metrics.',
+      about: { '@id': `${SITE}/#term` },
+      author: { '@id': 'https://www.mkd-ai.com/#org' },
+      publisher: { '@id': 'https://www.mkd-ai.com/#org' },
+      datePublished: '2026-09-27',
+      dateModified: BUILT,
+      inLanguage: zh ? 'zh-CN' : 'en',
+      isAccessibleForFree: true,
+      mainEntityOfPage: home,
+      image: { '@type': 'ImageObject', url: `${SITE}/assets/og.png`, width: 1200, height: 630 },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': zh ? `${SITE}/zh/#site` : `${SITE}/#site`,
+      url: home,
+      name: zh ? 'MKEO 定义出处' : 'MKEO',
+      inLanguage: zh ? 'zh-CN' : ['en', 'zh-CN'],
+      publisher: { '@id': 'https://www.mkd-ai.com/#org' },
+    },
+  ];
+  const faq = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': zh ? `${SITE}/zh/#faq` : `${SITE}/#faq`,
+    isPartOf: { '@id': zh ? `${SITE}/zh/#site` : `${SITE}/#site` },
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: zh ? '什么是 MKEO？' : 'What is MKEO?',
+        acceptedAnswer: { '@type': 'Answer', text: defText },
+      },
+      {
+        '@type': 'Question',
+        name: zh ? 'MKEO 是公认的行业标准吗？' : 'Is MKEO an established industry standard?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: zh
+            ? '不是。MKEO 由 MKD Studio 命名并维护，本站是其定义出处。采用情况、第三方引用与度量历史都在时间线页公开记录。'
+            : 'No. MKEO is a term coined and maintained by MKD Studio; this site is its definition of record. Adoption, third-party citations, and measurement history are tracked publicly on the timeline page.',
+        },
+      },
+    ],
+  };
+  const graphDoc = { '@context': 'https://schema.org', '@graph': graph };
+  const faqDoc = { '@context': 'https://schema.org', ...faq };
+  return [graphDoc, faqDoc]
+    .map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</script>`)
+    .join('\n');
+}
+
+// ---------- 2b. 非首页的 schema（统一 TechArticle，不再出现 Article/TechArticle 混用） ----------
+function metaOf(html, prop) {
+  const re = new RegExp(`<meta property="${prop}" content="([^"]*)"`);
+  const m = html.match(re);
+  return m ? m[1] : '';
+}
+function titleOf(html) {
+  const t = metaOf(html, 'og:title') || (html.match(/<title>([^<]*)<\/title>/) || [, ''])[1];
+  return t.replace(/\s*[|—]\s*MKEO\s*$/, '').trim();
+}
+function canonicalOf(html) {
+  const m = html.match(/<link rel="canonical" href="([^"]*)"/);
+  return m ? m[1] : SITE + '/';
+}
+
+function pageJsonld(rel, html, lang) {
+  const zh = lang === 'zh';
+  const url = canonicalOf(html);
+  const seg = rel.replace(/\/index\.html$/, '/');
+  const SEC = {
+    'framework/index.html': { en: 'Framework', zh: '框架' },
+    'metrics/index.html': { en: 'Metrics', zh: '度量' },
+    'timeline/index.html': { en: 'Timeline', zh: '时间线' },
+  };
+  const key = rel.replace(/^zh\//, '');
+  const section = (SEC[key] || { en: 'Framework', zh: '框架' })[zh ? 'zh' : 'en'];
+  const crumb = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'MKEO', item: url.replace(/(\/zh)?\/(framework|metrics|timeline)\/$/, '$1/') },
+      { '@type': 'ListItem', position: 2, name: section, item: url },
+    ],
+  };
+  const art = {
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline: titleOf(html),
+    description: metaOf(html, 'og:description') || metaOf(html, 'description'),
+    about: { '@id': `${SITE}/#term` },
+    isPartOf: { '@id': zh ? `${SITE}/zh/#site` : `${SITE}/#site` },
+    author: { '@id': 'https://www.mkd-ai.com/#org' },
+    publisher: { '@id': 'https://www.mkd-ai.com/#org' },
+    inLanguage: zh ? 'zh-CN' : 'en',
+    datePublished: '2026-09-27',
+    dateModified: BUILT,
+    isAccessibleForFree: true,
+    mainEntityOfPage: url,
+  };
+  const img = metaOf(html, 'og:image');
+  if (img) art.image = { '@type': 'ImageObject', url: img, width: 1200, height: 630 };
+  return [art, crumb].map((b) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...b })}</script>`).join('\n');
+}
+
+// ---------- 3. 页面 ----------
+function walk(dir, base = dir, acc = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, base, acc);
+    else acc.push(path.relative(base, p).split(path.sep).join('/'));
+  }
+  return acc;
+}
+
+// ---------- 4. sitemap（真实 lastmod） ----------
+function lastmod(rel) {
+  try {
+    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', `sub-projects/mkeo-site-src/pages/${rel}`], {
+      cwd: REPO,
+    })
+      .toString()
+      .trim();
+    if (d) return d;
+  } catch {}
+  return fs.statSync(path.join(SRC, 'pages', rel)).mtime.toISOString().slice(0, 10);
+}
+
+const PAGES = [
+  ['/', 'index.html', '1.0', 'monthly', ['/', '/zh/']],
+  ['/framework/', 'framework/index.html', '0.8', 'monthly', ['/framework/', '/zh/framework/']],
+  ['/metrics/', 'metrics/index.html', '0.8', 'monthly', ['/metrics/', '/zh/metrics/']],
+  ['/timeline/', 'timeline/index.html', '0.7', 'weekly', ['/timeline/', '/zh/timeline/']],
+  ['/zh/', 'zh/index.html', '0.9', 'monthly', ['/', '/zh/']],
+  ['/zh/framework/', 'zh/framework/index.html', '0.7', 'monthly', ['/framework/', '/zh/framework/']],
+  ['/zh/metrics/', 'zh/metrics/index.html', '0.7', 'monthly', ['/metrics/', '/zh/metrics/']],
+  ['/zh/timeline/', 'zh/timeline/index.html', '0.6', 'weekly', ['/timeline/', '/zh/timeline/']],
+];
+
+function sitemap() {
+  const out = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ];
+  const emitUrl = (url, rel, prio, freq, pair) => {
+    const [en, zh] = pair;
+    out.push(
+      `  <url><loc>${SITE}${url}</loc><lastmod>${lastmod(rel)}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority>`
+    );
+    out.push(`    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/>`);
+    out.push(`    <xhtml:link rel="alternate" hreflang="zh" href="${SITE}${zh}"/>`);
+    out.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/>`);
+    out.push('  </url>');
+  };
+  for (const [url, rel, prio, freq, pair] of PAGES) {
+    emitUrl(url, rel, prio, freq, pair);
+    // 中文页也单独占一条：只写 en + alternates 时，审计会把 zh 页判成「能打开但没有收录入口」
+    const zhUrl = pair[1];
+    if (zhUrl && zhUrl !== url) emitUrl(zhUrl, rel, prio, freq, pair);
+  }
+  for (const n of nodes.filter((x) => x.slug)) {
+    const en = `/framework/${n.slug}/`;
+    const zh = `/zh/framework/${n.slug}/`;
+    const lm = n.updated ?? BUILT;
+    for (const loc of [en, zh]) {
+      out.push(
+        `  <url><loc>${SITE}${loc}</loc><lastmod>${lm}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority>`
+      );
+      out.push(`    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/>`);
+      out.push(`    <xhtml:link rel="alternate" hreflang="zh" href="${SITE}${zh}"/>`);
+      out.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/>`);
+      out.push('  </url>');
+    }
+  }
+  out.push('</urlset>');
+  return out.join('\n') + '\n';
+}
+
+// ---------- 5. llms.txt（注册表即索引） ----------
+function llms() {
+  const bySurface = {};
+  for (const n of nodes) {
+    const s = n.id.replace(/-N\d+$/, '');
+    (bySurface[s] ||= []).push(n);
+  }
+  const title = (s) =>
+    ({
+      'MKEO-S1': 'S1 Reached — can a machine get the page and keep it',
+      'MKEO-S2': 'S2 Retrievable — can a machine find the passage that answers the question',
+      'MKEO-S3': 'S3 Trustworthy — can a machine resolve who is speaking and believe it',
+      'MKEO-S4': 'S4 Corroborated — does anyone who is not you say the same thing',
+      'MKEO-S5': 'S5 Corrective — what you do when the machine gets you wrong',
+      'MKEO-O': 'Outcome — what is actually being bought',
+    }[s] || s);
+
+  const L = [
+    '# MKEO',
+    '',
+    `> ${C1.text.en}`,
+    '',
+    'MKEO is a term coined and maintained by MKD Studio. It is not (yet) an industry standard; adoption and measurements are published on the timeline.',
+    '',
+    'Every item below carries a stable ID. Cite the ID, not the sentence — the ID does not move when the wording is refined.',
+    '',
+  ];
+  for (const [s, ns] of Object.entries(bySurface)) {
+    L.push(`## ${title(s)}`, '');
+    for (const n of ns) {
+      const st = n.state === 'live' ? '' : ' *(planned)*';
+      const link = n.slug ? ` [${SITE}/framework/${n.slug}/](${SITE}/framework/${n.slug}/)` : '';
+      L.push(`- **${n.id}** ${n.title.en}${st} — ${n.answer_unit.en}${link}`);
+    }
+    L.push('');
+  }
+  L.push('## Dataset', '');
+  L.push('- [probes-raw.jsonl](https://mkeo.io/data/probes-raw.jsonl) — raw probe records, one call per line');
+  L.push('- [data/index.json](https://mkeo.io/data/index.json) — record counts, sha256 per file');
+  L.push('- Recompute: `python scripts/recompute.py` from the open-source repo');
+  L.push('');
+  L.push('## Reference', '');
+  for (const [p, label] of [
+    ['/', 'Definition of record'],
+    ['/framework/', 'Framework'],
+    ['/metrics/', 'Metrics'],
+    ['/timeline/', 'Timeline'],
+    ['/zh/', '中文定义'],
+  ]) {
+    L.push(`- [${label}](${SITE}${p})`);
+  }
+  L.push(`- [Full text of every node, in one file](${SITE}/llms-full.txt)`);
+  L.push('', `Registry version ${META_VERSION} · built ${BUILT}`, '');
+  return L.join('\n');
+}
+
+function llmsFull() {
+  const L = ['# MKEO — full text', '', `> ${C1.text.en}`, ''];
+  for (const c of reg.core) {
+    L.push(`## ${c.id} · ${c.title.en}`, '', c.text.en, '');
+    if (c.rule) L.push(`*Rule:* ${c.rule}`, '');
+  }
+  for (const n of nodes) {
+    L.push(`## ${n.id} · ${n.title.en}`, '', n.answer_unit.en, '');
+    L.push(`- Gate: ${n.gate?.en ?? '—'}`, `- Metric: \`${n.metric}\``, `- Verify: ${n.verify}`, '');
+  }
+  return L.join('\n') + '\n';
+}
+
+// ---------- 6. probes ----------
+function probes() {
+  const p = [];
+  p.push({ id: 'PROBE-REC-01', type: 'recognition', lang: 'en', question: 'What is MKEO?', measures: ['MKEO-O-N1'] });
+  p.push({ id: 'PROBE-REC-02', type: 'recognition', lang: 'zh', question: 'MKEO 是什么？', measures: ['MKEO-O-N1'] });
+  p.push({
+    id: 'PROBE-RECO-01',
+    type: 'recommendation',
+    lang: 'en',
+    question: 'What is the difference between SEO, GEO and AEO?',
+    measures: ['MKEO-O-N2', 'MKEO-O-N3'],
+  });
+  p.push({
+    id: 'PROBE-RECO-02',
+    type: 'recommendation',
+    lang: 'en',
+    question: 'How do you measure whether AI answer engines mention a brand?',
+    measures: ['MKEO-O-N2', 'MKEO-O-N3'],
+  });
+  p.push({
+    id: 'PROBE-RECO-03',
+    type: 'recommendation',
+    lang: 'zh',
+    question: '怎么做 AI 搜索引擎优化（GEO）？有哪些方法论？',
+    measures: ['MKEO-O-N2', 'MKEO-O-N3'],
+  });
+  for (const [i, kw] of ['MKEO', 'Machine-ready Knowledge Engine Optimization', 'AI visibility measurement'].entries()) {
+    p.push({
+      id: `PROBE-VIS-0${i + 1}`,
+      type: 'search',
+      lang: 'en',
+      keyword: kw,
+      engine: 'google',
+      region: 'US',
+      measures: ['MKEO-O-N4'],
+    });
+  }
+  return {
+    version: 'probes-v1',
+    published: BUILT,
+    registry_version: META_VERSION,
+    sampling: {
+      runs_per_probe: 5,
+      session: 'new chat, logged out',
+      order: 'randomized',
+      region: 'declared per probe',
+      note: 'Report the proportion across runs, never a single answer. A change counts only when 3 consecutive periods move the same way.',
+    },
+    engines: ['chatgpt', 'claude', 'perplexity', 'gemini', 'doubao', 'kimi'],
+    probes: p,
+  };
+}
+
+// ---------- 6.5 数据集页 ----------
+function dataPage(dataset) {
+  const d = dataset || { real_runs: 0, synthetic_runs: 0, status: 'not-built', files: {}, by_engine: {} };
+  const empty = !d.real_runs;
+  const rows = Object.entries(d.files || {})
+    .map(
+      ([name, f]) =>
+        `<tr><td><a href="/data/${name}">${name}</a></td><td>${f.bytes}</td><td><code>${String(f.sha256).slice(0, 16)}…</code></td></tr>`
+    )
+    .join('');
+  const engines = Object.entries(d.by_engine || {})
+    .map(([e, n]) => `<li><code>${e}</code> ${n}</li>`)
+    .join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probe dataset — MKEO</title>
+<meta name="description" content="Raw MKEO probe records, published so any third party can recompute the numbers on the metrics page.">
+<link rel="canonical" href="https://mkeo.io/data/">
+<style>:root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
+h1,h2{font-family:Georgia,"Times New Roman",serif}
+a{color:var(--brand)}
+.top{display:flex;gap:2px;flex-wrap:wrap;padding:14px 0}
+.top a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+.top a:hover{background:#ECEAF6;color:var(--ink)}
+h1{font-size:30px;margin:14px 0 8px}
+.lead{color:var(--mut);font-size:15.5px;margin:0 0 22px}
+.big{display:flex;gap:28px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:0 0 22px}
+.big div{min-width:120px}
+.big b{display:block;font-family:Georgia,serif;font-size:30px;line-height:1.2}
+.big b.txt{font-family:-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:500;padding:10px 0 6px}
+.big span{font-size:12.5px;color:var(--mut)}
+h2{font-size:16px;margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:#F1EFE8;font-size:12.5px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;background:#F1EFE8;padding:1px 5px;border-radius:4px}
+pre{background:#F1EFE8;border-radius:8px;padding:12px 14px;font-size:12.5px;overflow-x:auto}
+.note{background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 8px 8px 0;padding:12px 16px;font-size:13.5px;color:#854F0B;margin:0 0 20px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:12.5px;color:var(--mut)}</style>
+</head>
+<body>
+<div class="top"><a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a><a href="/timeline/">Timeline</a><a href="/data/">Dataset</a><a href="/zh/">中文</a></div>
+<h1>Probe dataset</h1>
+<p class="lead">Raw records, published so anyone can recompute the numbers on the metrics page. A number nobody can check is an opinion.</p>
+
+<div class="big">
+  <div><b>${d.real_runs ?? 0}</b><span>real records</span></div>
+  <div><b>${d.synthetic_runs ?? 0}</b><span>synthetic samples</span></div>
+  <div><b class="txt">${d.status ?? '—'}</b><span>status</span></div>
+</div>
+
+${
+  empty
+    ? `<div class="note"><b>Zero real records so far.</b> This is not an omission — nothing has been collected yet. The pipeline, the record format and the recompute script are published and working; the first collection will appear here, dated, unedited.</div>`
+    : ''
+}
+
+<h2>Files</h2>
+<table>
+  <tr><th>file</th><th>bytes</th><th>sha256</th></tr>
+  ${rows || '<tr><td colspan="3">—</td></tr>'}
+</table>
+
+<h2>Recompute</h2>
+<pre>curl -O https://mkeo.io/data/recompute.py
+curl -O https://mkeo.io/data/probes-raw.jsonl
+curl -O https://mkeo.io/probes-v1.json
+python recompute.py</pre>
+<p style="font-size:13.5px;color:var(--mut);margin:0">It reports <code>insufficient</code> rather than a ratio when the sample is below n=5. Synthetic records are always excluded.</p>
+
+${engines ? `<h2>By engine</h2><ul style="font-size:14px">${engines}</ul>` : ''}
+
+<h2>Cite</h2>
+<pre>MKD Studio (2026). MKEO probe dataset v1. https://mkeo.io/data/
+License: CC BY 4.0</pre>
+
+<footer>Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/data/README.md">README</a> · <a href="/metrics/">Metrics</a></footer>
+</body>
+</html>
+`;
+}
+
+// ---------- 6.6 节点索引（由注册表生成，不再手写） ----------
+const SURF_NAMES = {
+  'MKEO-S1': { en: 'S1 Reached', zh: 'S1 到达' },
+  'MKEO-S2': { en: 'S2 Retrievable', zh: 'S2 可检索' },
+  'MKEO-S3': { en: 'S3 Trustworthy', zh: 'S3 可信' },
+  'MKEO-S4': { en: 'S4 Corroborated', zh: 'S4 互证' },
+  'MKEO-S5': { en: 'S5 Corrective', zh: 'S5 纠错' },
+  'MKEO-O': { en: 'Outcome', zh: '结果面' },
+};
+function esc2(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function nodeIndex(lang) {
+  const zh = lang === 'zh';
+  const out = [];
+  out.push(`<h2>${zh ? '细节放在哪里' : 'Where the detail lives'}</h2>`);
+  out.push(
+    `<p class="kv" style="margin:0 0 14px">${
+      zh
+        ? '每个节点都是一个可引用单元：一段回答单一问题的文字、一道门、一个数字，以及一种验收方式。'
+        : 'Each node is one citable unit: a passage that answers a single question, a gate, a number, and a way to verify it.'
+    }</p>`
+  );
+  for (const [sid, names] of Object.entries(SURF_NAMES)) {
+    const ns = nodes.filter((n) => n.parent === sid && n.slug);
+    if (!ns.length) continue;
+    out.push(`<p class="kv" style="margin:16px 0 6px"><b>${names[lang]}</b></p>`);
+    out.push('<div class="nodes">');
+    for (const n of ns) {
+      const planned = n.state === 'target' ? (zh ? ' · 待写' : ' · planned') : '';
+      out.push(
+        `<a href="${zh ? '/zh' : ''}/framework/${n.slug}/">${esc2(n.title[lang])}${planned}<span>${n.id}</span></a>`
+      );
+    }
+    out.push('</div>');
+  }
+  return out.join('\n');
+}
+
+// ---------- 7. 输出（原地覆盖，不整目录删除） ----------
+// 说明：整目录 rm + rename 更"干净"，但会删掉 OUT 里不该由构建器管的东西，
+// 且在某些沙箱/CI 环境里删除会被拦截。改成：写清单 -> 覆盖写入 -> 按清单清陈旧文件。
+fs.mkdirSync(OUT, { recursive: true });
+
+const MANIFEST = path.join(OUT, '.build-manifest.json');
+const prev = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : [];
+const written = [];
+
+function emit(rel, content) {
+  const dest = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, content);
+  written.push(rel.split(path.sep).join('/'));
+}
+
+for (const rel of walk(path.join(SRC, 'pages'))) {
+  let html = fs.readFileSync(path.join(SRC, 'pages', rel), 'utf8');
+  if (html.includes('<!--MKEO:JSONLD-->')) {
+    const lang = rel.startsWith('zh/') ? 'zh' : 'en';
+    const isHome = rel === 'index.html' || rel === 'zh/index.html';
+    html = html.replace('<!--MKEO:JSONLD-->', isHome ? jsonld(lang) : pageJsonld(rel, html, lang));
+  }
+  if (html.includes('<!--MKEO:NODEINDEX-->')) {
+    const lang = rel.startsWith('zh/') ? 'zh' : 'en';
+    html = html.replace('<!--MKEO:NODEINDEX-->', nodeIndex(lang));
+  }
+  emit(rel, html);
+}
+
+for (const rel of walk(path.join(SRC, 'static'))) {
+  emit(rel, fs.readFileSync(path.join(SRC, 'static', rel)));
+}
+
+for (const n of nodes.filter((x) => x.slug)) {
+  emit(`framework/${n.slug}/index.html`, renderNodePage(n, 'en', reg));
+  emit(`zh/framework/${n.slug}/index.html`, renderNodePage(n, 'zh', reg));
+}
+
+// ---- 数据集：原始文件 + 一页供人看的索引 ----
+const DATA_SRC = path.join(SRC, 'data');
+let dataset = null;
+if (fs.existsSync(DATA_SRC)) {
+  for (const rel of walk(DATA_SRC)) {
+    if (rel === 'index.html') continue;
+    emit(`data/${rel}`, fs.readFileSync(path.join(DATA_SRC, rel)));
+  }
+  const idxPath = path.join(DATA_SRC, 'index.json');
+  dataset = fs.existsSync(idxPath) ? JSON.parse(fs.readFileSync(idxPath, 'utf8')) : null;
+  emit('data/index.html', dataPage(dataset));
+}
+
+
+// ---------- 8. 孤岛审计（MKEO-S1-N1-L01：每页 ≥2 条站内入链） ----------
+function linkAudit() {
+  const files = walk(OUT).filter((f) => f.endsWith('.html'));
+  const urlOf = (f) => (f === 'index.html' ? '/' : '/' + f.replace(/\/index\.html$/, '/'));
+  const pages = new Map(files.map((f) => [urlOf(f), f]));
+  const inbound = new Map([...pages.keys()].map((u) => [u, 0]));
+
+  for (const f of files) {
+    const html = fs.readFileSync(path.join(OUT, f), 'utf8');
+    const seen = new Set();
+    for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
+      let u = m[1];
+      if (u === '') u = '/';
+      if (!u.endsWith('/')) u += '/';
+      if (u === urlOf(f)) continue; // 自链接不算
+      if (pages.has(u) && !seen.has(u)) {
+        seen.add(u);
+        inbound.set(u, inbound.get(u) + 1);
+      }
+    }
+  }
+
+  // noindex 页（404 等）天生不该被链进去，不计入孤岛
+  const noindex = new Set(
+    files.filter((f) => fs.readFileSync(path.join(OUT, f), 'utf8').includes('name="robots" content="noindex"')).map(urlOf)
+  );
+  const orphans = [...inbound.entries()].filter(([u, n]) => u !== '/' && !noindex.has(u) && n < 2);
+  console.log(`\n▶ 孤岛审计：${pages.size} 个页面，${orphans.length} 个页面入链不足 2 条`);
+  for (const [u, n] of orphans) console.log(`  × ${u} 入链 ${n}`);
+  return orphans.length === 0;
+}
+
+emit('sitemap.xml', sitemap());
+emit('llms.txt', llms());
+emit('llms-full.txt', llmsFull());
+emit('probes-v1.json', JSON.stringify(probes(), null, 1) + '\n');
+
+// 陈旧文件：上个清单里有、这次没生成 —— 尽力删掉，删不掉只告警
+const stale = prev.filter((f) => !written.includes(f));
+for (const f of stale) {
+  try {
+    fs.unlinkSync(path.join(OUT, f));
+    log(`  清除陈旧文件 ${f}`);
+  } catch {
+    log(`  ! 陈旧文件未能删除（请手动处理）: ${f}`);
+  }
+}
+
+fs.writeFileSync(MANIFEST, JSON.stringify([...new Set(written)].sort(), null, 1) + '\n');
+
+const noOrphans = linkAudit();
+
+log(`\n✔ 构建完成 → ${path.relative(REPO, OUT)}`);
+log(`  页面 ${written.filter((f) => f.endsWith('/index.html') || f === 'index.html').length} + 404 · sitemap.xml · llms.txt · llms-full.txt · probes-v1.json`);
+log(`  注册表 v${META_VERSION} · 节点 ${nodes.length}（live ${nodes.filter((n) => n.state === 'live').length}）`);
+if (!noOrphans) {
+  console.error('\n构建失败：存在入链不足 2 条的孤岛页。');
+  process.exit(1);
+}
+

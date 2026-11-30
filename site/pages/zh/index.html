@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MKEO — 机器可读知识引擎优化 | 术语定义出处</title>
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="MKEO（Machine-ready Knowledge Engine Optimization，机器可读知识引擎优化）让企业的知识对搜索引擎与 AI 答案引擎可读、可信、可见、可测。本站是该术语的定义出处。">
+<link rel="canonical" href="https://mkeo.io/zh/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/">
+<meta property="og:title" content="MKEO — 机器可读知识引擎优化">
+<meta property="og:description" content="定义出处：MKEO 把 SEO、GEO/AEO、实体信号与内容工程打包成一套可度量的实践。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/zh/">
+<!--MKEO:JSONLD-->
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:.2px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .hero{background:linear-gradient(140deg,#3A3490 0%,#4A43B8 55%,#6A63D9 100%);border-radius:18px;padding:46px 38px 40px;margin:8px 0 30px;color:#fff}
+  .hero h1{font-size:38px;margin:0 0 12px;letter-spacing:.3px}
+  .hero p{max-width:620px;margin:0 0 14px;font-size:16.5px;color:#DEDBF6}
+  .hero .kicker{font-size:12px;letter-spacing:2.5px;color:#B7B2EC;margin-bottom:10px}
+  .hero .def{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:16px 18px;font-size:15.5px;color:#F2F0FD;margin:18px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 30px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card .n{font-size:12px;letter-spacing:1.6px;color:var(--brand2);margin-bottom:6px}
+  .card p{margin:0;font-size:13.5px;color:var(--mut)}
+  h2{font-size:22px;margin:34px 0 10px}
+  p{margin:0 0 14px}
+  .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:var(--mut);margin:18px 0}
+  .links{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+  .links a{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;font-size:14px;text-decoration:none;color:var(--brand)}
+  .links a:hover{border-color:var(--brand2)}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 8px}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}
+  .faq p{margin:9px 0 0;font-size:14.5px;color:#3A3748}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+  .fig{margin:26px 0 10px}
+  .fig .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .fig svg{width:100%;height:auto;display:block;min-width:660px}
+  .fig figcaption{margin-top:12px;font-size:13px;color:var(--mut);line-height:1.6;max-width:680px}
+  .fig figcaption b{color:#3A3748}
+  .fig .hint{display:none;font-size:11.5px;color:#9A97A8;margin-top:4px}
+  @media (max-width:700px){.fig .hint{display:block}}
+  svg text{font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/"><em>MKEO</em> 定义</a>
+  <nav class="topnav">
+    <a class="on" href="/zh/">定义</a>
+    <a href="/zh/framework/">框架</a>
+    <a href="/zh/metrics/">度量</a>
+    <a href="/zh/timeline/">时间线</a>
+    <span class="langsep"></span>
+    <a href="/">EN</a>
+    <a class="on" href="/zh/">中文</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="kicker">定义出处</div>
+  <h1>MKEO — 机器可读知识引擎优化</h1>
+  <p>把 SEO、GEO 与 AEO 打包成一套机器读得懂、信得过、引用得了的体系，本站是它的定义出处。</p>
+  <div class="def">
+    <strong>MKEO</strong> 是让企业的知识对搜索引擎与 AI 答案引擎<strong>可读</strong>、<strong>可信</strong>、<strong>可见</strong>、<strong>可测</strong>的实践——让机器找得到、看得懂、引用得了、推荐得出。它把 SEO、GEO/AEO、实体信号与内容工程打包成一套可度量的体系。
+  </div>
+</section>
+<figure class="fig">
+<div class="scroller">
+<svg viewBox="0 0 800 436" role="img" aria-labelledby="map-t map-d" style="font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif">
+  <title id="map-t">三种机器，三扇不同的门，读你同一个网站</title>
+  <desc id="map-d">搜索引擎爬虫（Googlebot、Bingbot、Applebot）把页面收进索引，产出一个可能被点击的排名结果，它们读的是 Article / Product / Breadcrumb 这类标记。训练爬虫（GPTBot、ClaudeBot、Google-Extended）把文字收进训练，产出今天之前就已冻结的模型权重，没有来源可指。检索爬虫与回答接口（OAI-SearchBot、PerplexityBot、ChatGPT-User）实时搜索开放的网，生成会引用你 URL 的答案，它们读的是实体、定义、问答与数据集标记。三条路最后都通向同一个提问的人。</desc>
+  <defs>
+    <marker id="map-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8B8AA0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="20" width="740" height="86" rx="12" fill="#fff" stroke="#E0DDF2"/>
+  <text x="390" y="42" text-anchor="middle" fill="#1F1D2B" font-size="13.5" font-weight="700">你的网站</text>
+  <text x="390" y="60" text-anchor="middle" fill="#8B8AA0" font-size="10.5">页面 · llms.txt · 每个 URL 一个 canonical</text>
+
+  <text x="30" y="88" fill="#6A63D9" font-size="9.5" font-weight="700" letter-spacing=".6">JSON-LD —— 权重最高的四个</text>
+  <g>
+    <rect x="400" y="74" width="84" height="20" rx="10" fill="#EEEDFE" stroke="#CECBF6"/>
+    <text x="442" y="88" text-anchor="middle" fill="#4A43B8" font-size="9.5">DefinedTerm</text>
+    <rect x="492" y="74" width="74" height="20" rx="10" fill="#EEEDFE" stroke="#CECBF6"/>
+    <text x="529" y="88" text-anchor="middle" fill="#4A43B8" font-size="9.5">FAQPage</text>
+    <rect x="574" y="74" width="68" height="20" rx="10" fill="#EEEDFE" stroke="#CECBF6"/>
+    <text x="608" y="88" text-anchor="middle" fill="#4A43B8" font-size="9.5">sameAs</text>
+    <rect x="650" y="74" width="66" height="20" rx="10" fill="#EEEDFE" stroke="#CECBF6"/>
+    <text x="683" y="88" text-anchor="middle" fill="#4A43B8" font-size="9.5">Dataset</text>
+  </g>
+
+  <g stroke="#C6C1EE" stroke-width="1.4">
+    <path d="M136 106v16"/><path d="M390 106v16"/><path d="M644 106v16"/>
+  </g>
+
+  <text x="136" y="139" text-anchor="middle" fill="#6A63D9" font-size="10" letter-spacing="1.2" font-weight="700">① 搜索引擎爬虫</text>
+  <text x="390" y="139" text-anchor="middle" fill="#854F0B" font-size="10" letter-spacing="1.2" font-weight="700">② 训练爬虫</text>
+  <text x="644" y="139" text-anchor="middle" fill="#6A63D9" font-size="10" letter-spacing="1.2" font-weight="700">③ 检索 + 回答</text>
+
+  <g>
+    <rect x="26" y="147" width="106" height="22" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="79" y="162" text-anchor="middle" fill="#4A4759" font-size="10.5">Googlebot</text>
+    <rect x="140" y="147" width="106" height="22" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="193" y="162" text-anchor="middle" fill="#4A4759" font-size="10.5">Bingbot</text>
+    <rect x="76" y="175" width="120" height="22" rx="11" fill="#fff" stroke="#E0DDF2"/>
+    <text x="136" y="190" text-anchor="middle" fill="#4A4759" font-size="10.5">Applebot</text>
+  </g>
+
+  <g>
+    <rect x="280" y="147" width="106" height="22" rx="11" fill="#FAEEDA" stroke="#EFD3A8"/>
+    <text x="333" y="162" text-anchor="middle" fill="#854F0B" font-size="10.5">GPTBot</text>
+    <rect x="394" y="147" width="106" height="22" rx="11" fill="#FAEEDA" stroke="#EFD3A8"/>
+    <text x="447" y="162" text-anchor="middle" fill="#854F0B" font-size="10.5">ClaudeBot</text>
+    <rect x="330" y="175" width="120" height="22" rx="11" fill="#FAEEDA" stroke="#EFD3A8"/>
+    <text x="390" y="190" text-anchor="middle" fill="#854F0B" font-size="10">Google-Extended</text>
+  </g>
+
+  <g>
+    <rect x="534" y="147" width="106" height="22" rx="11" fill="#4A43B8"/>
+    <text x="587" y="162" text-anchor="middle" fill="#fff" font-size="10.5">OAI-SearchBot</text>
+    <rect x="648" y="147" width="106" height="22" rx="11" fill="#4A43B8"/>
+    <text x="701" y="162" text-anchor="middle" fill="#fff" font-size="10.5">PerplexityBot</text>
+    <rect x="584" y="175" width="120" height="22" rx="11" fill="#4A43B8"/>
+    <text x="644" y="190" text-anchor="middle" fill="#fff" font-size="10.5">ChatGPT-User</text>
+  </g>
+
+  <g>
+    <rect x="20" y="212" width="232" height="50" rx="10" fill="#fff" stroke="#E0DDF2"/>
+    <text x="136" y="232" text-anchor="middle" fill="#1F1D2B" font-size="13" font-weight="700">索引</text>
+    <text x="136" y="249" text-anchor="middle" fill="#8B8AA0" font-size="10.5">抓取 → 存储 → 排名</text>
+  </g>
+  <g>
+    <rect x="274" y="212" width="232" height="50" rx="10" fill="#FAEEDA" stroke="#EFD3A8"/>
+    <text x="390" y="232" text-anchor="middle" fill="#854F0B" font-size="13" font-weight="700">训练过程</text>
+    <text x="390" y="249" text-anchor="middle" fill="#A9791C" font-size="10.5">今天之前就已冻结的一份快照</text>
+  </g>
+  <g>
+    <rect x="528" y="212" width="232" height="50" rx="10" fill="#4A43B8"/>
+    <text x="644" y="232" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">实时检索</text>
+    <text x="644" y="249" text-anchor="middle" fill="#C9C4F2" font-size="10.5">先搜开放网络，再生成</text>
+  </g>
+
+  <path d="M136 262v14" stroke="#8B8AA0" stroke-width="1.5" fill="none" marker-end="url(#map-a)"/>
+  <path d="M644 262v14" stroke="#8B8AA0" stroke-width="1.5" fill="none" marker-end="url(#map-a)"/>
+  <path d="M390 262v14" stroke="#B4B2A9" stroke-width="1.5" stroke-dasharray="3 3" fill="none" marker-end="url(#map-a)"/>
+
+  <g>
+    <rect x="20" y="280" width="232" height="58" rx="10" fill="#fff" stroke="#E0DDF2"/>
+    <text x="136" y="301" text-anchor="middle" fill="#1F1D2B" font-size="13" font-weight="700">一个排名结果</text>
+    <text x="136" y="319" text-anchor="middle" fill="#8B8AA0" font-size="10.5">一个位置 —— 然后也许一次点击</text>
+  </g>
+  <g>
+    <rect x="274" y="280" width="232" height="58" rx="10" fill="#fff" stroke="#EFD3A8" stroke-dasharray="3 3"/>
+    <text x="390" y="301" text-anchor="middle" fill="#854F0B" font-size="13" font-weight="700">模型权重</text>
+    <text x="390" y="319" text-anchor="middle" fill="#A9791C" font-size="10.5">没有来源，无从引用</text>
+  </g>
+  <g>
+    <rect x="528" y="280" width="232" height="58" rx="10" fill="#fff" stroke="#8F89DE"/>
+    <text x="644" y="301" text-anchor="middle" fill="#4A43B8" font-size="13" font-weight="700">答案 + 引用</text>
+    <text x="644" y="319" text-anchor="middle" fill="#6A63D9" font-size="10.5">答案里点名了来源</text>
+  </g>
+
+  <g stroke="#B4B2A9" stroke-width="1.4" marker-end="url(#map-a)" fill="none">
+    <path d="M136 338v16"/><path d="M390 338v16"/><path d="M644 338v16"/>
+  </g>
+
+  <rect x="20" y="360" width="740" height="34" rx="10" fill="#F1EFE8"/>
+  <text x="390" y="382" text-anchor="middle" fill="#5F5E5A" font-size="11">提问的人 —— 搜索、提问、点击。三扇门，不是一扇：能过一扇，另两扇可能全关。</text>
+
+  <text x="390" y="420" text-anchor="middle" fill="#854F0B" font-size="11">训练是过去的一张照片；检索是今天唯一还开着的门。</text>
+</svg>
+</div>
+<div class="hint">← 左右滑动看完整图 →</div>
+<figcaption><b>三种机器，三扇不同的门。</b>搜索引擎爬虫把你放进一个可能被点击的列表。训练爬虫把文字拿走，什么也不还——没有来源、没有引用，而且它的截止日期一定早于你今天发布的内容（CCBot 这类语料爬虫同理）。检索机器人读的是当下开放的网，能在答案里点名你。<b>而且同一份结构化数据，不同引擎读的东西不一样：</b>搜索要的是 Article / Product / Breadcrumb 这类能出富摘要的标记，答案引擎要的是实体、定义、问答对与数据集。为其中一扇门做的优化，对另外两扇几乎没有作用——这就是为什么「我们排名不错」和「AI 从来不提我们」可以同时成立。图外还有两个类型没画，因为它们回答的是另一个问题：<b>TechArticle</b> 配一个具名的 <b>Person</b> 作者和 dateModified，告诉机器"谁说的、什么时候说的"——没有这两个，上面那四个就是无主的论断。</figcaption>
+</figure>
+
+
+<h2>一个体系，不是第四个「O」</h2>
+<p>MKEO 不与 SEO、GEO、AEO 竞争——而是把它们打包起来。客户通过他们本来就在搜的公共词找进来，通过 MKEO 记住这套实践。这个词存在的原因是：这套工作需要一个名字，让它的组成部分、标准与度量可以作为一个整体被引用。</p>
+
+
+<p><b>边界在覆盖范围，不在措辞。</b>GEO 管链条上的一环：被生成式引擎引用。MKEO 管机器走完的整条链——抓取、索引、检索、生成、引用——并要求每一环都有可重算的数字。如果你只需要在 AI 答案里被引用，那就该买 GEO，本页也这么写。MKEO 用在另一种情形：同一份知识必须在五个环节上都立得住，而且每个环节都能被审计。</p>
+
+<p><b>SEO、AEO、GEO 不是互相竞争的产品，而是同一条链上不同的长度。</b>SEO 买的是「能找到、有排名」，AEO 买的是「被总结」，GEO 买的是「在生成式答案里被点名」。各自止于自己的职责边界——而没有一家会去问：前面那一环，到底验证过没有。</p>
+
+<figure class="fig">
+<div class="scroller">
+<svg viewBox="0 0 800 212" role="img" aria-labelledby="zf1t zf1d">
+  <title id="zf1t">机器走完的五个环节，以及 MKEO 与 GEO 各自走到哪</title>
+  <desc id="zf1d">抓取、索引、检索、生成、引用。MKEO 覆盖全部五环，并要求每一环都有可重算的数字。GEO 只覆盖最后一环：被生成式引擎引用。</desc>
+  <defs>
+    <linearGradient id="zf1g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4A43B8"/><stop offset="1" stop-color="#6A63D9"/>
+    </linearGradient>
+  </defs>
+  <rect x="36" y="26" width="728" height="34" rx="17" fill="url(#zf1g)"/>
+  <text x="400" y="48" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="600" letter-spacing=".3">MKEO——整条链 · 每一环都有可重算的数字</text>
+  <g stroke="#ADA8D4" stroke-width="2" fill="none">
+    <path d="M167 121h15"/><path d="M317 121h15"/><path d="M467 121h15"/><path d="M617 121h15"/>
+  </g>
+  <g fill="#ADA8D4">
+    <path d="M182 115.5l8 5.5-8 5.5z"/><path d="M332 115.5l8 5.5-8 5.5z"/><path d="M482 115.5l8 5.5-8 5.5z"/><path d="M632 115.5l8 5.5-8 5.5z"/>
+  </g>
+  <g>
+    <rect x="36" y="92" width="128" height="58" rx="12" fill="#fff" stroke="#E0DDF2"/>
+    <text x="100" y="116" text-anchor="middle" fill="#1F1D2B" font-size="14.5" font-weight="600">抓取</text>
+    <text x="100" y="134" text-anchor="middle" fill="#8B8AA0" font-size="10.5">抓得到吗？</text>
+  </g>
+  <g>
+    <rect x="186" y="92" width="128" height="58" rx="12" fill="#fff" stroke="#E0DDF2"/>
+    <text x="250" y="116" text-anchor="middle" fill="#1F1D2B" font-size="14.5" font-weight="600">索引</text>
+    <text x="250" y="134" text-anchor="middle" fill="#8B8AA0" font-size="10.5">存得下吗？</text>
+  </g>
+  <g>
+    <rect x="336" y="92" width="128" height="58" rx="12" fill="#fff" stroke="#E0DDF2"/>
+    <text x="400" y="116" text-anchor="middle" fill="#1F1D2B" font-size="14.5" font-weight="600">检索</text>
+    <text x="400" y="134" text-anchor="middle" fill="#8B8AA0" font-size="10.5">找得到吗？</text>
+  </g>
+  <g>
+    <rect x="486" y="92" width="128" height="58" rx="12" fill="#fff" stroke="#E0DDF2"/>
+    <text x="550" y="116" text-anchor="middle" fill="#1F1D2B" font-size="14.5" font-weight="600">生成</text>
+    <text x="550" y="134" text-anchor="middle" fill="#8B8AA0" font-size="10.5">进答案了吗？</text>
+  </g>
+  <g>
+    <rect x="636" y="92" width="128" height="58" rx="12" fill="#4A43B8"/>
+    <text x="700" y="116" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="600">引用</text>
+    <text x="700" y="134" text-anchor="middle" fill="#C9C4F2" font-size="10.5">点到名了吗？</text>
+  </g>
+  <path d="M700 150v16" stroke="#B4B2A9" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <rect x="630" y="166" width="140" height="26" rx="13" fill="#F1EFE8" stroke="#D8D5C9"/>
+  <text x="700" y="183" text-anchor="middle" fill="#6B6879" font-size="11" font-weight="600">GEO 只覆盖这一环</text>
+</svg>
+</div>
+<div class="hint">← 左右滑动查看完整图表 →</div>
+<figcaption><b>两种实践真正的位置。</b>GEO 是你在最后一环上的采购。MKEO 主张的是这五环必须彼此对得上——被引用却从没被抓取的页面，或者被抓取却从没被信任的页面，断在一条没人测量的接缝上。</figcaption>
+</figure>
+
+<div class="note">MKEO 由 MKD Studio 命名并维护——它（尚）不是行业标准，本页刻意如此声明。词条的采用过程在<a href="/zh/timeline/">时间线</a>上公开如实记录；度量口径精确到可用开源参考实现独立复现。</div>
+
+<h2>常见问题</h2>
+<div class="faq">
+<details><summary>MKEO 是什么？</summary><p>MKEO（Machine-ready Knowledge Engine Optimization，机器可读知识引擎优化）是一种实践：让企业的知识对搜索引擎与 AI 答案引擎可读、可信、可见、可测，使机器能够找到、理解、引用并推荐它。</p></details>
+<details><summary>MKEO 是公认的行业标准吗？</summary><p>不是。MKEO 由 MKD Studio 命名并维护，本站是其定义出处。我们刻意对词源保持诚实：采用情况、第三方引用与度量历史都在<a href="/zh/timeline/">时间线</a>页公开记录。</p></details>
+<details><summary>MKEO 与 SEO、GEO、AEO 是什么关系？</summary><p>它把它们打包，而不是取代它们。边界在覆盖范围：GEO 管链条上的一环——被生成式引擎引用；MKEO 管从抓取到引用整条链，并要求每一环都有可重算的数字。</p></details>
+<details><summary>MKEO 怎么度量？</summary><p>通过三个受监控的量——AI 认识度、AI 推荐度、搜索可见性——加上孤岛页面、实体链接等站点审计闸门。口径写成别人可以复现的样子：见<a href="/zh/metrics/">度量</a>。</p></details>
+</div>
+
+<div class="links">
+  <a href="/zh/framework/">阅读框架 →</a>
+  <a href="/zh/metrics/">查看度量 →</a>
+  <a href="/zh/timeline/">跟踪时间线 →</a>
+</div>
+
+<footer>
+  由 <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> 维护 · 方法论已在开源 <a href="https://gitee.com/daibinhua/mkeo" rel="noopener"><em>mkeo</em> 工具集</a>中实现 · 定义出处自 2026-09-27 · <a href="/data/">探测数据集</a>
+</footer>
+</body>
+</html>
