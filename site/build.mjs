@@ -80,7 +80,10 @@ function jsonld(lang) {
       knowsAbout: zh
         ? ['搜索引擎优化', '生成式引擎优化', '答案引擎优化', '结构化数据', '实体消歧']
         : ['Search engine optimization', 'Generative engine optimization', 'Answer engine optimization', 'Structured data', 'Entity resolution'],
-      sameAs: ['https://gitee.com/daibinhua'],
+      sameAs: [
+        'https://github.com/McKayDai-MKD/mkeo',
+        'https://www.linkedin.com/in/shifeng-lu',
+      ],
     },
     {
       '@type': 'DefinedTerm',
