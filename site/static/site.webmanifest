@@ -1,0 +1,17 @@
+{
+  "name": "MKEO — Machine-ready Knowledge Engine Optimization",
+  "short_name": "MKEO",
+  "description": "Definition of record for MKEO: the term, the five surfaces, and the metrics.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#FAFAF8",
+  "theme_color": "#4A43B8",
+  "lang": "en",
+  "icons": [
+    { "src": "/assets/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/assets/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/assets/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

@@ -27,6 +27,13 @@
 /zh/*
   Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400
 
+/favicon.ico
+  Cache-Control: public, max-age=86400, s-maxage=604800
+
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 

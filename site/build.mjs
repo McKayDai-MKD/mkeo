@@ -278,7 +278,7 @@ function sitemap() {
     const lm = n.updated ?? BUILT;
     for (const loc of [en, zh]) {
       out.push(
-        `  <url><loc>${SITE}${loc}</loc><lastmod>${lm}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority>`
+      `  <url><loc>${SITE}${loc}</loc><lastmod>${lm}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority>`
       );
       out.push(`    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/>`);
       out.push(`    <xhtml:link rel="alternate" hreflang="zh" href="${SITE}${zh}"/>`);
@@ -459,7 +459,7 @@ pre{background:#F1EFE8;border-radius:8px;padding:12px 14px;font-size:12.5px;over
 footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:12.5px;color:var(--mut)}</style>
 </head>
 <body>
-<div class="top"><a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a><a href="/timeline/">Timeline</a><a href="/data/">Dataset</a><a href="/zh/">中文</a></div>
+<div class="top"><a class="brand" href="/" style="display:inline-flex;align-items:center;gap:8px;font-family:Georgia,serif;font-weight:700;text-decoration:none;color:#1F1D2B"><img src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true" style="border-radius:6px;display:block">MKEO</a><a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a><a href="/timeline/">Timeline</a><a href="/data/">Dataset</a><a href="/zh/">中文</a></div>
 <h1>Probe dataset</h1>
 <p class="lead">Raw records, published so anyone can recompute the numbers on the metrics page. A number nobody can check is an opinion.</p>
 
@@ -548,9 +548,51 @@ const MANIFEST = path.join(OUT, '.build-manifest.json');
 const prev = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : [];
 const written = [];
 
+// ---------- head 补齐：favicon / manifest / 主题色 / twitter 卡 ----------
+// 所有 HTML 页（模板页、23×2 节点页、data 页、404）都从这里过一遍，
+// 避免「每加一个模板就要记得补一次图标」。只补缺的，不覆盖模板自己写的。
+const HEAD_BLOCK = [
+  '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
+  '<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
+  '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
+  '<link rel="manifest" href="/site.webmanifest">',
+  '<meta name="theme-color" content="#4A43B8">',
+  '<meta name="author" content="MKD Studio">',
+];
+
+function enrichHead(html) {
+  if (!/<\/head>/i.test(html)) return html;
+  const inject = [];
+  for (const tag of HEAD_BLOCK) {
+    // 用标签主键判断是否已存在，避免重复
+    const key = tag.match(/rel="([a-z-]+)"/)?.[1] || tag.match(/name="([a-z-]+)"/)?.[1];
+    if (key && new RegExp(`<link[^>]+rel="${key}"|<meta[^>]+name="${key}"`, 'i').test(html)) continue;
+    inject.push(tag);
+  }
+  if (!/property="og:image"/i.test(html)) {
+    inject.push(`<meta property="og:image" content="${SITE}/assets/og.png">`);
+    inject.push('<meta property="og:image:width" content="1200">');
+    inject.push('<meta property="og:image:height" content="630">');
+    inject.push('<meta property="og:image:alt" content="MKEO — Machine-ready Knowledge Engine Optimization">');
+  } else if (!/property="og:image:alt"/i.test(html)) {
+    inject.push('<meta property="og:image:alt" content="MKEO — Machine-ready Knowledge Engine Optimization">');
+  }
+  if (!/name="twitter:image"/i.test(html)) {
+    inject.push(`<meta name="twitter:image" content="${SITE}/assets/og.png">`);
+    inject.push('<meta name="twitter:image:alt" content="MKEO — Machine-ready Knowledge Engine Optimization">');
+  }
+  if (!/name="twitter:card"/i.test(html)) {
+    inject.push('<meta name="twitter:card" content="summary_large_image">');
+  }
+  if (!inject.length) return html;
+  return html.replace(/<\/head>/i, inject.map((t) => '  ' + t).join('\n') + '\n</head>');
+}
+
 function emit(rel, content) {
   const dest = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
+  if (rel.endsWith('.html') && Buffer.isBuffer(content)) content = content.toString('utf8');
+  if (rel.endsWith('.html')) content = enrichHead(content);
   fs.writeFileSync(dest, content);
   written.push(rel.split(path.sep).join('/'));
 }

@@ -117,7 +117,11 @@ function head(node, lang, reg) {
 <meta property="og:title" content="${esc(node.title[lang])}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${href}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MKEO framework node — ${node.id}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
 }
 
@@ -131,7 +135,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC",
 h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC",serif;line-height:1.3}
 a{color:var(--brand)}
 .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
-.brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}
+.brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
 .brand em{font-style:normal;color:var(--brand)}
 .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
 .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
@@ -202,7 +207,7 @@ export function renderNodePage(node, lang, reg) {
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="${zh ? '/zh/' : '/'}"><em>MKEO</em> ${zh ? '定义' : 'definition'}</a>
+  <a class="brand" href="${zh ? '/zh/' : '/'}"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> ${zh ? '定义' : 'definition'}</a>
   <nav class="topnav">
     ${nav(zh ? '/zh/' : '/', t.def, false)}
     ${nav(fwHref, t.fw, true)}
