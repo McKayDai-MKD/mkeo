@@ -67,7 +67,21 @@ function head(node, lang, reg) {
   const t = S[lang];
   const zh = lang === 'zh';
   const title = zh ? `${node.title.zh} · ${node.id} | MKEO` : `${node.title.en} · ${node.id} | MKEO`;
-  const desc = node.answer_unit[lang].slice(0, 155);
+  // 中文按「字数」算宽度，英文按字符算；超长就按句子边界收，别在词中间切断。
+  const descOf = (text) => {
+    const cap = zh ? 78 : 155;   // 中文 78 字 ≈ 英文 155 字符的视觉宽度
+    const len = (t) => (zh ? t.replace(/\s+/g, '').length : t.length);
+    if (len(text) <= cap) return text;
+    const parts = text.split(/(?<=[。．.！!？?；;])/).filter((x) => x.trim());
+    let acc = '';
+    for (const p of parts) {
+      if (len(acc + p) > cap) break;
+      acc += p;
+    }
+    if (!acc) acc = text.slice(0, cap);
+    return acc.replace(/[\s，,、：:]+$/, '') + (zh ? '…' : ' …');
+  };
+  const desc = descOf(node.answer_unit[lang]);
   const href = zh ? `${SITE}/zh/framework/${node.slug}/` : `${SITE}/framework/${node.slug}/`;
   const alt = zh ? `${SITE}/framework/${node.slug}/` : `${SITE}/zh/framework/${node.slug}/`;
   const crumbHome = zh ? `${SITE}/zh/` : `${SITE}/`;
@@ -81,8 +95,9 @@ function head(node, lang, reg) {
         '@id': `${href}#article`,
         headline: node.title[lang],
         description: node.answer_unit[lang],
-        about: { '@type': 'DefinedTerm', name: node.id, termCode: node.id },
-        isPartOf: { '@id': `${crumbFw}#page` },
+        about: { '@id': `${href}#term` },
+        mentions: { '@id': `${SITE}/#term` },
+        isPartOf: { '@id': `${crumbFw}#collection` },
         author: { '@id': 'https://www.mkd-ai.com/#org' },
         publisher: { '@id': 'https://www.mkd-ai.com/#org' },
         inLanguage: zh ? 'zh-CN' : 'en',
@@ -91,6 +106,15 @@ function head(node, lang, reg) {
         isAccessibleForFree: true,
         mainEntityOfPage: href,
         image: { '@type': 'ImageObject', url: `${SITE}/assets/og.png`, width: 1200, height: 630 },
+      },
+      {
+        '@type': 'DefinedTerm',
+        '@id': `${href}#term`,
+        name: node.id,
+        termCode: node.id,
+        description: node.answer_unit[lang],
+        inDefinedTermSet: { '@id': `${SITE}/#termset` },
+        url: href,
       },
       {
         '@type': 'BreadcrumbList',

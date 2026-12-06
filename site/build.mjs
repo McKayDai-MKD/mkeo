@@ -80,9 +80,14 @@ function jsonld(lang) {
       knowsAbout: zh
         ? ['搜索引擎优化', '生成式引擎优化', '答案引擎优化', '结构化数据', '实体消歧']
         : ['Search engine optimization', 'Generative engine optimization', 'Answer engine optimization', 'Structured data', 'Entity resolution'],
+      // MKEO-S3-N2 要求 sameAs ≥4 条「外人能在浏览器打开的活档案」。
+      // 只放能独立核验的身份页；MKEO 自引用不算（它不是第三方档案）。
       sameAs: [
+        'https://www.mkd-ai.com/',
         'https://github.com/McKayDai-MKD/mkeo',
+        'https://github.com/McKayDai-MKD',
         'https://www.linkedin.com/in/shifeng-lu',
+        'https://gitee.com/daibinhua/mkeo',
       ],
     },
     {
@@ -206,7 +211,41 @@ function pageJsonld(rel, html, lang) {
   };
   const img = metaOf(html, 'og:image');
   if (img) art.image = { '@type': 'ImageObject', url: img, width: 1200, height: 630 };
-  return [art, crumb].map((b) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...b })}</script>`).join('\n');
+
+  const blocks = [art, crumb];
+
+  // /framework/ 与 /zh/framework/：把 23 个节点列成 ItemList，
+  // 否则机器看到的是一堆孤立页面，看不出它们属于同一个框架。
+  const isFrameworkIndex = key === 'framework/index.html';
+  if (isFrameworkIndex) {
+    const prefix = zh ? '/zh' : '';
+    blocks.push({
+      '@type': 'ItemList',
+      '@id': `${url}#nodes`,
+      name: zh ? 'MKEO 框架节点' : 'MKEO framework nodes',
+      numberOfItems: nodes.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: nodes.map((n, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${n.id} — ${n.title[zh ? 'zh' : 'en']}`,
+        url: `${SITE}${prefix}/framework/${n.slug}/`,
+      })),
+    });
+    // 汇总页本身也是这组节点的入口，用 CollectionPage 标注比单篇 TechArticle 准确
+    blocks.push({
+      '@type': 'CollectionPage',
+      '@id': `${url}#collection`,
+      name: titleOf(html),
+      url,
+      isPartOf: { '@id': zh ? `${SITE}/zh/#site` : `${SITE}/#site` },
+      about: { '@id': `${SITE}/#term` },
+      mainEntity: { '@id': `${url}#nodes` },
+      inLanguage: zh ? 'zh-CN' : 'en',
+    });
+  }
+
+  return blocks.map((b) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...b })}</script>`).join('\n');
 }
 
 // ---------- 3. 页面 ----------
@@ -413,6 +452,69 @@ function probes() {
 }
 
 // ---------- 6.5 数据集页 ----------
+
+// 数据集的结构化描述。/data/ 是全站唯一存放原始证据的页面，
+// 也是首页 JSON-LD 里声明过 Dataset 却一直没有实际落点的地方。
+function datasetJsonld(d) {
+  const url = `${SITE}/data/`;
+  const blocks = [
+    {
+      '@type': 'Dataset',
+      '@id': `${url}#dataset`,
+      name: 'MKEO probe dataset v1',
+      alternateName: 'MKEO 探测数据集 v1',
+      description:
+        'Raw probe records behind the MKEO metrics: per-engine answers to recognition and recommendation questions, each with the cited sources, the four correctness fields, run index and probe date. Published so any third party can recompute the numbers on the metrics page with the bundled recompute script.',
+      url,
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+      isAccessibleForFree: true,
+      creator: { '@id': 'https://www.mkd-ai.com/#org' },
+      publisher: { '@id': 'https://www.mkd-ai.com/#org' },
+      isPartOf: { '@id': `${SITE}/#site` },
+      about: { '@id': `${SITE}/#term` },
+      datePublished: d?.generated ? String(d.generated).slice(0, 10) : '2026-11-29',
+      dateModified: BUILT,
+      version: d?.version || 'v1',
+      inLanguage: ['en', 'zh-CN'],
+      measurementTechnique:
+        'Same fixed probe set asked to each engine in a new logged-out session, five runs per probe, answer order randomised; a brand mention is scored on name, category, region and core capability.',
+      variableMeasured: [
+        { '@type': 'PropertyValue', name: 'recognition', description: 'Unaided "What is <brand>?" — mentioned / correct / incorrect / unknown / absent, per engine per probe date.' },
+        { '@type': 'PropertyValue', name: 'recommendation', description: 'Category-intent question without naming the brand — present / rank / mentioned-unranked.' },
+        { '@type': 'PropertyValue', name: 'share of answer', description: 'Entity mentions divided by all brand mentions across the probe set.' },
+        { '@type': 'PropertyValue', name: 'search visibility', description: 'Best rank per keyword × engine × region, on a denominator separate from the AI numbers.' },
+      ],
+      distribution: ['probes-raw.jsonl', 'sample.jsonl', 'index.json', 'recompute.py', 'README.md'].map((f) => ({
+        '@type': 'DataDownload',
+        name: f,
+        contentUrl: `${SITE}/data/${f}`,
+        encodingFormat: f.endsWith('.jsonl')
+          ? 'application/x-ndjson'
+          : f.endsWith('.json')
+            ? 'application/json'
+            : f.endsWith('.py')
+              ? 'text/x-python'
+              : 'text/markdown',
+      })),
+      citation:
+        'MKD Studio (2026). MKEO probe dataset v1. https://mkeo.io/data/ — License: CC BY 4.0',
+      // 如实说明当前采集状态：0 条真实记录时不要让人以为有结果
+      ...(d && !d.real_runs
+        ? { comment: 'Status: awaiting first collection. Zero real records; three synthetic samples exist only to test the parser and the recompute script.' }
+        : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'MKEO', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: 'Probe dataset', item: url },
+      ],
+    },
+  ];
+  return blocks.map((b) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...b })}</script>`).join('\n');
+}
+
 function dataPage(dataset) {
   const d = dataset || { real_runs: 0, synthetic_runs: 0, status: 'not-built', files: {}, by_engine: {} };
   const empty = !d.real_runs;
@@ -434,6 +536,9 @@ function dataPage(dataset) {
 <title>Probe dataset — MKEO</title>
 <meta name="description" content="Raw MKEO probe records, published so any third party can recompute the numbers on the metrics page.">
 <link rel="canonical" href="https://mkeo.io/data/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/data/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/data/">
+${datasetJsonld(d)}
 <style>:root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8}
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
@@ -630,8 +735,7 @@ if (fs.existsSync(DATA_SRC)) {
   }
   const idxPath = path.join(DATA_SRC, 'index.json');
   dataset = fs.existsSync(idxPath) ? JSON.parse(fs.readFileSync(idxPath, 'utf8')) : null;
-  emit('data/index.html', dataPage(dataset));
-}
+  emit('data/index.html', dataPage(dataset));}
 
 
 // ---------- 8. 孤岛审计（MKEO-S1-N1-L01：每页 ≥2 条站内入链） ----------
