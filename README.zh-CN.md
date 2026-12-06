@@ -35,7 +35,7 @@
 环境要求：**Python 3.11+**（实测 3.13）。无需 pip install——引擎是纯标准库。
 
 ```bash
-git clone https://gitee.com/daibinhua/mkeo.git
+git clone https://github.com/McKayDai-MKD/mkeo.git
 cd mkeo
 
 # 1. 登记站点（复制模板，改成你的域名）

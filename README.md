@@ -35,7 +35,7 @@ Everything is stored as **plain JSON files in a directory you own** (`data/`, `s
 Requirements: **Python 3.11+** (tested on 3.13). No pip installs — the engine is pure standard library.
 
 ```bash
-git clone https://gitee.com/daibinhua/mkeo.git   # Gitee (primary mirror)
+git clone https://github.com/McKayDai-MKD/mkeo.git
 cd mkeo
 
 # 1. Register your site (copy the template, fill in your domain)
