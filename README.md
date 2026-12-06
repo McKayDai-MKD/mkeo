@@ -58,6 +58,18 @@ AI probes, rank monitoring and performance monitoring are **read-only on your co
 mkdir -p config && cp config/config.example.json config/perf-keys.json   # then edit
 ```
 
+### Building the mkeo.io site
+
+The definition site under `site/` has its own build chain (nine hard gates over `framework.yaml`, then static render to `out/`). It needs `pyyaml`:
+
+```bash
+pip install pyyaml
+node site/build.mjs
+# → out/ (55 pages + 404 + sitemap.xml + llms.txt + llms-full.txt + probes-v1.json)
+```
+
+Deploy with any static host, e.g. `wrangler pages deploy out --project-name <your-project>`. The output path is auto-detected: `out/` when run from a standalone clone, or the sibling deploy directory when the repo sits inside a monorepo. Override the registry location with `python scripts/check-framework.py --root=<dir>`.
+
 ## Configuration model
 
 | Path | Role | In version control? |
@@ -96,6 +108,7 @@ Put your reverse proxy in front (nginx/caddy), add `X-Robots-Tag: noindex` for t
 |---|---|
 | `engine/`, `ai/`, `markets/`, `channels/`, `jobs/`, `perf/`, `ui/` | The measuring platform (zero-dependency Python + a single-file dashboard). |
 | `site/` | Source of <https://mkeo.io/> — the definition-of-record site: `framework.yaml` (the 5 pillars + 18 nodes + 6 leaves), 8 HTML templates, `build.mjs`. `node site/build.mjs` renders the static output. |
+| `scripts/` | Build-time gates for the site: `check-framework.py` (nine hard gates over `framework.yaml`) and `fw-json.py` (YAML → JSON for the Node renderer). |
 
 ## Status & support
 

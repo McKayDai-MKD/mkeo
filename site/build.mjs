@@ -13,11 +13,30 @@ import { fileURLToPath } from 'node:url';
 import { renderNodePage } from './node-page.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO = path.resolve(HERE, '../..');
 const SRC = HERE;
-const OUT = path.join(REPO, 'sub-projects/mkeo-site');
-const TMP = path.join(REPO, 'sub-projects/.mkeo-dist'); // 未使用，保留以避免误删
 const SITE = 'https://mkeo.io';
+
+// 两套目录布局都能跑，不依赖 clone 下来以后的相对层级：
+//   A) 独立仓库（GitHub）：site/build.mjs + ../scripts + 输出到 ../out
+//   B) monorepo（mk-service）：sub-projects/mkeo-site-src/build.mjs + ../../scripts + 输出到 sub-projects/mkeo-site
+// 判定依据是 scripts/check-framework.py 实际落在哪一层，而不是硬编码 ../..
+function findRepo(withScripts) {
+  let cur = HERE;
+  for (let i = 0; i < 5; i++) {
+    if (fs.existsSync(path.join(cur, 'scripts', 'check-framework.py'))) return cur;
+    const up = path.dirname(cur);
+    if (up === cur) break;
+    cur = up;
+  }
+  return withScripts ? path.resolve(HERE, '..') : path.resolve(HERE, '../..');
+}
+
+const REPO = findRepo(true);
+const STANDALONE = fs.existsSync(path.join(path.resolve(HERE, '..'), 'engine'));
+const OUT = STANDALONE
+  ? path.resolve(HERE, '../out')                            // 独立仓库 → mkeo/out
+  : path.join(path.dirname(HERE), 'mkeo-site');              // monorepo → sub-projects/mkeo-site
+const TMP = path.join(path.dirname(OUT), '.mkeo-dist'); // 未使用，保留以避免误删
 
 const log = (...a) => console.log(...a);
 
@@ -198,16 +217,22 @@ function walk(dir, base = dir, acc = []) {
 }
 
 // ---------- 4. sitemap（真实 lastmod） ----------
+// git 路径必须是相对 REPO 的，monorepo 与独立仓库的层级不同，这里按相对位置算
+const GIT_PREFIX = path.relative(REPO, SRC).replace(/\\/g, '/');
 function lastmod(rel) {
   try {
-    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', `sub-projects/mkeo-site-src/pages/${rel}`], {
-      cwd: REPO,
-    })
+    const d = execFileSync(
+      'git',
+      ['log', '-1', '--format=%cs', '--', `${GIT_PREFIX ? GIT_PREFIX + '/' : ''}pages/${rel}`],
+      { cwd: REPO }
+    )
       .toString()
       .trim();
     if (d) return d;
   } catch {}
-  return fs.statSync(path.join(SRC, 'pages', rel)).mtime.toISOString().slice(0, 10);
+  const local = path.join(SRC, 'pages', rel);
+  if (fs.existsSync(local)) return fs.statSync(local).mtime.toISOString().slice(0, 10);
+  return BUILT;
 }
 
 const PAGES = [
@@ -219,6 +244,8 @@ const PAGES = [
   ['/zh/framework/', 'zh/framework/index.html', '0.7', 'monthly', ['/framework/', '/zh/framework/']],
   ['/zh/metrics/', 'zh/metrics/index.html', '0.7', 'monthly', ['/metrics/', '/zh/metrics/']],
   ['/zh/timeline/', 'zh/timeline/index.html', '0.6', 'weekly', ['/timeline/', '/zh/timeline/']],
+  // 只有英文一版（数据集页没有中文镜像），pair 两侧都写自己，避免生成假的 hreflang=zh
+  ['/data/', 'data/index.json', '0.6', 'weekly', ['/data/', '/data/'], 'en'],
 ];
 
 function sitemap() {
@@ -232,15 +259,15 @@ function sitemap() {
       `  <url><loc>${SITE}${url}</loc><lastmod>${lastmod(rel)}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority>`
     );
     out.push(`    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/>`);
-    out.push(`    <xhtml:link rel="alternate" hreflang="zh" href="${SITE}${zh}"/>`);
+    if (zh !== en) out.push(`    <xhtml:link rel="alternate" hreflang="zh" href="${SITE}${zh}"/>`);
     out.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/>`);
     out.push('  </url>');
   };
-  for (const [url, rel, prio, freq, pair] of PAGES) {
+  for (const [url, rel, prio, freq, pair, only] of PAGES) {
     emitUrl(url, rel, prio, freq, pair);
     // 中文页也单独占一条：只写 en + alternates 时，审计会把 zh 页判成「能打开但没有收录入口」
     const zhUrl = pair[1];
-    if (zhUrl && zhUrl !== url) emitUrl(zhUrl, rel, prio, freq, pair);
+    if (zhUrl && zhUrl !== url && only !== 'en') emitUrl(zhUrl, rel, prio, freq, pair);
   }
   for (const n of nodes.filter((x) => x.slug)) {
     const en = `/framework/${n.slug}/`;

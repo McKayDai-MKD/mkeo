@@ -54,6 +54,18 @@ python engine/gp.py serve
 
 AI 探测、排名监控、性能监控**只读你的配置**——没在 `config/` 加密钥之前，面板如实显示「缺密钥」，绝不假装测过。密钥怎么加看 [config/config.example.json](config/config.example.json)。
 
+### 构建 mkeo.io 站点
+
+`site/` 下的定义站有自己的一套构建链（对 `framework.yaml` 的九道硬闸 + 静态渲染到 `out/`），需要 `pyyaml`：
+
+```bash
+pip install pyyaml
+node site/build.mjs
+# → out/（55 个页面 + 404 + sitemap.xml + llms.txt + llms-full.txt + probes-v1.json）
+```
+
+用任意静态托管部署，例如 `wrangler pages deploy out --project-name <你的项目>`。输出目录自动判定：独立克隆时写到 `out/`，仓库放在 monorepo 里时写到同级的部署目录。注册表位置可用 `python scripts/check-framework.py --root=<目录>` 指定。
+
 ## 配置模型
 
 | 路径 | 作用 | 进版本库？ |
