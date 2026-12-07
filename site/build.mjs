@@ -295,7 +295,13 @@ function sitemap() {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ];
+  // 去重：PAGES 里 / 和 /zh/ 各是一条，但 em​itUrl 的中文补写又会生成一次，
+  // 导致 /zh/ /zh/framework/ /zh/metrics/ /zh/timeline/ 各重复一条（实测 59 条 vs 55 页）。
+  // 用已产出集合挡住第二次写入，比逐个判断 pair 更不容易漏。
+  const emitted = new Set();
   const emitUrl = (url, rel, prio, freq, pair) => {
+    if (emitted.has(url)) return;
+    emitted.add(url);
     const [en, zh] = pair;
     out.push(
       `  <url><loc>${SITE}${url}</loc><lastmod>${lastmod(rel)}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority>`
@@ -538,6 +544,18 @@ function dataPage(dataset) {
 <link rel="canonical" href="https://mkeo.io/data/">
 <link rel="alternate" hreflang="en" href="https://mkeo.io/data/">
 <link rel="alternate" hreflang="x-default" href="https://mkeo.io/data/">
+<!-- 全站唯一一页此前没有任何 og 标签：分享到 Slack/X/微信时无卡片预览。
+     AI 引擎抓取时的页面指纹也依赖这几项，补齐。 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Probe dataset — MKEO">
+<meta property="og:description" content="Raw MKEO probe records, published so any third party can recompute the numbers on the metrics page.">
+<meta property="og:url" content="https://mkeo.io/data/">
+<meta property="og:site_name" content="MKEO">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Probe dataset — MKEO">
+<meta name="twitter:description" content="Raw MKEO probe records, published so any third party can recompute the numbers on the metrics page.">
+<meta name="twitter:image" content="https://mkeo.io/assets/og.png">
 ${datasetJsonld(d)}
 <style>:root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8}
 *{box-sizing:border-box}

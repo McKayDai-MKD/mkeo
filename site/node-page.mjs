@@ -135,6 +135,7 @@ function head(node, lang, reg) {
 <title>${title}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${href}">
+<link rel="alternate" hreflang="${zh ? 'zh' : 'en'}" href="${href}">
 <link rel="alternate" hreflang="${zh ? 'en' : 'zh'}" href="${alt}">
 <link rel="alternate" hreflang="x-default" href="${SITE}/framework/${node.slug}/">
 <meta property="og:type" content="article">
