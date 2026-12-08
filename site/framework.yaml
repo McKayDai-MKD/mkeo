@@ -740,11 +740,29 @@ leaves:
   - id: MKEO-S1-N1-L01
     layer: leaf
     parent: MKEO-S1-N1
-    title: { en: "Two inbound links, no exceptions", zh: "两条入链，不留例外" }
+    title: { en: "Two inbound links, counting only the body", zh: "两条入链，只算正文" }
     body:
-      en: "New pages need at least two inbound internal links. Orphan pages are invisible to crawlers and unusable to answer engines — this is a binary gate, not a score."
-      zh: "新页至少两条站内入链。孤岛页对爬虫不可见、对答案引擎不可用——这是二元闸，不是打分。"
-    updated: 2026-11-29
+      en: "New pages need at least two inbound internal links, counted **only inside the page body**. Site navigation — sidebar, top bar, footer — does not count. A 100-page site with a full nav on every page gives every page roughly 100 inbound links under a whole-page count, so 'at least two' passes unconditionally and the orphan check stops detecting anything. The link count that matters is the one a human author typed on purpose. This is a binary gate, not a score."
+      zh: "新页至少两条站内入链，**只算页面正文区内**的链接。侧栏、顶栏、页脚这类全站导航不计。一个 100 页的站若每页都挂全量导航，按整页统计会给每页抬出约 100 条入链，「至少两条」就无条件通过，孤岛检测也就失效了。真正有意义的链接数，是作者有意写下的那几条。这是二元闸，不是打分。"
+    updated: 2026-12-08
+
+  - id: MKEO-S1-N1-L02
+    layer: leaf
+    parent: MKEO-S1-N1
+    title: { en: "Zero body links is an orphan, sitemap is no excuse", zh: "零正文内链就是孤岛，sitemap 不算豁免" }
+    body:
+      en: "A page that appears in sitemap.xml and is reachable from every sidebar but has zero body inbound links is still an orphan for practical purposes. Sitemap is a notification; an inbound body link is a recommendation, and engines weigh the two differently. Measure both numbers separately and report the body one as the real state. Real case: a 105-page site showed a perfect inbound count on every new page, while nine of them had zero body links."
+      zh: "一个页面在 sitemap.xml 里、从每个侧栏都能点进去，但正文入链为零——在实用意义上它仍是孤岛。sitemap 是通知，正文入链是推荐，引擎对这两者的权重不同。两个数要分开测，以正文那个数为真实状态。真实案例：一个 105 页的站，每页的入链数看起来都很漂亮，而其中九页的正文内链是 0。"
+    updated: 2026-12-08
+
+  - id: MKEO-S1-N1-L03
+    layer: leaf
+    parent: MKEO-S1-N1
+    title: { en: "A link to a path that does not exist is not a link", zh: "指向不存在路径的链接不是链接" }
+    body:
+      en: "More links is not better. Any automated pass that turns references into links must validate them against the real route table — otherwise it manufactures dead links while the link count goes up, and the number looks like an improvement. Watch for look-alikes: container paths such as /home/app and /workspace, or API endpoints such as /webhook-test/*, share the shape of an internal path but are not pages. Check link count and dead-link count together; a rise in the first paired with a fall in the second is the only valid signal."
+      zh: "链接变多不等于变好。任何把引用自动转成链接的处理，都必须对照真实路由表校验——否则它在链接数上升的同时制造死链，而数字看起来像在改善。要当心长得像的：容器路径 /home/app、/workspace，或 API 端点 /webhook-test/*，形状和站内路径一样但不是页面。链接数与死链数要一起看；只有前者上升、后者不升，才算真的改善。"
+    updated: 2026-12-08
 
   - id: MKEO-S2-N1-L01
     layer: leaf

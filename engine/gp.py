@@ -310,8 +310,35 @@ def sameas_list(html):
     return urls
 
 
-def out_links(html, host, page_paths):
-    """返回该页指向站内的其他页面路径集合（供内链图谱用）"""
+def _main_html(html):
+    """取出页面正文区（<main>...</main>）。
+
+    ★ 为什么需要这个：侧栏/顶栏/页脚是"站点结构"，每页都挂同样一批链接，
+      计入入链会把每页的入链数抬高到接近站点总页数，让「至少两条入链」
+      这个二元闸无条件通过 —— 孤岛检测随之失效。
+      正文链接才是作者有意写下的"推荐"，也只有它有意义。
+      ★ 没有 <main> 时返回 None，由调用方决定怎么处理 —— 绝不能退回整页。
+      退回整页会让首页/板块页把上百条导航链接当成正文出链，
+      反向把全站每一页的入链数抬高，孤岛检测彻底失效。
+      （实测：某站首页无 <main>，全页 229 条 href，一旦当正文就等于
+        给 200+ 个页面各记一条入链。）
+    """
+    m = re.search(r'<main[^>]*>(.*?)</main>', html, re.S | re.I)
+    return (m.group(1), True) if m else (None, False)
+
+
+def out_links(html, host, page_paths, scope="body"):
+    """返回该页指向站内的其他页面路径集合（供内链图谱用）
+
+    scope="body"  只算正文区（默认，用于入链/孤岛判定）
+    scope="page"  整页（含导航，仅用于诊断对比，不用于闸门）
+    """
+    if scope == "body":
+        html, has_main = _main_html(html)
+        if not has_main:
+            # 无正文标记 → 无法判定，返回空集而不是整页。
+            # 这类页会被记进 no_main_tag，由报告单列，而不是悄悄污染入链统计。
+            return set()
     found = set()
     for h in re.findall(r'href="([^"]+)"', html):
         if h.startswith("#") or h.startswith("mailto:") or h.startswith("javascript:"):
@@ -367,16 +394,27 @@ def build_internal_graph(domain, base, pages, html_cache=None):
         status = 200 if html else 0
         if not html:
             status, html = fetch_retry(base.rstrip("/") + p["path"])
-        links = out_links(html, domain, paths) if status == 200 else set()
-        links.discard(p["path"])
-        return p, status, links
+        if status != 200:
+            return p, status, set(), set(), False
+        body = out_links(html, domain, paths, scope="body")
+        whole = out_links(html, domain, paths, scope="page")
+        body.discard(p["path"]); whole.discard(p["path"])
+        _, has_main = _main_html(html)
+        return p, status, body, whole, has_main
 
     edges = {}
     detail = []
-    for p, status, links in pmap(one, pages):
-        edges[p["path"]] = links
+    no_main = []
+    for p, status, body, whole, has_main in pmap(one, pages):
+        edges[p["path"]] = body
+        if status == 200 and not has_main:
+            no_main.append(p["path"])
         detail.append({"path": p["path"], "role": p.get("role"), "pillar": p.get("pillar"),
-                       "status": status, "out": len(links), "out_targets": sorted(links)})
+                       "status": status,
+                       # out 沿用正文口径，保持既有报表兼容
+                       "out": len(body), "out_targets": sorted(body),
+                       # nav_out：整页出链数，只用于诊断"导航有多少"
+                       "nav_out": len(whole)})
     inbound = {p: 0 for p in paths}
     for src, dsts in edges.items():
         for d in dsts:
@@ -397,12 +435,21 @@ def build_internal_graph(domain, base, pages, html_cache=None):
     for d in detail:
         d["in"] = inbound.get(d["path"], 0)
         d["depth"] = depth.get(d["path"])
+        # thin：入链不足两条（MKEO-S1-N1-L01 的二元闸，按正文口径）
+        d["thin"] = d["status"] == 200 and d["in"] < 2
+        # nav_only：有入链但全部来自导航 —— 整页有、正文没有的典型特征
+        d["nav_gap"] = max(0, d.get("nav_out", 0) - d.get("out", 0))
+    thin = sorted(d["path"] for d in detail if d.get("thin"))
     return {
         "pages": detail,
         "orphans": orphans,
         "unreachable_from_home": unreachable,
         "max_depth": max(depth.values()) if depth else 0,
         "edges_total": sum(len(v) for v in edges.values()),
+        # 以下三项是判定口径的显式声明，写进快照供后续对比
+        "scope": "body",
+        "thin_inbound": thin,
+        "no_main_tag": no_main,
     }
 
 
@@ -492,6 +539,11 @@ def audit_site(domain, quiet=False):
         "watch_manual": len(watch_manual),
         "orphans": len(snap["internal_graph"]["orphans"]),
         "orphans_ok": len(snap["internal_graph"]["orphans"]) <= t.get("internal_link_orphans_max", 0),
+        # MKEO-S1-N1-L01：正文入链不足两条的页面（二元闸）
+        "thin_inbound": len(snap["internal_graph"].get("thin_inbound") or []),
+        "thin_inbound_ok": len(snap["internal_graph"].get("thin_inbound") or []) <= t.get("internal_link_thin_max", 0),
+        # 入链判定口径，写进快照，避免与旧数据混比
+        "internal_link_scope": snap["internal_graph"].get("scope", "body"),
         "max_depth": snap["internal_graph"]["max_depth"],
         "h1_home": next((p.get("h1") for p in prows if p["path"] == "/"), None),
     }
@@ -521,7 +573,8 @@ def audit_site(domain, quiet=False):
         print(f"\n=== 平台审计 · {domain} · {TODAY} ===")
         print(f"目标市场：{', '.join(snap['markets']) or '未设置'} · 当前阶段：{snap['stage']}")
         print(f"站内  sitemap {s['sitemap_urls']} · FAQ 页 {s['faq_pages']} · 异常页 {s['page_errors']} · AI 爬虫被挡 {s['ai_bots_blocked']}")
-        print(f"内链  孤岛 {s['orphans']} · 最大深度 {s['max_depth']} · 总边数 {snap['internal_graph']['edges_total']}")
+        print(f"内链  孤岛 {s['orphans']} · 入链<2 的页 {s['thin_inbound']} · 最大深度 {s['max_depth']} · 总边数 {snap['internal_graph']['edges_total']}")
+        print(f"{DIM}      口径：只算正文区（侧栏/顶栏/页脚不计）—— MKEO-S1-N1-L01{OFF}")
         print(f"实体  sameAs {s['sameas']} · 平台建档 {s['profiles_live']}")
         print(f"内容  已发布 {s['content_published']} · 外链/提及生效 {s['watch_live']}")
         print(f"H1    {s['h1_home']}")
