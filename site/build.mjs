@@ -615,10 +615,28 @@ th{background:#F1EFE8;font-size:12.5px}
 code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;background:#F1EFE8;padding:1px 5px;border-radius:4px}
 pre{background:#F1EFE8;border-radius:8px;padding:12px 14px;font-size:12.5px;overflow-x:auto}
 .note{background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 8px 8px 0;padding:12px 16px;font-size:13.5px;color:#854F0B;margin:0 0 20px}
-footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:12.5px;color:var(--mut)}</style>
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:12.5px;color:var(--mut)}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+.topnav{display:flex;gap:2px;flex-wrap:wrap}
+.topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+.topnav a:hover{background:#ECEAF6;color:var(--ink)}
+.topnav a.on{background:var(--brand);color:#fff}
+.langsep{width:1px;height:14px;background:var(--line);margin:0 6px}</style>
 </head>
 <body>
-<div class="top"><a class="brand" href="/" style="display:inline-flex;align-items:center;gap:8px;font-family:Georgia,serif;font-weight:700;text-decoration:none;color:#1F1D2B"><img src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true" style="border-radius:6px;display:block">MKEO</a><a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a><a href="/timeline/">Timeline</a><a href="/updates/">Updates</a><a href="/usage/">Usage</a><a href="/data/">Dataset</a><a href="/zh/">中文</a></div>
+<header class="top">
+  <a class="brand" href="/" style="display:inline-flex;align-items:center;gap:8px;font-family:Georgia,serif;font-weight:700;text-decoration:none;color:#1F1D2B"><img src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true" style="border-radius:6px;display:block">MKEO</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a href="/framework/">Framework</a>
+    <a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <a href="/updates/">Updates</a>
+    <a href="/usage/">Usage</a>
+    <span class="langsep"></span>
+    <a href="/zh/">中文</a>
+  </nav>
+</header>
 <main>
 <h1>Probe dataset</h1>
 <p class="lead">Raw records, published so anyone can recompute the numbers on the metrics page. A number nobody can check is an opinion.</p>
