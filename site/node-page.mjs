@@ -27,6 +27,8 @@ const S = {
     where: 'Where it sits',
     surface: 'Surface',
     siblings: 'Siblings in the same surface',
+    leaves: 'Work rules under this node',
+    leavesHint: 'Each line below is a numbered rule. Cite the ID, not the wording.',
     cite: 'Cite this',
     citeHint: 'The ID does not move when the wording is refined. Cite the ID, then quote the answer unit above.',
     framework: 'Back to the framework',
@@ -51,6 +53,8 @@ const S = {
     where: '它在结构里的位置',
     surface: '所属面',
     siblings: '同一面下的其他节点',
+    leaves: '本节点下的工作规则',
+    leavesHint: '下面每条都有编号。引用编号，不要引用措辞。',
     cite: '引用方式',
     citeHint: '措辞会微调，ID 不动。引用时先给 ID，再引上面那段答案单元。',
     framework: '返回框架页',
@@ -154,6 +158,12 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// 叶子里会用到 **强调**。先转义再只在转义后的文本上处理 **，
+// 保证不会因为内容里的尖括号冒出标签。
+function inline(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
 const CSS = `:root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
@@ -183,6 +193,11 @@ table.spec{width:100%;border-collapse:collapse;font-size:14px;background:var(--c
 table.spec th,table.spec td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 table.spec th{width:110px;background:#F1EFE8;font-weight:600;font-size:13px;color:#3A3748}
 code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;background:#F1EFE8;padding:1px 5px;border-radius:4px}
+.leaves{display:grid;gap:12px;margin:16px 0 8px}
+.leaf{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:6px;padding:14px 16px}
+.leaf h3{margin:0 0 8px;font-size:15px;line-height:1.5}
+.leaf h3 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--brand);background:rgba(74,67,184,.08);padding:1px 6px;border-radius:4px}
+.leaf p{margin:0;font-size:14px;line-height:1.7;color:#3A3748}
 ul.sib{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
 ul.sib li{border-bottom:1px solid var(--line)}
 ul.sib a{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;text-decoration:none;color:var(--ink);font-size:14.5px}
@@ -212,6 +227,17 @@ export function renderNodePage(node, lang, reg) {
   const surf = node.parent;
   const surfaceName = (SURFACE[surf] || {})[lang] || surf;
   const siblings = reg.nodes.filter((n) => n.parent === surf && n.slug && n.id !== node.id);
+  // 本节点下的工作规则（leaves）。之前注册表里有 leaves，但站点从不渲染，
+  // 导致新增的规则只对引擎可见、对读者不可见。
+  const myLeaves = (reg.leaves || []).filter((l) => l.parent === node.id);
+  const leavesHtml = myLeaves.length ? `<h2 id="leaves">${t.leaves}</h2>
+<p class="note">${t.leavesHint}</p>
+<div class="leaves">
+${myLeaves.map((l) => `  <article class="leaf" id="${esc(l.id)}">
+    <h3><code>${esc(l.id)}</code> · ${esc(l.title?.[lang] ?? '')}</h3>
+    <p>${inline(l.body?.[lang] ?? '')}</p>
+  </article>`).join('\n')}
+</div>` : '';
   const url = zh ? `${SITE}/zh/framework/${node.slug}/` : `${SITE}/framework/${node.slug}/`;
   const fwHref = zh ? '/zh/framework/' : '/framework/';
   const nav = (href, label, on) => `<a${on ? ' class="on"' : ''} href="${href}">${label}</a>`;
@@ -262,6 +288,8 @@ ${(node.body?.[lang] || []).map((p) => `<p class="body">${esc(p)}</p>`).join('\n
   <tr><th>${t.metric}</th><td><code>${esc(node.metric)}</code></td></tr>
   <tr><th>${t.verify}</th><td>${esc(vt(node.verify, lang))}</td></tr>
 </table>
+
+${leavesHtml}
 
 ${node.stages ? `<h2>${t.stagesTitle}</h2>
 <div class="stages">
