@@ -378,6 +378,21 @@ function llms() {
     '- Inbound internal links count only inside the page body (<main>). Sidebar, top bar and footer are site structure, not recommendation -- see MKEO-S1-N1-L01. A 100-page site with a full nav gives every page about 100 inbound links under a whole-page count, which makes the orphan gate pass unconditionally.',
     '- A page with zero body inbound links is an orphan even if it is in sitemap.xml and reachable from every sidebar. Sitemap is a notification; a body link is a recommendation -- see MKEO-S1-N1-L02.',
     '',
+    '## Full-auto mode (audit and fix without supervision)',
+    '',
+    'If the human wants the site fixed rather than explained, work in rounds and let a script grade you:',
+    '',
+    '1. Run `python scripts/mkeo-check.py <url>` (in the mkeo repo). It returns an exit code.',
+    '2. Exit 0 = all machine-decidable checks pass. Only then are you done.',
+    '3. Exit 1 = something failed. Fix it and run again. At most 3 rounds.',
+    '4. Exit 2 = could not measure (timeout, unreachable). This is NOT a defect. Measure again; do not rewrite working pages.',
+    '',
+    'Report back as a table: node | state | what changed | how the human verifies it. A row with no verification column is an opinion, not a result.',
+    '',
+    'Items marked MANUAL cannot be decided by reading markup. Do not invent an answer for them. Leave them blank.',
+    '',
+    'Four things you must stop and ask about rather than do: deleting data or pages, changing DNS or ICP filing, touching live credentials, editing a frozen core definition.',
+    '',
     'Full worked prompts, and what a good answer looks like: ' + SITE + '/usage/',
     '',
     'Every item below carries a stable ID. Cite the ID, not the sentence — the ID does not move when the wording is refined.',
@@ -603,7 +618,8 @@ pre{background:#F1EFE8;border-radius:8px;padding:12px 14px;font-size:12.5px;over
 footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:12.5px;color:var(--mut)}</style>
 </head>
 <body>
-<div class="top"><a class="brand" href="/" style="display:inline-flex;align-items:center;gap:8px;font-family:Georgia,serif;font-weight:700;text-decoration:none;color:#1F1D2B"><img src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true" style="border-radius:6px;display:block">MKEO</a><a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a><a href="/timeline/">Timeline</a><a href="/data/">Dataset</a><a href="/zh/">中文</a></div>
+<div class="top"><a class="brand" href="/" style="display:inline-flex;align-items:center;gap:8px;font-family:Georgia,serif;font-weight:700;text-decoration:none;color:#1F1D2B"><img src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true" style="border-radius:6px;display:block">MKEO</a><a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a><a href="/timeline/">Timeline</a><a href="/updates/">Updates</a><a href="/usage/">Usage</a><a href="/data/">Dataset</a><a href="/zh/">中文</a></div>
+<main>
 <h1>Probe dataset</h1>
 <p class="lead">Raw records, published so anyone can recompute the numbers on the metrics page. A number nobody can check is an opinion.</p>
 
@@ -638,6 +654,7 @@ ${engines ? `<h2>By engine</h2><ul style="font-size:14px">${engines}</ul>` : ''}
 <pre>MKD Studio (2026). MKEO probe dataset v1. https://mkeo.io/data/
 License: CC BY 4.0</pre>
 
+</main>
 <footer>Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/data/README.md">README</a> · <a href="/metrics/">Metrics</a></footer>
 </body>
 </html>

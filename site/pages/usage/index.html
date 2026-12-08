@@ -44,6 +44,7 @@
   .cmd .k{color:#8FE3B0}
   .cmd .s{color:#FFD98A}
   .why{font-size:13px;color:var(--mut);margin:0 0 4px}
+  .cmd code{background:rgba(255,255,255,.12);color:#8FE3B0;padding:1px 6px;border-radius:4px}
   table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);margin:12px 0}
   th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
   th{background:#F1EFE8;font-size:12.5px;width:150px}
@@ -77,6 +78,7 @@
     <a href="/zh/usage/">中文</a>
   </nav>
 </header>
+<main>
 
 <p class="crumb"><a href="/">MKEO</a> / Usage</p>
 <h1>Usage</h1>
@@ -85,6 +87,34 @@
 <h2>Why a prompt, not a form</h2>
 <p>The measurement rules are a registry of 23 nodes and 14 leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions. An agent can — but only if you tell it to load the registry first and hold it to the gates.</p>
 <p>Three sentences cover almost every job. They differ in <b>scope</b>: one inspects a page, one inspects a site, one changes something.</p>
+
+<h2>One command · Audit and fix everything</h2>
+<p>Most of the time you do not want a report — you want the site fixed. This is that command.</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> and fix every failing item.<br>
+Run <code>mkeo-check</code> yourself after each round; do not stop to ask me.<br>
+When it exits 0, send me the change list: node / what changed / how I verify.<br>
+Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
+touching live credentials, or editing a frozen core definition.</div>
+
+<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 is the only thing that counts as done.</p>
+
+<table>
+  <tr><th>Exit 0</th><td>Every machine-decidable check passed. The agent may stop.</td></tr>
+  <tr><th>Exit 1</th><td>Something failed. The agent keeps going, up to 3 rounds.</td></tr>
+  <tr><th>Exit 2</th><td>Could not measure (timeout, unreachable). <b>Not the same as failing</b> — retry, do not "fix" a site that was never read.</td></tr>
+</table>
+
+<div class="warn"><b>The exit-2 rule matters more than it looks.</b> A flaky network produces random failures; an agent that treats every timeout as a real defect will rewrite working pages for no reason. If the check says it could not measure, the correct next step is to measure again — not to change code.</div>
+
+<h3>What comes back to you</h3>
+<div class="cmd" style="background:#F1EFE8;color:#1F1D2B">| node          | state | what changed              | how I verify                                  |<br>
+|---------------|-------|---------------------------|-----------------------------------------------|<br>
+| MKEO-S1-N1    | fixed | 12 pages got body links    | fetch 3 pages, count links inside &lt;main&gt; ≥ 2  |<br>
+| MKEO-S2-N3    | manual| paragraph split needed    | read the paragraph alone; does it still make sense |<br>
+| MKEO-S1-N3    | fixed | per-page lastmod written   | open sitemap.xml, lastmod values differ        |</div>
+<p class="why">The last column is the point. A row without "how I verify" is the agent's opinion, not a result.</p>
+
+<div class="note"><b>Honest limit:</b> some items cannot be automated — whether a paragraph stands alone, whether a number has a source. The check marks these <code>MANUAL</code> and refuses to score them. Do not ask the agent to "just fix" a MANUAL item; it will invent an answer. Leave it blank or fix it yourself.</div>
 
 <h2>Command 1 · Read the standard</h2>
 <p class="why">Use this before anything else. It makes the agent load the registry instead of guessing what MKEO means from the word alone.</p>
@@ -126,6 +156,7 @@
 <p>It will not tell you which nodes matter most for your market — that depends on how buyers search in your category, and no registry knows that. It will not run the probes for an unknown site. And it will not promise a number is good: the gates say pass or fail, not competitive.</p>
 <p>What it does promise: every claim traces to a node, every node has a gate, and every gate has a check you can run yourself.</p>
 
+</main>
 <footer>
   Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/framework/">Framework</a> · <a href="/updates/">Update history</a> · <a href="/llms.txt">llms.txt</a>
 </footer>

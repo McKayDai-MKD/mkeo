@@ -264,10 +264,13 @@ ${myLeaves.map((l) => `  <article class="leaf" id="${esc(l.id)}">
     ${nav(fwHref, t.fw, true)}
     ${nav(zh ? '/zh/metrics/' : '/metrics/', t.metrics, false)}
     ${nav(zh ? '/zh/timeline/' : '/timeline/', t.timeline, false)}
+    ${nav(zh ? '/zh/updates/' : '/updates/', zh ? '更新' : 'Updates', false)}
+    ${nav(zh ? '/zh/usage/' : '/usage/', zh ? '使用方式' : 'Usage', false)}
     <span class="langsep"></span>
     ${nav(zh ? `/framework/${node.slug}/` : `/zh/framework/${node.slug}/`, zh ? 'EN' : '中文', false)}
   </nav>
 </header>
+<main>
 
 <p class="crumb"><a href="${zh ? '/zh/' : '/'}">MKEO</a> / <a href="${fwHref}">${t.crumb}</a> / ${esc(surfaceName)}</p>
 <h1>${esc(node.title[lang])}</h1>
@@ -313,6 +316,7 @@ ${sibList ? `<h2>${t.siblings}</h2>\n<ul class="sib">\n${sibList}\n</ul>` : ''}
   ${t.citeHint}
   <samp>${esc(citation)}</samp>
 </div>
+</main>
 
 <footer>
   Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="${fwHref}">${t.framework}</a> · <a href="/llms.txt">llms.txt</a> · <a href="/data/">Dataset</a>

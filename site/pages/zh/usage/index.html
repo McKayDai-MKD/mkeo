@@ -44,6 +44,7 @@
   .cmd .k{color:#8FE3B0}
   .cmd .s{color:#FFD98A}
   .why{font-size:13px;color:var(--mut);margin:0 0 4px}
+  .cmd code{background:rgba(255,255,255,.12);color:#8FE3B0;padding:1px 6px;border-radius:4px}
   table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);margin:12px 0}
   th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
   th{background:#F1EFE8;font-size:12.5px;width:150px}
@@ -77,6 +78,7 @@
     <a class="on" href="/zh/usage/">中文</a>
   </nav>
 </header>
+<main>
 
 <p class="crumb"><a href="/zh/">MKEO</a> / 使用方式</p>
 <h1>使用方式</h1>
@@ -85,6 +87,34 @@
 <h2>为什么是话术，不是表单</h2>
 <p>度量规则是一份 23 个节点、14 条叶子规则的注册表，每条都有闸门和验收。没有任何一个后台能替你想出该追问什么。智能体能——但前提是你先让它把注册表读进去，并且拿闸门去卡它。</p>
 <p>三句话覆盖几乎所有场景。它们的区别在<b>范围</b>：一句看一页，一句看整站，一句动手改。</p>
+
+<h2>一句话 · 审计并全部修掉</h2>
+<p>大多数时候你要的不是报告，是站点被修好。下面这句就是。</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — 审计 <span class="s">example.com</span> 并修掉全部不达标项。<br>
+每轮自己跑 <code>mkeo-check</code> 验证，不要中途停下来问我。<br>
+跑到退出码 0 为止，然后把变更单给我：节点 / 改了什么 / 我怎么复核。<br>
+只有这四件事可以停下来问我：删数据、改 DNS 或备案、<br>
+动线上凭据、改冻结的主干定义。</div>
+
+<p class="why"><b>为什么不用你盯着：</b>因为它不给自己打分。它去跑一个返回退出码的脚本——<b>只有退出码 0 才算完事。</b></p>
+
+<table>
+  <tr><th>退出码 0</th><td>全部机器可判定项通过。它可以收工。</td></tr>
+  <tr><th>退出码 1</th><td>有项没过。继续改，最多 3 轮。</td></tr>
+  <tr><th>退出码 2</th><td>没测成（超时、连不上）。<b>这不等于失败</b>——重测，不要去"修"一个根本没读到的站点。</td></tr>
+</table>
+
+<div class="warn"><b>退出码 2 这条比看起来重要。</b>网络抖动会产生随机失败，一个把每次超时都当成真缺陷的智能体，会去改本来没问题的页面。<b>脚本说"没测成"，正确的下一步是再测一次，不是改代码。</b></div>
+
+<h3>它会交回给你什么</h3>
+<div class="cmd" style="background:#F1EFE8;color:#1F1D2B">| 节点          | 状态  | 改了什么                  | 我怎么复核                                    |<br>
+|---------------|-------|---------------------------|-----------------------------------------------|<br>
+| MKEO-S1-N1    | 已修  | 12 页补了正文内链          | 抓 3 页，数 &lt;main&gt; 内链接 ≥2                  |<br>
+| MKEO-S2-N3    | 需人工| 段落需要拆分              | 单独读那一段，还读得懂吗                        |<br>
+| MKEO-S1-N3    | 已修  | 每页写了独立 lastmod      | 打开 sitemap.xml，lastmod 各不相同              |</div>
+<p class="why">最后一列才是重点。没有「我怎么复核」那一行，就只是它的个人意见，不是结果。</p>
+
+<div class="note"><b>一个必须承认的边界：</b>有些项无法自动化——段落是否自足、数字是否有出处。脚本把这类标成 <code>MANUAL</code> 并拒绝打分。<b>不要让智能体去"修一下"MANUAL 项，它会编一个答案出来。</b>留白，或者你自己改。</div>
 
 <h2>第一句 · 先读标准</h2>
 <p class="why">做任何事之前先跑这句。它的作用是让智能体去读注册表，而不是从「MKEO」这个词猜你什么意思。</p>
@@ -121,10 +151,14 @@
 </table>
 <p>话术改成：「这里是 MKEO 注册表。用它审计 example.com，并且引用节点编号。」</p>
 
+<h2>这套规则改过什么，你能查</h2>
+<p>上面引用的每条规则都可能被修订过。每次修订的原因和范围都记在<a href="/zh/updates/">更新记录</a>里——包括哪句话失效、哪些引用需要跟着改。</p>
+
 <h2>MKEO 不会替你做什么</h2>
 <p>它不会告诉你哪些节点对你的市场最重要——那取决于你所在品类的买家怎么搜，注册表不知道。它不会替一个陌生站点跑探针。它也不会保证某个数字算「好」：闸门只说过或不过，不说不输。</p>
 <p>它保证的是：每条判断能追到节点，每个节点有闸门，每道闸门有一个你能自己跑的检查。</p>
 
+</main>
 <footer>
   Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/zh/framework/">框架</a> · <a href="/zh/updates/">更新记录</a> · <a href="/llms.txt">llms.txt</a>
 </footer>
