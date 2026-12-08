@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>更新记录 — MKEO 注册表改了什么</title>
+<meta property="og:title" content="更新记录 — MKEO 注册表改了什么">
+<meta property="og:description" content="定义、框架注册表与度量规则的每一次改动，带日期，可追到具体提交。从 git 历史自动生成，不是手写。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/zh/updates/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="定义、框架注册表与度量规则的每一次改动，带日期，可追到具体提交。从 git 历史自动生成，不是手写。">
+<link rel="canonical" href="https://mkeo.io/zh/updates/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/updates/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/updates/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/updates/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.3}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:30px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 24px}
+  .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#56536B;margin:18px 0}
+  .day{margin:34px 0 0}
+  .day > h2{font-size:15px;margin:0 0 12px;color:var(--brand2);font-family:Georgia,serif;letter-spacing:.02em}
+  .item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:8px}
+  .tag{flex:0 0 auto;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;margin-top:2px}
+  .tag.new{background:#E4F0E4;color:#2F6B36}
+  .tag.fix{background:#FBE7E7;color:#96322F}
+  .tag.seo{background:#E6EAF9;color:#3B3F8F}
+  .tag.doc{background:#F1EFE8;color:#56536B}
+  .tag.ui{background:#F5EAF7;color:#7A3A8A}
+  .tag.build{background:#FCF0DD;color:#8A5A16}
+  .tag.repo{background:#E8EEF0;color:#3D5C66}
+  .tag.other{background:#F1EFE8;color:#6B6879}
+  .item .tx{flex:1;min-width:0}
+  .item .tx p{margin:0;font-size:14px;line-height:1.6}
+  .item .tx .sha{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:#9A97A8;margin-left:6px}
+  .count{font-size:13px;color:var(--mut);margin:0 0 4px}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+  @media (max-width:560px){.item{flex-direction:column;gap:6px}.tag{margin-top:0}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+<!--MKEO:JSONLD-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> 定义</a>
+  <nav class="topnav">
+    <a href="/zh/">定义</a>
+    <a href="/zh/framework/">框架</a>
+    <a href="/zh/metrics/">度量</a>
+    <a href="/zh/timeline/">时间线</a>
+    <a class="on" href="/zh/updates/">更新</a>
+    <a href="/zh/usage/">使用方式</a>
+    <span class="langsep"></span>
+    <a href="/updates/">EN</a>
+    <a class="on" href="/zh/updates/">中文</a>
+  </nav>
+</header>
+
+<p class="crumb"><a href="/zh/">MKEO</a> / 更新记录</p>
+<h1>更新记录</h1>
+<p class="lead">定义、框架注册表与度量规则的每一次改动——带日期，可追到具体提交。这页在每次构建时从 git 历史生成，不是手写，所以不会悄悄过期。</p>
+
+<div class="note">
+  <b>为什么这页是生成的，不是写的。</b>
+  手写 changelog 一定会漏——注册表自带的 <code>changelog</code> 字段只有两条，停在了 2026-11-29，而站点一直在改。直接从 git 读，记录和代码就不可能不一致。
+</div>
+
+<p class="count">${COUNT_LINE}</p>
+${GROUPS}
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/zh/framework/">框架</a> · <a href="/zh/timeline/">时间线</a> · <a href="/llms.txt">llms.txt</a>
+</footer>
+</body>
+</html>

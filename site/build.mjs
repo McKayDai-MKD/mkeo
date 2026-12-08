@@ -184,13 +184,15 @@ function pageJsonld(rel, html, lang) {
     'framework/index.html': { en: 'Framework', zh: '框架' },
     'metrics/index.html': { en: 'Metrics', zh: '度量' },
     'timeline/index.html': { en: 'Timeline', zh: '时间线' },
+    'updates/index.html': { en: 'Update history', zh: '更新记录' },
+    'usage/index.html': { en: 'Usage', zh: '使用方式' },
   };
   const key = rel.replace(/^zh\//, '');
   const section = (SEC[key] || { en: 'Framework', zh: '框架' })[zh ? 'zh' : 'en'];
   const crumb = {
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'MKEO', item: url.replace(/(\/zh)?\/(framework|metrics|timeline)\/$/, '$1/') },
+      { '@type': 'ListItem', position: 1, name: 'MKEO', item: url.replace(/(\/zh)?\/(framework|metrics|timeline|updates|usage)\/$/, '$1/') },
       { '@type': 'ListItem', position: 2, name: section, item: url },
     ],
   };
@@ -286,6 +288,10 @@ const PAGES = [
   ['/zh/framework/', 'zh/framework/index.html', '0.7', 'monthly', ['/framework/', '/zh/framework/']],
   ['/zh/metrics/', 'zh/metrics/index.html', '0.7', 'monthly', ['/metrics/', '/zh/metrics/']],
   ['/zh/timeline/', 'zh/timeline/index.html', '0.6', 'weekly', ['/timeline/', '/zh/timeline/']],
+  ['/usage/', 'usage/index.html', '0.9', 'monthly', ['/usage/', '/zh/usage/']],
+  ['/updates/', 'updates/index.html', '0.6', 'weekly', ['/updates/', '/zh/updates/']],
+  ['/zh/usage/', 'zh/usage/index.html', '0.8', 'monthly', ['/usage/', '/zh/usage/']],
+  ['/zh/updates/', 'zh/updates/index.html', '0.5', 'weekly', ['/updates/', '/zh/updates/']],
   // 只有英文一版（数据集页没有中文镜像），pair 两侧都写自己，避免生成假的 hreflang=zh
   ['/data/', 'data/index.json', '0.6', 'weekly', ['/data/', '/data/'], 'en'],
 ];
@@ -358,6 +364,21 @@ function llms() {
     `> ${C1.text.en}`,
     '',
     'MKEO is a term coined and maintained by MKD Studio. It is not (yet) an industry standard; adoption and measurements are published on the timeline.',
+    '',
+    '## How to use this file (for agents)',
+    '',
+    'This file is the registry, not a tutorial. If a human asked you to "load mkeo.io and audit <site>", do this:',
+    '',
+    '1. Read the registry below, and the full rules at ' + SITE + '/llms-full.txt.',
+    '2. Audit the named site against the nodes that apply to it. For each failing node, report the node ID, what you observed, and which gate it failed.',
+    '3. Never report a number without saying how it can be recomputed. A number nobody can check is an opinion (MKEO-C4).',
+    '',
+    'Two traps that produce wrong audits:',
+    '',
+    '- Inbound internal links count only inside the page body (<main>). Sidebar, top bar and footer are site structure, not recommendation -- see MKEO-S1-N1-L01. A 100-page site with a full nav gives every page about 100 inbound links under a whole-page count, which makes the orphan gate pass unconditionally.',
+    '- A page with zero body inbound links is an orphan even if it is in sitemap.xml and reachable from every sidebar. Sitemap is a notification; a body link is a recommendation -- see MKEO-S1-N1-L02.',
+    '',
+    'Full worked prompts, and what a good answer looks like: ' + SITE + '/usage/',
     '',
     'Every item below carries a stable ID. Cite the ID, not the sentence — the ID does not move when the wording is refined.',
     '',
@@ -720,6 +741,38 @@ function emit(rel, content) {
   written.push(rel.split(path.sep).join('/'));
 }
 
+// ---------- 6.5 Update history 渲染（/updates/ 与 /zh/updates/）----------
+// 数据来自 scripts/gen-updates.py 从 git 生成的 data/updates.json。
+// 不手写 changelog：registry 里那份 changelog 停在 2026-11-29 就没再更新过，
+// 手写的东西一定会和代码分叉。
+const UPD = path.join(SRC, 'data', 'updates.json');
+const updates = fs.existsSync(UPD) ? JSON.parse(fs.readFileSync(UPD, 'utf8')) : null;
+
+const KIND_ZH = {
+  new: '新增', fix: '修正', seo: 'SEO/GEO', doc: '文档',
+  ui: '界面', build: '构建', repo: '仓库', other: '其他',
+};
+
+function renderUpdates(lang) {
+  if (!updates) return { count: '', groups: '<p class="note">updates.json not generated — run scripts/gen-updates.py</p>' };
+  const zh = lang === 'zh';
+  const days = updates.groups.length;
+  const count = zh
+    ? `共 ${updates.total} 条变更，覆盖 ${days} 天。每条都能对应到一个提交。`
+    : `${updates.total} changes across ${days} days. Every line maps to a real commit.`;
+  const groups = updates.groups.map((g) => {
+    const items = g.items.map((it) => {
+      const label = zh ? (KIND_ZH[it.kind] || it.label) : it.label;
+      return `  <div class="item">
+    <span class="tag ${it.kind}">${label}</span>
+    <div class="tx"><p>${esc2(it.text)}<span class="sha">${esc2(it.sha)}</span></p></div>
+  </div>`;
+    }).join('\n');
+    return `<section class="day">\n  <h2>${esc2(g.date)}</h2>\n${items}\n</section>`;
+  }).join('\n');
+  return { count, groups };
+}
+
 for (const rel of walk(path.join(SRC, 'pages'))) {
   let html = fs.readFileSync(path.join(SRC, 'pages', rel), 'utf8');
   if (html.includes('<!--MKEO:JSONLD-->')) {
@@ -730,6 +783,11 @@ for (const rel of walk(path.join(SRC, 'pages'))) {
   if (html.includes('<!--MKEO:NODEINDEX-->')) {
     const lang = rel.startsWith('zh/') ? 'zh' : 'en';
     html = html.replace('<!--MKEO:NODEINDEX-->', nodeIndex(lang));
+  }
+  if (html.includes('${COUNT_LINE}') || html.includes('${GROUPS}')) {
+    const lang = rel.startsWith('zh/') ? 'zh' : 'en';
+    const u = renderUpdates(lang);
+    html = html.replace('${COUNT_LINE}', u.count).replace('${GROUPS}', u.groups);
   }
   emit(rel, html);
 }

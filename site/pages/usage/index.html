@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usage — how to run MKEO through an agent</title>
+<meta property="og:title" content="Usage — how to run MKEO through an agent">
+<meta property="og:description" content="Three sentence-level commands that make an AI agent load the MKEO registry, audit a site against it, and propose fixes. Copy the phrasing, paste it to your agent.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mkeo.io/usage/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Three sentence-level commands that make an AI agent load the MKEO registry, audit a site against it, and propose fixes.">
+<link rel="canonical" href="https://mkeo.io/usage/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/usage/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/usage/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/usage/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.75;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.3}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:30px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 24px}
+  h2{font-size:20px;margin:36px 0 10px}
+  h3{font-size:15.5px;margin:22px 0 8px}
+  .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#56536B;margin:18px 0}
+  .warn{background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#854F0B;margin:18px 0}
+  .cmd{position:relative;background:#1F1D2B;color:#EDEBFF;border-radius:10px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.7;margin:10px 0 6px;overflow-x:auto}
+  .cmd .k{color:#8FE3B0}
+  .cmd .s{color:#FFD98A}
+  .why{font-size:13px;color:var(--mut);margin:0 0 4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);margin:12px 0}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#F1EFE8;font-size:12.5px;width:150px}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;background:#F1EFE8;padding:1px 5px;border-radius:4px}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps > li{counter-increment:s;position:relative;padding-left:38px;margin-bottom:16px}
+  .steps > li::before{content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSCTX8HN4Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSCTX8HN4Y');
+</script>
+<!--MKEO:JSONLD-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> definition</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a href="/framework/">Framework</a>
+    <a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <a href="/updates/">Updates</a>
+    <a class="on" href="/usage/">Usage</a>
+    <span class="langsep"></span>
+    <a class="on" href="/usage/">EN</a>
+    <a href="/zh/usage/">中文</a>
+  </nav>
+</header>
+
+<p class="crumb"><a href="/">MKEO</a> / Usage</p>
+<h1>Usage</h1>
+<p class="lead">MKEO is designed to be run by an agent, not read by a person. This page gives you the exact sentences to paste — and tells you what a good answer looks like, so you can tell whether the agent actually did the work.</p>
+
+<h2>Why a prompt, not a form</h2>
+<p>The measurement rules are a registry of 23 nodes and 14 leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions. An agent can — but only if you tell it to load the registry first and hold it to the gates.</p>
+<p>Three sentences cover almost every job. They differ in <b>scope</b>: one inspects a page, one inspects a site, one changes something.</p>
+
+<h2>Command 1 · Read the standard</h2>
+<p class="why">Use this before anything else. It makes the agent load the registry instead of guessing what MKEO means from the word alone.</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — read the framework registry (23 nodes, 14 rules),<br>and tell me <span class="s">which nodes apply to a documentation site</span>.</div>
+<p class="why">Good answer: names specific node IDs (e.g. <code>MKEO-S2-N3</code> paragraph self-sufficiency) and says which gates are hard blockers. Bad answer: a paraphrase of the homepage. If the agent cannot cite a node ID, it has not read the registry.</p>
+
+<h2>Command 2 · Audit my site</h2>
+<p class="why">The workhorse. Add a URL, get a per-node verdict.</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> against the registry.<br>For each failing node: the node ID, what you observed, and the gate it failed.</div>
+<p class="why">Good answer: a table where every row cites a node ID and a specific observation (<code>MKEO-S1-N1</code> — 14 pages have zero in-body inbound links). Bad answer: generic SEO advice with no node IDs, or scores without evidence.</p>
+<div class="warn"><b>The most common failure:</b> the agent reports "internal links: fine" because it counted every link on the page. Sidebar and footer links do not count — see <code>MKEO-S1-N1-L01</code>. Ask it to state which links it counted, and from which region of the page.</div>
+
+<h2>Command 3 · Fix one node</h2>
+<p class="why">Never ask for "everything" at once. One node at a time keeps the diff reviewable and the evidence checkable.</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — fix <span class="s">MKEO-S1-N1</span> on example.com.<br>Show me the diff first; do not deploy. Then tell me how to verify the fix myself.</div>
+<p class="why">Good answer: a diff, plus a verification step <i>you</i> can run (e.g. "fetch 3 pages, count only links inside <code>&lt;main&gt;</code>"). Bad answer: "done, deployed" with no way for you to check.</p>
+
+<h2>The one rule that makes this work</h2>
+<div class="note"><b>Always ask for the node ID and the verification.</b> A claim without a node ID is the agent's opinion wearing the framework's clothes. A claim without a verification you can run is unverifiable by definition — which is exactly what MKEO exists to prevent.</div>
+<p>If the agent gives you a number, ask: <b>"how do I recompute that?"</b> If it cannot answer, the number is not a measurement.</p>
+
+<h2>What each command needs from you</h2>
+<table>
+  <tr><th>Command</th><td>What the agent needs</td></tr>
+  <tr><th>Read the standard</th><td>Nothing. It fetches <code>/llms.txt</code> and <code>/framework/</code> itself.</td></tr>
+  <tr><th>Audit my site</th><td>The URL, and permission to fetch pages. If the site needs a login, the agent will stop — that is correct behaviour.</td></tr>
+  <tr><th>Fix one node</th><td>A repository the agent can write to, or a paste-back workflow. Ask for the diff before the deploy, every time.</td></tr>
+</table>
+
+<h2>If your agent has no web access</h2>
+<p>Paste the registry directly. Two files carry everything:</p>
+<table>
+  <tr><th><a href="/llms.txt">/llms.txt</a></th><td>Compact index — the 23 nodes with IDs, one line each.</td></tr>
+  <tr><th><a href="/llms-full.txt">/llms-full.txt</a></th><td>Full text — every node and leaf rule with gates and verifications.</td></tr>
+</table>
+<p>Then the commands become: <i>"Here is the MKEO registry. Audit example.com against it and cite node IDs."</i></p>
+
+<h2>What MKEO will not do for you</h2>
+<p>It will not tell you which nodes matter most for your market — that depends on how buyers search in your category, and no registry knows that. It will not run the probes for an unknown site. And it will not promise a number is good: the gates say pass or fail, not competitive.</p>
+<p>What it does promise: every claim traces to a node, every node has a gate, and every gate has a check you can run yourself.</p>
+
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/framework/">Framework</a> · <a href="/updates/">Update history</a> · <a href="/llms.txt">llms.txt</a>
+</footer>
+</body>
+</html>
