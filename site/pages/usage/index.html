@@ -102,6 +102,12 @@ touching live credentials, or editing a frozen core definition.</div>
   <tr><th>Exit 2</th><td>Could not measure (timeout, unreachable). <b>Not the same as failing</b> — retry, do not "fix" a site that was never read.</td></tr>
 </table>
 
+<h3>Getting the checker</h3>
+<p>One file, no dependencies, Python 3.9+:</p>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
+python mkeo-check.py example.com</div>
+<p class="why">Or point your agent at the file directly — it is plain text and readable. Source: <a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
+
 <div class="warn"><b>The exit-2 rule matters more than it looks.</b> A flaky network produces random failures; an agent that treats every timeout as a real defect will rewrite working pages for no reason. If the check says it could not measure, the correct next step is to measure again — not to change code.</div>
 
 <h3>What comes back to you</h3>

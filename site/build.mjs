@@ -382,7 +382,9 @@ function llms() {
     '',
     'If the human wants the site fixed rather than explained, work in rounds and let a script grade you:',
     '',
-    '1. Run `python scripts/mkeo-check.py <url>` (in the mkeo repo). It returns an exit code.',
+    '1. Download the checker and run it: ' + SITE + '/mkeo-check.py',
+    '   python mkeo-check.py <url>    # exit 0 pass, 1 fail, 2 could not measure',
+    '   source: https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py',
     '2. Exit 0 = all machine-decidable checks pass. Only then are you done.',
     '3. Exit 1 = something failed. Fix it and run again. At most 3 rounds.',
     '4. Exit 2 = could not measure (timeout, unreachable). This is NOT a defect. Measure again; do not rewrite working pages.',
@@ -829,6 +831,16 @@ for (const rel of walk(path.join(SRC, 'pages'))) {
 
 for (const rel of walk(path.join(SRC, 'static'))) {
   emit(rel, fs.readFileSync(path.join(SRC, 'static', rel)));
+}
+
+// ---------- 把审计脚本发布到站上 ----------
+// 智能体读 llms.txt 后要去拿 mkeo-check，必须能直接下载到。
+// ★ 从 scripts/ 复制，而不是在 static/ 里放第二份 —— 两份副本一定会分叉。
+const TOOLS = ['mkeo-check.py'];
+for (const t of TOOLS) {
+  const src = path.join(REPO, 'scripts', t);
+  if (fs.existsSync(src)) emit(t, fs.readFileSync(src));
+  else console.warn(`  ! 找不到 scripts/${t}，跳过`);
 }
 
 for (const n of nodes.filter((x) => x.slug)) {

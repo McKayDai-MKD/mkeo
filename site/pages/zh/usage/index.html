@@ -102,6 +102,12 @@
   <tr><th>退出码 2</th><td>没测成（超时、连不上）。<b>这不等于失败</b>——重测，不要去"修"一个根本没读到的站点。</td></tr>
 </table>
 
+<h3>怎么拿到这个脚本</h3>
+<p>一个文件，零依赖，Python 3.9+：</p>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
+python mkeo-check.py example.com</div>
+<p class="why">或者直接让智能体去读这个文件——它就是纯文本。源码：<a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
+
 <div class="warn"><b>退出码 2 这条比看起来重要。</b>网络抖动会产生随机失败，一个把每次超时都当成真缺陷的智能体，会去改本来没问题的页面。<b>脚本说"没测成"，正确的下一步是再测一次，不是改代码。</b></div>
 
 <h3>它会交回给你什么</h3>

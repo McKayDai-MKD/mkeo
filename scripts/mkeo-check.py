@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
-"""mkeo-check — 对任意网址跑 MKEO 机器可判定项，用退出码表态。
+"""mkeo-check — audit any URL against MKEO's machine-decidable rules; exits with a verdict.
 
-给智能体用的。它不需要先给站点建档，只需要一个网址。
+Built for agents. No site profile needed, just a URL.
 
     python mkeo-check.py https://example.com
-    python mkeo-check.py https://example.com --json     # 机器读
-    python mkeo-check.py https://example.com --quiet    # 只出结论
+    python mkeo-check.py https://example.com --json     # machine-readable
+    python mkeo-check.py https://example.com --quiet    # verdict line only
 
-退出码（智能体靠它判断能不能收工）：
-    0  全部机器可判定项通过
-    1  有不通过项（详见输出）
-    2  抓取失败 / 用法错误（不等于站点有问题，是没测成）
+Exit codes (an agent should gate on these):
+    0  every machine-decidable check passed
+    1  something failed (details in the output)
+    2  could not measure (timeout, unreachable) -- NOT the same as failing
 
-★ 设计原则：只查"机器能给出确定答案"的项。
-   判不了的（段落是否自足、论断是否有出处）明确标「需人工」，
-   不硬编一个判断 —— 宁可留白，不要假完成。
+Design rule: only checks that have a definite machine answer. Items that need
+a human reader (is this paragraph self-sufficient? does this number have a source?)
+are reported as MANUAL and never scored. Blank beats a confident guess.
+
+---
+
+mkeo-check — 对任意网址跑 MKEO 的机器可判定项，用退出码表态。
+给智能体用，不需要预建档，只要一个网址。
+
+退出码：0 全部通过 / 1 有不通过项 / 2 没测成（超时、连不上，不等于失败）
+
+设计原则：只查机器能给出确定答案的项。判不了的标 MANUAL 拒绝打分——
+宁可留白，不要假完成。
 
 零第三方依赖，Python 3.9+。
 """
@@ -425,10 +435,11 @@ ICON = {"pass": "PASS", "fail": "FAIL", "manual": "MANUAL", "error": "ERROR"}
 
 
 def main():
-    ap = argparse.ArgumentParser(description="对任意网址跑 MKEO 机器可判定项")
+    ap = argparse.ArgumentParser(
+        description="Audit a URL against MKEO's machine-decidable rules (exit 0 pass / 1 fail / 2 could not measure)")
     ap.add_argument("url")
-    ap.add_argument("--json", action="store_true", help="输出 JSON")
-    ap.add_argument("--quiet", action="store_true", help="只出结论行")
+    ap.add_argument("--json", action="store_true", help="machine-readable output")
+    ap.add_argument("--quiet", action="store_true", help="verdict line only")
     a = ap.parse_args()
 
     base = a.url if a.url.startswith(("http://", "https://")) else "https://" + a.url
