@@ -86,21 +86,18 @@
 <p>The measurement rules are a registry of 23 nodes and 14 leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions. An agent can — but only if you tell it to load the registry first and hold it to the gates.</p>
 <p>Three sentences cover almost every job. They differ in <b>scope</b>: one inspects a page, one inspects a site, one changes something.</p>
 
-<h2>One command · Audit and fix everything</h2>
-<p>Most of the time you do not want a report — you want the site fixed. This is that command.</p>
+<h2>One command · Audit, fix, and report</h2>
+<p>Most of the time you do not want a running commentary — you want the site fixed and a short account of what happened. This is that command.</p>
+
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> and fix every failing item.<br>
 Run <code>mkeo-check</code> yourself after each round; do not stop to ask me.<br>
-When it exits 0, send me the change list: node / what changed / how I verify.<br>
+When it exits 0, stop fixing — then write the handover report (see below).<br>
+<b>The report is the last step of the task, not an optional extra.</b><br>
+If you cannot reach exit 0, still write the report and say what is blocking.<br>
 Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
 touching live credentials, or editing a frozen core definition.</div>
 
-<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 is the only thing that counts as done.</p>
-
-<table>
-  <tr><th>Exit 0</th><td>Every machine-decidable check passed. The agent may stop.</td></tr>
-  <tr><th>Exit 1</th><td>Something failed. The agent keeps going, up to 3 rounds.</td></tr>
-  <tr><th>Exit 2</th><td>Could not measure (timeout, unreachable). <b>Not the same as failing</b> — retry, do not "fix" a site that was never read.</td></tr>
-</table>
+<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 is the only thing that counts as done — and the report is how you check that it did not just say so.</p>
 
 <h3>Getting the checker</h3>
 <p>One file, no dependencies, Python 3.9+:</p>
@@ -110,28 +107,46 @@ python mkeo-check.py example.com</div>
 
 <div class="warn"><b>The exit-2 rule matters more than it looks.</b> A flaky network produces random failures; an agent that treats every timeout as a real defect will rewrite working pages for no reason. If the check says it could not measure, the correct next step is to measure again — not to change code.</div>
 
-<h3>What comes back to you</h3>
-<div class="cmd" style="background:#F1EFE8;color:#1F1D2B">| node          | state | what changed              | how I verify                                  |<br>
-|---------------|-------|---------------------------|-----------------------------------------------|<br>
-| MKEO-S1-N1    | fixed | 12 pages got body links    | fetch 3 pages, count links inside &lt;main&gt; ≥ 2  |<br>
-| MKEO-S2-N3    | manual| paragraph split needed    | read the paragraph alone; does it still make sense |<br>
-| MKEO-S1-N3    | fixed | per-page lastmod written   | open sitemap.xml, lastmod values differ        |</div>
-<p class="why">The last column is the point. A row without "how I verify" is the agent's opinion, not a result.</p>
+<h3>The handover report — required, in this shape</h3>
+<p>Three parts, always. If a part is empty, say so explicitly rather than dropping it.</p>
 
-<div class="note"><b>Honest limit:</b> some items cannot be automated — whether a paragraph stands alone, whether a number has a source. The check marks these <code>MANUAL</code> and refuses to score them. Do not ask the agent to "just fix" a MANUAL item; it will invent an answer. Leave it blank or fix it yourself.</div>
+<p class="why"><b>Part 1 · Verdict, one line.</b> Was exit 0 reached, yes or no. If no, how many rounds were run.</p>
+<div class="cmd">exit 0 · 3 rounds · 11 items fixed · 2 need a human · 0 blocked</div>
 
-<h2>Command 1 · Read the standard</h2>
+<p class="why"><b>Part 2 · The table.</b> One row per item, including the ones that failed.</p>
+<table>
+  <tr><th>node</th><th>state</th><th>what changed</th><th>how I verify</th></tr>
+  <tr><td><code>MKEO-S1-N1</code></td><td>fixed</td><td>12 pages got body links</td><td>fetch 3 pages, count links inside <code>&lt;main&gt;</code> ≥ 2</td></tr>
+  <tr><td><code>MKEO-S1-N3</code></td><td>fixed</td><td>per-page lastmod written</td><td>open sitemap.xml, lastmod values differ</td></tr>
+  <tr><td><code>MKEO-S2-N3</code></td><td>manual</td><td>paragraph split needed</td><td>read the paragraph alone; does it still make sense</td></tr>
+  <tr><td><code>MKEO-S3-N4</code></td><td>blocked</td><td>needs the real source URL</td><td>— ask me for it</td></tr>
+</table>
+<p class="why">State is one of <b>fixed</b> / <b>manual</b> / <b>blocked</b>. A row without "how I verify" is the agent's opinion, not a result.</p>
+
+<p class="why"><b>Part 3 · What you have to do.</b> Everything not fixed, and why. This is the part people skip and the part you actually need.</p>
+<div class="cmd">Still open:<br>
+- MKEO-S2-N3 (2 pages): the paragraph depends on "as mentioned above". I did not rewrite it — deciding where the passage boundary sits changes the meaning.<br>
+- MKEO-S3-N4 (all pages): numbers have no source links. Give me the sources and I will add them.</div>
+
+<div class="note"><b>Why the report is mandatory:</b> an agent that says "done" without the table has given you nothing you can check. The whole point of the exit code is that it is verifiable — a report that drops the verification column throws that away at the last step.</div>
+
+<p class="why"><b>Telling a bad report from a good one:</b> a good one names the nodes, admits what is still broken, and tells you how to re-run the check. A bad one says "I fixed the SEO issues on your site" — no node, no number, no way to verify.</p>
+
+<h2>Narrower commands (when you want to control scope)</h2>
+<p>Use these instead of full-auto when you want to see the change before it lands, or when the site is live and you would rather approve each step. They trade speed for control.</p>
+
+<h3>Read the standard only</h3>
 <p class="why">Use this before anything else. It makes the agent load the registry instead of guessing what MKEO means from the word alone.</p>
 <div class="cmd"><span class="k">load</span> mkeo.io — read the framework registry (23 nodes, 14 rules),<br>and tell me <span class="s">which nodes apply to a documentation site</span>.</div>
 <p class="why">Good answer: names specific node IDs (e.g. <code>MKEO-S2-N3</code> paragraph self-sufficiency) and says which gates are hard blockers. Bad answer: a paraphrase of the homepage. If the agent cannot cite a node ID, it has not read the registry.</p>
 
-<h2>Command 2 · Audit my site</h2>
+<h3>Audit without changing anything</h3>
 <p class="why">The workhorse. Add a URL, get a per-node verdict.</p>
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> against the registry.<br>For each failing node: the node ID, what you observed, and the gate it failed.</div>
 <p class="why">Good answer: a table where every row cites a node ID and a specific observation (<code>MKEO-S1-N1</code> — 14 pages have zero in-body inbound links). Bad answer: generic SEO advice with no node IDs, or scores without evidence.</p>
 <div class="warn"><b>The most common failure:</b> the agent reports "internal links: fine" because it counted every link on the page. Sidebar and footer links do not count — see <code>MKEO-S1-N1-L01</code>. Ask it to state which links it counted, and from which region of the page.</div>
 
-<h2>Command 3 · Fix one node</h2>
+<h3>Fix one node, approve before deploy</h3>
 <p class="why">Never ask for "everything" at once. One node at a time keeps the diff reviewable and the evidence checkable.</p>
 <div class="cmd"><span class="k">load</span> mkeo.io — fix <span class="s">MKEO-S1-N1</span> on example.com.<br>Show me the diff first; do not deploy. Then tell me how to verify the fix myself.</div>
 <p class="why">Good answer: a diff, plus a verification step <i>you</i> can run (e.g. "fetch 3 pages, count only links inside <code>&lt;main&gt;</code>"). Bad answer: "done, deployed" with no way for you to check.</p>
@@ -143,6 +158,7 @@ python mkeo-check.py example.com</div>
 <h2>What each command needs from you</h2>
 <table>
   <tr><th>Command</th><td>What the agent needs</td></tr>
+  <tr><th><b>Full auto</b></th><td><b>A repository it can write to, and a working network.</b> Nothing else — but read its report when it comes back, especially the "still open" part.</td></tr>
   <tr><th>Read the standard</th><td>Nothing. It fetches <code>/llms.txt</code> and <code>/framework/</code> itself.</td></tr>
   <tr><th>Audit my site</th><td>The URL, and permission to fetch pages. If the site needs a login, the agent will stop — that is correct behaviour.</td></tr>
   <tr><th>Fix one node</th><td>A repository the agent can write to, or a paste-back workflow. Ask for the diff before the deploy, every time.</td></tr>

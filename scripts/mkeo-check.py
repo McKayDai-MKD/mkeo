@@ -472,6 +472,12 @@ def main():
         print("修完重跑本命令，全 PASS 才算收工。")
     if nman:
         print("需人工项不要自动判定——留给能读内容的人。")
+    # ★ 提醒：管道会吃掉退出码。
+    #   `python mkeo-check.py x | tail` 的 $? 是 tail 的，永远是 0，
+    #   智能体会误以为通过了。要拿真实退出码就别接管道，或用 ${PIPESTATUS[0]}。
+    if not a.json:
+        print(f"[exit {code}]  不要用 head/tail 接管道，管道会让 $? 变成 0；"
+              f"需要截取请用 ${'{'}PIPESTATUS[0]{'}'}")
     return code
 
 
