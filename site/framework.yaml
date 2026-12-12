@@ -75,8 +75,8 @@ core:
     text:
       en: "Not applicable when the decision happens inside a platform you do not control, when the brand is absent from training data with no independent source, or when demand is needed this quarter."
       zh: "三种情形不适用：决策发生在你控制不了的平台内；品牌不在训练数据里且无独立来源；客户要当季业绩。"
-    note: "线上完全没有这一节。这是本轮拆解发现的第一个结构性缺口。"
-    where: []
+    note: "2026-12-13 已上线 /framework/ 的「什么时候不该用」一节，三条各自给了判断标准。text 逐字未改，digest 不变。"
+    where: ["/framework/ When not to use this", "/zh/framework/ 什么时候不该用"]
 
 # ============================================================
 nodes:
