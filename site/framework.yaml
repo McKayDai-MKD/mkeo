@@ -45,7 +45,7 @@ core:
     text:
       en: "Reached, Retrievable, Trustworthy, Corroborated, Corrective — five parallel surfaces. The first four decide whether you get cited correctly; the fifth decides whether you can still fix it after the machine gets you wrong. Only the first is a hard blocker."
       zh: "到达、可检索、可信、互证、纠错——五个并行工作面。前四个决定你能不能被正确地引用，第五个决定机器引错之后你还能不能改回来。只有第一个是硬阻断。"
-    note: "线上目前写的是三层（Readable / Trustworthy / Visible）。四层是注册表口径，阶段性替换。"
+    note: "线上 /framework/ 与首页均已是五面口径（2026-11-29 起）。故三层/四层说法只留在时间线里作为历史记录，任何页面不得再以三层作为现行骨架。"
     where: ["/framework/"]
 
   - id: MKEO-C3

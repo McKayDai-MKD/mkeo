@@ -86,6 +86,8 @@
 <h1>How MKEO is measured</h1>
 <p class="lead">Three monitored quantities plus audit gates. Each is defined so an independent party can reproduce the number from the open-source reference implementation.</p>
 
+<div class="note"><b>Current baseline (2026-12-13, on this term itself).</b> DeepSeek, direct API, both language markets, 5 probes × 5 runs = 25 real records: <b>recognition insufficient</b> (all 10 runs asking "What is MKEO?" said the term was unfamiliar, which is recorded as <em>unknown</em> rather than zero), <b>recommendation 0%</b> (15 category questions, zero mentions of MKEO). Every raw answer and judgement field is published and can be checked with the recompute script in the <a href="/data/">dataset</a>. This is also why the first two numbers are reported separately: <em>unknown</em> and <em>zero</em> both look like 0, but one needs entity work and the other needs a description fix.</div>
+
 <figure class="fig">
 <div class="scroller">
 <svg viewBox="0 0 800 268" role="img" aria-labelledby="mtT mtD">

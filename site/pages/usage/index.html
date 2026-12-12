@@ -97,7 +97,9 @@ If you cannot reach exit 0, still write the report and say what is blocking.<br>
 Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
 touching live credentials, or editing a frozen core definition.</div>
 
-<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 is the only thing that counts as done — and the report is how you check that it did not just say so.</p>
+<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 means every machine-decidable check passed — and the report is how you check that it did not just say so.</p>
+
+<div class="warn"><b>Exit 0 does not mean "all 23 nodes pass".</b> The script judges all of S1 plus two prerequisites of S2 (a <code>&lt;main&gt;</code> container and exactly one H1). Passage self-sufficiency, entity and sourcing, corroboration and correction are never scored — they are printed as MANUAL. <b>If the report claims everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
 
 <h3>Getting the checker</h3>
 <p>One file, no dependencies, Python 3.9+:</p>

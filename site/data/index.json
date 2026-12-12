@@ -1,0 +1,42 @@
+{
+ "dataset": "mkeo-probes",
+ "version": "v1",
+ "license": "CC BY 4.0",
+ "generated": "2026-12-12T23:57:00Z",
+ "real_runs": 25,
+ "synthetic_runs": 3,
+ "status": "collecting",
+ "engines": [
+  "deepseek"
+ ],
+ "by_engine": {
+  "deepseek": 25
+ },
+ "by_probe": {
+  "PROBE-REC-01": 5,
+  "PROBE-REC-02": 5,
+  "PROBE-RECO-01": 5,
+  "PROBE-RECO-02": 5,
+  "PROBE-RECO-03": 5
+ },
+ "files": {
+  "probes-raw.jsonl": {
+   "bytes": 68702,
+   "sha256": "d738cdf01119561c51383ac9e25c937448192b64660f552392eda41570a5afa0"
+  },
+  "sample.jsonl": {
+   "bytes": 1493,
+   "sha256": "5e54e9fac82a8a6e5f51af190a5450009ae091449f1aa96d849a6b2e7e0798b9"
+  },
+  "recompute.py": {
+   "bytes": 4607,
+   "sha256": "d74d1764ddead9a4aa79eef75f0659b5431b4ae4597b206d9a11a775f01cead3"
+  },
+  "README.md": {
+   "bytes": 3440,
+   "sha256": "3aa81dfa645f335805633c9db316dfca9f502dd479cddc97e171c2eb461fd1e4"
+  }
+ },
+ "recompute": "python recompute.py",
+ "cite": "MKD Studio (2026). MKEO probe dataset v1. https://mkeo.io/data/"
+}

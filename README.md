@@ -1,19 +1,21 @@
 # MKEO — Machine-ready Knowledge Engine Optimization
 
-**MKEO (Machine-ready Knowledge Engine Optimization)** is a discipline for making your website *readable, trustworthy, visible and measurable* to both search engines and AI engines — so that when a buyer searches Google, asks ChatGPT, or glances at an AI summary, all of those entry points lead to you. It packages SEO, GEO (Generative Engine Optimization), AEO (Answer Engine Optimization), entity signals and content engineering into one system: **three execution layers, plus one requirement that runs across all three.**
+**MKEO (Machine-ready Knowledge Engine Optimization)** is a discipline for making your website *readable, trustworthy, visible and measurable* to both search engines and AI engines — so that when a buyer searches Google, asks ChatGPT, or glances at an AI summary, all of those entry points lead to you. It packages SEO, GEO (Generative Engine Optimization), AEO (Answer Engine Optimization), entity signals and content engineering into one system: **five parallel working surfaces, plus one requirement that runs across all five.**
 
-| Layer | Question a machine asks | Typical work |
+| Surface | Question a machine asks | Typical work |
 |---|---|---|
-| **Readable** | Can it parse the content? | Clean structure, titles that speak plainly, Product/FAQPage/Organization schema, `llms.txt` |
-| **Trustworthy** | Can it believe it? | Consistent entity facts across the web, `sameAs` cross-confirmation, third-party corroboration |
-| **Visible** | Does it meet you where questions are asked? | SEO / GEO / AEO prioritized per product and market; pillar–cluster content |
-| **Measurable** *(across 1–3)* | Can someone else recompute the number? | Recognition, recommendation, search visibility and audit gates — each with a written criterion and a baseline taken before work starts |
+| **S1 Reached** | Can it get this page — and will it keep it? | Server-rendered text, one canonical, real status codes, no soft 404s, `llms.txt` |
+| **S2 Retrievable** | Can it find the passage that answers the question? | Answer units, question inventory, one landing page per item, zero orphans |
+| **S3 Trustworthy** | Can it tell who is speaking, and does it believe them? | One entity `@id`, a `sameAs` graph, named authors, sourced claims |
+| **S4 Corroborated** | Does anyone besides you say the same thing? | Published datasets and methods, earned traces, copyable citation assets |
+| **S5 Corrective** | Once it has got you wrong, what can you still do? | Map each error to an authority source, paired before/after probes, close only after retest |
+| **Measurable** *(across S1–S5)* | Can someone else recompute the number? | Recognition, recommendation, search visibility and audit gates — each with a written criterion and a baseline taken before work starts |
 
-**Measurable is not a fourth stage.** It is a requirement imposed on the other three: every output has to become a number an independent party can reproduce. The boundary with GEO is scope, not vocabulary — GEO covers one link in the chain (being cited by a generative engine); MKEO covers the whole chain from crawl to citation and requires a recomputable number on each link.
+**Measurable is not a sixth surface.** It is a requirement imposed on the other five: every output has to become a number an independent party can reproduce. Only S1 is a hard blocker — a page that cannot be parsed contributes nothing downstream; S2/S3/S4 compensate for each other. The boundary with GEO is scope, not vocabulary — GEO covers one link in the chain (being cited by a generative engine); MKEO covers the whole chain from crawl to citation and requires a recomputable number on each link (see "Known limits" below: crawl and index currently have audit gates only, not monitored time-series metrics).
 
 This repository is the **reference implementation of MKEO measurement**: a self-contained, zero-dependency operations platform that continuously monitors how visible your site is in search engines and AI engines, audits its machine-readability, and keeps the evidence in plain JSON files you own.
 
-> **Definition of record: <https://mkeo.io/>** (English; Chinese version at <https://mkeo.io/zh/>). The term's definition, the three-layer framework and its cross-cutting measurement requirement are published there, with a public timeline of the term's adoption. This repository is the reference implementation behind those metrics — every number they define can be reproduced with it.
+> **Definition of record: <https://mkeo.io/>** (English; Chinese version at <https://mkeo.io/zh/>). The term's definition, the five-surface framework and its cross-cutting measurement requirement are published there, with a public timeline of the term's adoption. This repository is the reference implementation behind those metrics — every number they define can be reproduced with it.
 
 > Language note: the engine and dashboard are bilingual (Chinese + English). This README is English; a Chinese version is in [README.zh-CN.md](README.zh-CN.md).
 

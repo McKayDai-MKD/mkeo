@@ -120,7 +120,7 @@
   <g>
     <circle cx="40" cy="196" r="10" fill="#fff" stroke="#C9C6D8" stroke-width="1.6"/>
     <text x="66" y="201" fill="#1F1D2B" font-size="13" font-weight="600">AI-engine recognition</text>
-    <text x="776" y="201" text-anchor="end" fill="#B0ADBC" font-size="11">probes defined · none run yet</text>
+    <text x="776" y="201" text-anchor="end" fill="#B0ADBC" font-size="11">first round run · model does not know</text>
   </g>
 
   <text x="24" y="234" fill="#8B8AA0" font-size="10.5">A coined term becomes a term when someone who is not its author starts using it. Nothing above is a marketing figure.</text>
@@ -139,7 +139,15 @@
 <div class="ev"><div class="d">2026-11-29</div><div class="b">
   <h3>Framework revised; dataset and recompute script published</h3>
   <p>The framework moved from three layers to <a href="/framework/">five working surfaces</a> — reached, retrievable, trustworthy, corroborated, corrective — and every one of the 23 nodes now has its own page with a gate, a number and a verification. The <a href="/data/">probe dataset</a> went public with a zero-dependency recompute script, so any number on the metrics page can be checked by anyone.</p>
+  <p class="m">The three layers (readable / trustworthy / visible) are retired as of this date and kept here as history only. The five working surfaces are the sole current skeleton.</p>
   <p class="m">Honest state: the dataset holds <b>0 real records</b>. The pipeline works end to end; nothing has been collected yet. Registering this as an event, not as an achievement.</p>
+</div></div>
+
+<div class="ev"><div class="d">2026-12-13</div><div class="b">
+  <h3>First real probe round · the dataset is no longer empty</h3>
+  <p>DeepSeek, direct API, both language markets: 5 probes × 5 runs each = <b>25 real records</b>, published in the <a href="/data/">probe dataset</a> with a recompute script anyone can run. These are the site's first real measurements.</p>
+  <p><b>Result: recognition insufficient, recommendation 0%.</b> Asked "What is MKEO?", the model answered 10 out of 10 times that it was not familiar with the term — it did not get the definition wrong, it simply does not know the entity. Recognition is therefore recorded as <em>unknown</em>, not as zero: an unknown entity needs entity work, a wrong description needs a description fix, and the two point in opposite directions. Asked three category questions, the model answered all 15 professionally and completely and <b>never once mentioned MKEO</b>.</p>
+  <p class="m">This is exactly what the <a href="/">homepage</a> claims: a model can answer well inside your field while having no idea you exist. It now has a number behind it instead of an assertion.</p>
 </div></div>
 
 <div class="ev"><div class="d">pending</div><div class="b">

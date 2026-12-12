@@ -1,0 +1,135 @@
+{
+ "generated_from": "git log",
+ "total": 13,
+ "groups": [
+  {
+   "date": "2026-12-09",
+   "items": [
+    {
+     "date": "2026-12-09",
+     "sha": "8ef0cb6",
+     "kind": "new",
+     "label": "New",
+     "scope": "node-page",
+     "text": "渲染 leaves —— 工作规则终于对读者可见"
+    },
+    {
+     "date": "2026-12-09",
+     "sha": "47a855f",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "S1-N1",
+     "text": "入链只算正文区 —— 旧口径下孤岛检测永远为 0"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "items": [
+    {
+     "date": "2026-12-07",
+     "sha": "b7730c9",
+     "kind": "seo",
+     "label": "SEO/GEO",
+     "scope": "",
+     "text": "修 sitemap 4 条重复、46 页 hreflang 缺自身、/data/ 缺 og 标签"
+    },
+    {
+     "date": "2026-12-07",
+     "sha": "b894732",
+     "kind": "seo",
+     "label": "SEO/GEO",
+     "scope": "",
+     "text": "sameAs 补齐至 5 条、/data/ 加 Dataset、/framework/ 加 ItemList、修悬空 @id"
+    },
+    {
+     "date": "2026-12-07",
+     "sha": "c22ffc6",
+     "kind": "ui",
+     "label": "UI",
+     "scope": "",
+     "text": "补齐 favicon/图标/manifest/分享卡，页头加图形标记"
+    },
+    {
+     "date": "2026-12-07",
+     "sha": "41c3197",
+     "kind": "seo",
+     "label": "SEO/GEO",
+     "scope": "",
+     "text": "Organization.sameAs 补 GitHub 仓库与 LinkedIn，去掉非仓库的 Gitee 个人页"
+    },
+    {
+     "date": "2026-12-07",
+     "sha": "cfa0031",
+     "kind": "build",
+     "label": "Build",
+     "scope": "",
+     "text": "仓库可独立运行——脚本入库、路径不再依赖 monorepo 布局"
+    },
+    {
+     "date": "2026-12-07",
+     "sha": "940447e",
+     "kind": "repo",
+     "label": "Repository",
+     "scope": "",
+     "text": "开源仓库迁至 GitHub（McKayDai-MKD/mkeo），站内链接与同源 sameAs 一并切换"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "items": [
+    {
+     "date": "2026-11-30",
+     "sha": "17765d6",
+     "kind": "other",
+     "label": "Other",
+     "scope": "",
+     "text": "收入 mkeo.io 站点源码（build.mjs + 8 个模板 + framework.yaml）"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-28",
+   "items": [
+    {
+     "date": "2026-09-28",
+     "sha": "9e784f1",
+     "kind": "new",
+     "label": "New",
+     "scope": "engine",
+     "text": "dataforseo_llm 支持 web_search——新增 ChatGPT/Claude 检索侧引擎位（与上游同步）"
+    },
+    {
+     "date": "2026-09-28",
+     "sha": "fbad566",
+     "kind": "new",
+     "label": "New",
+     "scope": "engine",
+     "text": "AI 引用源榜单——累计统计 AI 回答引用域名，自家域名从原文补回（与上游同步）"
+    },
+    {
+     "date": "2026-09-28",
+     "sha": "0d8cc95",
+     "kind": "new",
+     "label": "New",
+     "scope": "engine",
+     "text": "fan-out 扩词——种子词按意图模板扩成 SERP 监控词与 AI 品类问法（与上游 growth-platform 同步）"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-27",
+   "items": [
+    {
+     "date": "2026-09-27",
+     "sha": "faa3ad0",
+     "kind": "other",
+     "label": "Other",
+     "scope": "",
+     "text": "MKEO platform initial release: reference implementation of Machine-ready Knowledge Engine Optimization - AI visibility probes, tri-engine rank monitoring, Lighthouse performance, site audit, issues mindmap. Zero-dependency Python."
+    }
+   ]
+  }
+ ]
+}
