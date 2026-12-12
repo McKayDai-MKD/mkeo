@@ -823,10 +823,19 @@ function emit(rel, content) {
 // 不手写 changelog：registry 里那份 changelog 停在 2026-11-29 就没再更新过，
 // 手写的东西一定会和代码分叉。
 const UPD = path.join(SRC, 'data', 'updates.json');
+// ★ 构建时现生成，而不是只读旧文件。
+//   2026-12-13 的教训：gen-updates.py 写完从来没被接入构建，
+//   于是 updates 页停在 12-09，之后所有提交（含四引擎探针、C5 上线）都没进记录。
+//   这和 dataset index 是同一个毛病——手填/手跑的东西一定会漏。
+try {
+  execFileSync('python', [path.join(REPO, 'scripts/gen-updates.py')], { stdio: 'pipe' });
+} catch (e) {
+  console.warn('⚠ updates.json 重新生成失败，将使用磁盘上的现有文件（可能过期）');
+}
 const updates = fs.existsSync(UPD) ? JSON.parse(fs.readFileSync(UPD, 'utf8')) : null;
 
 const KIND_ZH = {
-  new: '新增', fix: '修正', seo: 'SEO/GEO', doc: '文档',
+  new: '新增', fix: '修正', seo: 'SEO/GEO', data: '数据', doc: '文档',
   ui: '界面', build: '构建', repo: '仓库', other: '其他',
 };
 
@@ -842,7 +851,7 @@ function renderUpdates(lang) {
       const label = zh ? (KIND_ZH[it.kind] || it.label) : it.label;
       return `  <div class="item">
     <span class="tag ${it.kind}">${label}</span>
-    <div class="tx"><p>${esc2(it.text)}<span class="sha">${esc2(it.sha)}</span></p></div>
+    <div class="tx"><p>${esc2(zh && it.text_zh ? it.text_zh : it.text)}<span class="sha">${esc2(it.sha)}</span></p></div>
   </div>`;
     }).join('\n');
     return `<section class="day">\n  <h2>${esc2(g.date)}</h2>\n${items}\n</section>`;

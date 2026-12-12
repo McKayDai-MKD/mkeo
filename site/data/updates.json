@@ -1,17 +1,122 @@
 {
  "generated_from": "git log",
- "total": 13,
+ "total": 24,
  "groups": [
+  {
+   "date": "2026-12-13",
+   "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "227fe4c",
+     "kind": "new",
+     "label": "New",
+     "scope": "framework",
+     "text": "publish C5 boundary of applicability - the missing section",
+     "text_zh": "发布 C5 适用边界 —— 补上唯一缺失的主干：什么时候不该用这套方法"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "250fdbf",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "usage+llms",
+     "text": "agent-facing docs contradicted the checker's real scope",
+     "text_zh": "修正给智能体读的说明 —— llms.txt 把「退出码 0」说成全部达标，与脚本真实作用域矛盾"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "b640241",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "",
+     "text": "report DataForSEO credit state instead of pretending it works",
+     "text_zh": "如实显示 DataForSEO 欠费状态 —— 凭据在但余额为负时不再谎报「可自动探测」"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "9c7ecbc",
+     "kind": "new",
+     "label": "New",
+     "scope": "",
+     "text": "cross-engine probes - four engines, 99 records, none knows MKEO",
+     "text_zh": "跨引擎探针 —— 四家引擎 99 条记录，没有一个认识 MKEO"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "4e88645",
+     "kind": "data",
+     "label": "Data",
+     "scope": "",
+     "text": "first real probe round - 25 records, recognition unknown, recommendation 0%",
+     "text_zh": "首轮真实探针 —— 25 条记录，认识度记为未知、推荐度 0%"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "753af3f",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "",
+     "text": "probe judgement, dataset index, and gate count",
+     "text_zh": "修正探针判定与数据集索引 —— 「不认识」不再被误判成「说不准」；索引改为构建时现算"
+    }
+   ]
+  },
   {
    "date": "2026-12-09",
    "items": [
+    {
+     "date": "2026-12-09",
+     "sha": "a913429",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "usage",
+     "text": "补上交接报告 —— 智能体跑完必须交，不能只说\"搞定了\"",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-09",
+     "sha": "da9580c",
+     "kind": "new",
+     "label": "New",
+     "scope": "",
+     "text": "mkeo-check 发布到站上，智能体可直接取用（补上断点）",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-09",
+     "sha": "bddb26f",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "nav",
+     "text": "全站导航统一 —— 59 页只保留两种组合",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-09",
+     "sha": "6c69922",
+     "kind": "new",
+     "label": "New",
+     "scope": "",
+     "text": "mkeo-check 退出码审计脚本 + 全自动模式话术 + 站点补 <main>",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-09",
+     "sha": "9891415",
+     "kind": "new",
+     "label": "New",
+     "scope": "",
+     "text": "新增 Update history 与 Usage 两个菜单（中英双语）",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-09",
      "sha": "8ef0cb6",
      "kind": "new",
      "label": "New",
      "scope": "node-page",
-     "text": "渲染 leaves —— 工作规则终于对读者可见"
+     "text": "渲染 leaves —— 工作规则终于对读者可见",
+     "text_zh": ""
     },
     {
      "date": "2026-12-09",
@@ -19,7 +124,8 @@
      "kind": "fix",
      "label": "Fix",
      "scope": "S1-N1",
-     "text": "入链只算正文区 —— 旧口径下孤岛检测永远为 0"
+     "text": "入链只算正文区 —— 旧口径下孤岛检测永远为 0",
+     "text_zh": ""
     }
    ]
   },
@@ -32,7 +138,8 @@
      "kind": "seo",
      "label": "SEO/GEO",
      "scope": "",
-     "text": "修 sitemap 4 条重复、46 页 hreflang 缺自身、/data/ 缺 og 标签"
+     "text": "修 sitemap 4 条重复、46 页 hreflang 缺自身、/data/ 缺 og 标签",
+     "text_zh": ""
     },
     {
      "date": "2026-12-07",
@@ -40,7 +147,8 @@
      "kind": "seo",
      "label": "SEO/GEO",
      "scope": "",
-     "text": "sameAs 补齐至 5 条、/data/ 加 Dataset、/framework/ 加 ItemList、修悬空 @id"
+     "text": "sameAs 补齐至 5 条、/data/ 加 Dataset、/framework/ 加 ItemList、修悬空 @id",
+     "text_zh": ""
     },
     {
      "date": "2026-12-07",
@@ -48,7 +156,8 @@
      "kind": "ui",
      "label": "UI",
      "scope": "",
-     "text": "补齐 favicon/图标/manifest/分享卡，页头加图形标记"
+     "text": "补齐 favicon/图标/manifest/分享卡，页头加图形标记",
+     "text_zh": ""
     },
     {
      "date": "2026-12-07",
@@ -56,7 +165,8 @@
      "kind": "seo",
      "label": "SEO/GEO",
      "scope": "",
-     "text": "Organization.sameAs 补 GitHub 仓库与 LinkedIn，去掉非仓库的 Gitee 个人页"
+     "text": "Organization.sameAs 补 GitHub 仓库与 LinkedIn，去掉非仓库的 Gitee 个人页",
+     "text_zh": ""
     },
     {
      "date": "2026-12-07",
@@ -64,7 +174,8 @@
      "kind": "build",
      "label": "Build",
      "scope": "",
-     "text": "仓库可独立运行——脚本入库、路径不再依赖 monorepo 布局"
+     "text": "仓库可独立运行——脚本入库、路径不再依赖 monorepo 布局",
+     "text_zh": ""
     },
     {
      "date": "2026-12-07",
@@ -72,7 +183,8 @@
      "kind": "repo",
      "label": "Repository",
      "scope": "",
-     "text": "开源仓库迁至 GitHub（McKayDai-MKD/mkeo），站内链接与同源 sameAs 一并切换"
+     "text": "开源仓库迁至 GitHub（McKayDai-MKD/mkeo），站内链接与同源 sameAs 一并切换",
+     "text_zh": ""
     }
    ]
   },
@@ -85,7 +197,8 @@
      "kind": "other",
      "label": "Other",
      "scope": "",
-     "text": "收入 mkeo.io 站点源码（build.mjs + 8 个模板 + framework.yaml）"
+     "text": "收入 mkeo.io 站点源码（build.mjs + 8 个模板 + framework.yaml）",
+     "text_zh": ""
     }
    ]
   },
@@ -98,7 +211,8 @@
      "kind": "new",
      "label": "New",
      "scope": "engine",
-     "text": "dataforseo_llm 支持 web_search——新增 ChatGPT/Claude 检索侧引擎位（与上游同步）"
+     "text": "dataforseo_llm 支持 web_search——新增 ChatGPT/Claude 检索侧引擎位（与上游同步）",
+     "text_zh": ""
     },
     {
      "date": "2026-09-28",
@@ -106,7 +220,8 @@
      "kind": "new",
      "label": "New",
      "scope": "engine",
-     "text": "AI 引用源榜单——累计统计 AI 回答引用域名，自家域名从原文补回（与上游同步）"
+     "text": "AI 引用源榜单——累计统计 AI 回答引用域名，自家域名从原文补回（与上游同步）",
+     "text_zh": ""
     },
     {
      "date": "2026-09-28",
@@ -114,7 +229,8 @@
      "kind": "new",
      "label": "New",
      "scope": "engine",
-     "text": "fan-out 扩词——种子词按意图模板扩成 SERP 监控词与 AI 品类问法（与上游 growth-platform 同步）"
+     "text": "fan-out 扩词——种子词按意图模板扩成 SERP 监控词与 AI 品类问法（与上游 growth-platform 同步）",
+     "text_zh": ""
     }
    ]
   },
@@ -127,7 +243,8 @@
      "kind": "other",
      "label": "Other",
      "scope": "",
-     "text": "MKEO platform initial release: reference implementation of Machine-ready Knowledge Engine Optimization - AI visibility probes, tri-engine rank monitoring, Lighthouse performance, site audit, issues mindmap. Zero-dependency Python."
+     "text": "MKEO platform initial release: reference implementation of Machine-ready Knowledge Engine Optimization - AI visibility probes, tri-engine rank monitoring, Lighthouse performance, site audit, issues mindmap. Zero-dependency Python.",
+     "text_zh": ""
     }
    ]
   }

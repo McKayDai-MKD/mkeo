@@ -24,6 +24,7 @@ KIND = [
     ("fix", "fix", "Fix"),
     ("seo", "seo", "SEO/GEO"),
     ("geo", "seo", "SEO/GEO"),
+    ("data", "data", "Data"),
     ("docs", "doc", "Docs"),
     ("ui", "ui", "UI"),
     ("build", "build", "Build"),
@@ -33,6 +34,24 @@ KIND = [
 
 # 这些类型的提交对读者没意义，直接丢掉
 DROP = {"chore"}
+
+# 英文提交 → 中文说明。中文页显示这一列，英文页仍用原文。
+# 为什么要这张表：commit message 是给维护者看的（常是英文），
+# 而 /zh/updates/ 的读者是中文使用者。既不改写 git 历史，也不让中文页夹英文。
+TEXT_ZH = {
+    "publish C5 boundary of applicability - the missing section":
+        "发布 C5 适用边界 —— 补上唯一缺失的主干：什么时候不该用这套方法",
+    "agent-facing docs contradicted the checker's real scope":
+        "修正给智能体读的说明 —— llms.txt 把「退出码 0」说成全部达标，与脚本真实作用域矛盾",
+    "report DataForSEO credit state instead of pretending it works":
+        "如实显示 DataForSEO 欠费状态 —— 凭据在但余额为负时不再谎报「可自动探测」",
+    "cross-engine probes - four engines, 99 records, none knows MKEO":
+        "跨引擎探针 —— 四家引擎 99 条记录，没有一个认识 MKEO",
+    "first real probe round - 25 records, recognition unknown, recommendation 0%":
+        "首轮真实探针 —— 25 条记录，认识度记为未知、推荐度 0%",
+    "probe judgement, dataset index, and gate count":
+        "修正探针判定与数据集索引 —— 「不认识」不再被误判成「说不准」；索引改为构建时现算",
+}
 
 
 def git(*args):
@@ -73,6 +92,7 @@ def main():
             "label": label,
             "scope": scope,
             "text": text,
+            "text_zh": TEXT_ZH.get(text, ""),
         })
 
     # 按日期分组（新→旧）
