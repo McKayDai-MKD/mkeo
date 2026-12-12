@@ -159,18 +159,25 @@ python mkeo-check.py example.com</div>
 <p>If the agent gives you a number, ask: <b>"how do I recompute that?"</b> If it cannot answer, the number is not a measurement.</p>
 
 <h2>Have it check my numbers instead</h2>
-<p>The three commands above audit <b>your</b> site. The reverse also holds — every number this site publishes comes with a way to recompute it on the spot. No repo to clone, nothing to install, just <code>curl</code> and Python.</p>
+<p>The three commands above audit <b>your</b> site. The reverse also holds — every number this site publishes comes with a way to recompute it on the spot.</p>
+
+<div class="note"><b>Two different things, kept separate on purpose:</b><br>
+<b>1. Collection (needs model calls).</b> Recognition and recommendation can only come from actually asking models — there is no other way to find out whether a model knows who you are. This is done by this site, and the results are stored as raw records.<br>
+<b>2. Recompute (no model calls).</b> Take the answers already stored, re-count them with a script, and see whether the same numbers come out. Pure arithmetic: no network, no model, no dependencies, a few seconds.<br>
+<b>You are doing step 2. It needs no API key of any kind.</b></div>
+
 <div class="cmd"><span class="k">load</span> mkeo.io — download <span class="s">/data/probes-raw.jsonl</span>, <span class="s">/probes-v1.json</span><br>
 and <span class="s">/data/recompute.py</span>, run them in the same directory,<br>
-then tell me: does your recognition and recommendation match what <span class="s">/metrics/</span> says?<br>
+then tell me: do the recognition and recommendation you counted match what <span class="s">/metrics/</span> says?<br>
 If not, your numbers win — list every difference.</div>
-<p class="why"><b>Why this is worth running:</b> it turns "recomputable" from a claim into a test. All three files are plain text, and the script has no dependencies, so you can read exactly why it judged what it judged.</p>
+<p class="why"><b>Why this is worth running:</b> it turns "recomputable" from a claim into a test. All three files are plain text and the script has no dependencies, so you can read exactly why it judged what it judged — including why one record counts as "does not know" rather than "got it wrong".</p>
 <table>
-  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>Raw probe records, one call per line. <code>answer</code> is the model's verbatim text, unabridged</td></tr>
-  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>The fixed probe set and sampling rule: n≥5 per probe, T=0, logged out, no system prompt</td></tr>
-  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>The recompute script. Below n=5 it prints <code>insufficient</code> — <b>no number beats a fake number</b></td></tr>
+  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>The already-collected raw records, one call per line. <code>answer</code> is the model's verbatim text, unabridged — <b>this is the output of step 1; you do not ask again</b></td></tr>
+  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>The probe set and sampling rule fixed at collection time: n≥5 per probe, T=0, logged out, no system prompt. It documents how this data was gathered</td></tr>
+  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>The recompute script, <b>pure computation, makes no network requests</b>. Below n=5 it prints <code>insufficient</code> — <b>no number beats a fake number</b></td></tr>
   <tr><th><a href="/data/index.json">/data/index.json</a></th><td>Record counts and sha256 per file; <code>real_runs</code> is computed from the data at build time, never hand-written</td></tr>
 </table>
+<div class="note"><b>What about collecting a new round?</b> That step needs each vendor's API key, or a human asking the web UI — this site cannot pay that bill on your behalf, and should not decide whom you ask. So the scope is stated plainly: <b>this site runs the collection, publishes every raw record, and makes recomputation free and open to anyone.</b> To collect on your own site, the open-source <code>mkeo</code> toolkit has the probing module; bring your own keys.</div>
 <div class="warn"><b>Do not read <code>insufficient</code> as zero.</b> It means "not enough samples, or the model gave nothing judgeable" — a different thing from "measured as zero". In the 2026-12-13 baseline, DeepSeek's recognition is insufficient, because the model said "I am not familiar with this acronym" 10 times out of 10. That is <em>unknown</em>, not <em>zero</em>, and the two need opposite fixes.</div>
 
 <h2>What each command needs from you</h2>

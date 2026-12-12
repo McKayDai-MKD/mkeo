@@ -1,10 +1,19 @@
 {
  "generated_from": "git log",
- "total": 24,
+ "total": 25,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "b860845",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "updates",
+     "text": "generate from git at build time - history had stopped at 12-09",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "227fe4c",

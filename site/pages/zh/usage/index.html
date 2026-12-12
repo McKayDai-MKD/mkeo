@@ -160,18 +160,25 @@ python mkeo-check.py example.com</div>
 <p>如果它给了你一个数字，就问：<b>「我怎么重算这个数？」</b>答不上来，那就不是一个测量结果。</p>
 
 <h2>让它复核我的数字</h2>
-<p>上面三句是让它审计<b>你的</b>站。反过来也成立——本站自己发布的每个数字，都给你一条能当场重算的路。不用 clone 仓库，不用装任何东西，只要 <code>curl</code> 和 Python。</p>
+<p>上面三句是让它审计<b>你的</b>站。反过来也成立——本站自己发布的每个数字，都给你一条能当场重算的路。</p>
+
+<div class="note"><b>先把两件事分开，不然后面会看不懂：</b><br>
+<b>① 采集（要调模型）。</b>认识度和推荐度这两个原始数字，只能靠真的去问模型才能得到——「模型认不认识你」除了问它，没有别的测法。这一步由本站自己跑，结果存成原始记录。<br>
+<b>② 复核（不调模型）。</b>拿已经存好的原始回答，用脚本重新数一遍，看能不能得出同样的数字。纯算数，不联网、不调任何大模型、零依赖，几秒出结果。<br>
+<b>你要做的是第 ②步。它不需要你有任何 API key。</b></div>
+
 <div class="cmd"><span class="k">load</span> mkeo.io — 下载 <span class="s">/data/probes-raw.jsonl</span>、<span class="s">/probes-v1.json</span><br>
 和 <span class="s">/data/recompute.py</span>，在同一个目录里跑一遍，<br>
-然后告诉我：你算出的认识度和推荐度，跟我 <span class="s">/metrics/</span> 页写的一样吗？<br>
+然后告诉我：你数出来的认识度和推荐度，跟我 <span class="s">/metrics/</span> 页写的一样吗？<br>
 如果不一样，以你算的为准，并把差异逐条列出来。</div>
-<p class="why"><b>为什么这句话值得跑：</b>它把「可复算」从一句主张变成一次检验。三个文件都是纯文本，脚本零依赖、读完就能看懂凭什么这么判。</p>
+<p class="why"><b>为什么这句话值得跑：</b>它把「可复算」从一句主张变成一次检验。三个文件都是纯文本，脚本零依赖、读完就能看懂它凭什么这么判——包括为什么某一条被判成「不认识」而不是「说错」。</p>
 <table>
-  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>原始探测记录，一行一次调用。<code>answer</code> 是模型原文，未删节</td></tr>
-  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>固定的探针集与采样规则：每个探针 n≥5、T=0、未登录、无 system prompt</td></tr>
-  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>复算脚本。样本不足会写 <code>insufficient</code>，<b>宁可不给数，不给假数</b></td></tr>
+  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>已经采集好的原始记录，一行一次调用。<code>answer</code> 是模型原文，未删节——<b>这就是「采集」的产物，你不用重新去问</b></td></tr>
+  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>当时固定的探针集与采样规则：每个探针 n≥5、T=0、未登录、无 system prompt。它说明这批数据是怎么采的</td></tr>
+  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>复算脚本，<b>纯计算，不发任何网络请求</b>。样本不足会写 <code>insufficient</code>，<b>宁可不给数，不给假数</b></td></tr>
   <tr><th><a href="/data/index.json">/data/index.json</a></th><td>记录条数与每个文件的 sha256；<code>real_runs</code> 由构建时从数据现算，不是手填</td></tr>
 </table>
+<div class="note"><b>那要采新的一轮呢？</b>那一步需要各家的 API key，或者人工去网页版问——本站不能替你出这个钱，也不该替你决定问谁。所以这里的范围说清楚：<b>本站在跑采集、把原始数据全部公开、复核免费且人人可做。</b>要采自己的站，`mkeo` 开源工具集里有探测模块，配自己的 key 就行。</div>
 <div class="warn"><b>看到 <code>insufficient</code> 不要当成 0 分。</b>它的意思是「样本不够，或模型根本没给出可判定的答案」，与「测出来是零」是两件事。本站 2026-12-13 的基线里，DeepSeek 的认识度就是 insufficient——因为模型 10 次都说「不认识这个缩写」，那是<em>未知</em>，不是<em>零分</em>。这两者的修法完全相反。</div>
 
 <h2>每句话需要你提供什么</h2>
