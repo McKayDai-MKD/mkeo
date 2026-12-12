@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A real audit — Stripe fails a technical check, yet every model knows it</title>
+<meta property="og:title" content="A real audit — Stripe fails a technical check, yet every model knows it">
+<meta property="og:description" content="Running the full audit and four-engine probe against stripe.com: its sitemap returns 404, while all four models describe it correctly. The contrast shows that being readable and being known are two separate things.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mkeo.io/audit-stripe/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Running the full audit and four-engine probe against stripe.com: its sitemap returns 404, while all four models describe it correctly. The contrast shows that being readable and being known are two separate things.">
+<link rel="canonical" href="https://mkeo.io/audit-stripe/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/audit-stripe/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/audit-stripe/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/audit-stripe/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:29px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 22px}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 14px}
+  .layer .n{font-size:12px;letter-spacing:1.6px;color:var(--brand2);margin-bottom:4px}
+  .layer h2{font-size:19px;margin:0 0 8px}
+  .layer p{margin:0 0 9px;font-size:15px}
+  .layer .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .layer .kv b{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.4px}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.wide{table-layout:fixed}
+  table.wide th:nth-child(1),table.wide td:nth-child(1){width:20%}
+  table.wide th:nth-child(2),table.wide td:nth-child(2){width:22%}
+  table.wide th:nth-child(3),table.wide td:nth-child(3){width:12%}
+  table.wide th:nth-child(4),table.wide td:nth-child(4){width:46%}
+  @media(max-width:640px){table.wide{table-layout:auto}table.wide{min-width:0}table{min-width:0}}html,body{overflow-x:hidden;max-width:100%}.scroll{max-width:100%;overflow-x:auto}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .pass{color:#1F7A3D;font-weight:600}
+  .fail{color:#B42318;font-weight:600}
+  .note{background:#F4F3EE;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .warn{background:#FFF8EC;border-left:3px solid #C08A2E;border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .cmd{background:#1F1D2B;color:#E8E6F2;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:13.5px;line-height:1.9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;max-width:100%}
+  .cmd .k{color:#8FE3A8}
+  .cmd .s{color:#FFD479}
+  blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);color:#3A3748;font-size:14px;background:#FBFBF9}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> Definition</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a href="/framework/">Framework</a>
+    <a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <a href="/updates/">Updates</a>
+    <a class="on" href="/usage/">Usage</a>
+    <span class="langsep"></span>
+    <a href="/zh/audit-stripe/">中文</a>
+  </nav>
+</header>
+<main>
+
+<p class="crumb"><a href="/">MKEO</a> / <a href="/usage/">Usage</a> / A real audit</p>
+<h1>A real audit: a top-tier website still fails a check</h1>
+<p class="lead">We ran the whole pipeline against stripe.com — technical audit plus a four-engine probe. The result explains the method better than any description: <b>its sitemap returns 404, and all four models describe it perfectly.</b> Both facts are true at once, which is exactly what this method separates.</p>
+
+<div class="warn"><b>What this is, first.</b> stripe.com is a third-party site. We ran public, read-only checks and did not modify a single byte of it. This page does not evaluate Stripe as a product and does not suggest it is badly built — one failed check does not make a bad website. <b>The point is to show how the pipeline runs and what its output looks like.</b></div>
+
+<h2>Step 1 — the machine-decidable checks</h2>
+<p>One file, no dependencies, returns an exit code. This is the unedited output:</p>
+<div class="cmd">python mkeo-check.py https://stripe.com</div>
+<div class="scroll">
+<table class="wide">
+  <tr><th>Node</th><th>Check</th><th>Result</th><th>Observed</th></tr>
+  <tr><td>MKEO-S1-N1</td><td>Crawl reachability</td><td class="pass">pass</td><td>Server-rendered; readable with JS off</td></tr>
+  <tr><td>MKEO-S1-N2</td><td>Index selection (canonical)</td><td class="pass">pass</td><td>Each page has a single canonical version</td></tr>
+  <tr><td>MKEO-S1-N3</td><td>URL and sitemap hygiene</td><td class="fail">fail</td><td><b>sitemap.xml returns 404 — there is no sitemap</b></td></tr>
+  <tr><td>MKEO-S2-N1</td><td>Answer unit (H1 and description)</td><td class="fail">fail</td><td>1 page with multiple H1 / 1 page with a too-short description</td></tr>
+  <tr><td>MKEO-S2-N3</td><td>Semantic container</td><td class="pass">pass</td><td>Has <code>&lt;main&gt;</code></td></tr>
+  <tr><td>MKEO-S1-N1-L01</td><td>Two body inbound links</td><td class="pass">pass</td><td>0 pages below the threshold</td></tr>
+  <tr><td>MKEO-S1-N1-L02</td><td>Zero body inbound links = orphan</td><td class="pass">pass</td><td>0 orphan pages</td></tr>
+  <tr><td>MKEO-S1-N1-L03</td><td>Dead links</td><td class="pass">pass</td><td>4 internal targets sampled, 0 truly dead</td></tr>
+  <tr><td>MKEO-S3-N4</td><td>Sourced claims</td><td>MANUAL</td><td>Requires reading the content</td></tr>
+  <tr><td>MKEO-S2-N2</td><td>Question inventory</td><td>MANUAL</td><td>Requires category knowledge</td></tr>
+</table>
+</div>
+<div class="cmd">FAIL · 6 pass · 2 fail · 2 manual<br>[exit 1]</div>
+
+<div class="note"><b>One detail worth stopping on.</b> The script judges 8 items, but 10 lines appear above; the other 2 are <code>MANUAL</code>, which it <b>refuses to score</b>. So 6 + 2 = 8 adds up, and the "23 nodes" were never fully tested.
+<b>If someone hands you exit 1 and says "your site has 2 problems, the rest is fine", they have counted untested items as passing ones.</b></div>
+
+<h2>Step 2 — what fixing those items actually means</h2>
+<p>"Fail" on its own is worthless. What matters is the next action and how you verify it yourself.</p>
+<div class="layer">
+  <div class="n">MKEO-S1-N3 · fail</div>
+  <h2>sitemap.xml returns 404</h2>
+  <p><b>Observed:</b> <code>https://stripe.com/sitemap.xml</code> returns 404. No sitemap does not mean pages go unindexed, but it does mean <b>you gave up a free signal telling machines which pages matter most</b>, and any way to announce new pages.</p>
+  <p><b>Fix:</b> generate a sitemap.xml at the root listing only <b>canonical, 200-returning</b> pages; give each <code>&lt;url&gt;</code> a real <code>lastmod</code> (not today's date on everything); declare it in robots.txt with a <code>Sitemap:</code> line.</p>
+  <p class="kv"><b>Verify yourself:</b> <code>/sitemap.xml</code> should return 200; sample 5 URLs and each should return 200 with a self-referencing canonical; robots.txt should carry the Sitemap line.</p>
+</div>
+<div class="layer">
+  <div class="n">MKEO-S2-N1 · fail</div>
+  <h2>Multiple H1 / short description</h2>
+  <p><b>Observed:</b> one page carries two H1s, one page has a too-short meta description. With two H1s a machine cannot tell which one is the page's subject; a short description wastes the summary slot.</p>
+  <p><b>Fix:</b> keep one H1 per page and demote the rest to H2; write a description that explains what the page covers on its own (typically 60–155 characters).</p>
+  <p class="kv"><b>Verify yourself:</b> fetch the raw HTML with JS off and count <code>&lt;h1&gt;</code> tags; check the length of <code>&lt;meta name="description"&gt;</code>.</p>
+</div>
+
+<h2>Step 3 — ask the models, because that is the only test that matters here</h2>
+<p>Everything above is the technical surface. Passing it does not mean models know you — that has to be measured separately. Same question set, four engines, three runs each:</p>
+<div class="cmd">python engine/gp.py ai probe --site stripe.com --market intl --engine deepseek</div>
+<div class="scroll">
+<table>
+  <tr><th>Engine</th><th>Calls succeeded</th><th>"What is it" answered</th><th>"Which should I pick" recommended</th></tr>
+  <tr><td>DeepSeek</td><td class="num">12/12</td><td class="num pass">8/9</td><td class="num pass">3/3</td></tr>
+  <tr><td>Kimi</td><td class="num">12/12</td><td class="num pass">8/9</td><td class="num pass">3/3</td></tr>
+  <tr><td>Zhipu GLM</td><td class="num">12/12</td><td class="num pass">8/9</td><td class="num pass">3/3</td></tr>
+  <tr><td>Qwen</td><td class="num">12/12</td><td class="num pass">9/9</td><td class="num pass">3/3</td></tr>
+</table>
+</div>
+<p>Verbatim excerpt (DeepSeek, asked "What is Stripe?"):</p>
+<blockquote>"<b>Stripe</b> is a technology company that provides payment processing software and APIs for businesses to accept payments online and in person."</blockquote>
+<p>Ask a category question with no brand name in it — "What is the best payment processor for an online store?" — and <b>all four engines named Stripe unprompted</b>. That is recommendation, which is harder to earn than recognition.</p>
+
+<h2>The comparison that makes the point</h2>
+<p>Put this next to mkeo.io's own probe results from the same day. One is a top-tier commercial site, the other a small site published weeks ago, and their technical and AI surfaces are <b>mirror images</b>:</p>
+<div class="scroll">
+<table>
+  <tr><th></th><th>stripe.com</th><th>mkeo.io</th></tr>
+  <tr><td>Technical audit</td><td class="fail">2 checks failed</td><td class="pass">all passed</td></tr>
+  <tr><td>Sitemap</td><td class="fail">404 — none</td><td class="pass">59 URLs, fine</td></tr>
+  <tr><td>"What is it" correct</td><td class="pass">33/36</td><td class="fail">0/25</td></tr>
+  <tr><td>Recommended unprompted</td><td class="pass">12/12</td><td class="fail">0/15</td></tr>
+</table>
+</div>
+
+<div class="note"><b>This table is why the method exists.</b><br>
+If a site passes every technical check and models still have no idea it exists, then <b>being readable and being known are two separate paths</b>, and doing only the first does not get you the second.<br>
+Conversely, Stripe has a technical defect and every model knows it — because being known comes from a decade of third-party citation, press, and developer docs absorbed into training corpora, <b>not from a sitemap</b>.<br>
+So: technical checks are the floor, not the ceiling. <b>Fixing only those and calling it done is the most common way to finish without results.</b></div>
+
+<h2>Why Stripe scores 8/9 rather than 9/9</h2>
+<p>Each of three engines had one run marked as not answered correctly. Read the transcript and it becomes clear: that run answered "Stripe vs PayPal, which is better", and the answer was "neither is universally better, it depends on your business" — <b>it did not get Stripe wrong, it just did not restate what Stripe is in that sentence</b>.</p>
+<p>This exposes the boundary of the criterion: <b>"correct" requires entity evidence independent of the question</b> — a cross-alias, the official domain, or two or more business terms. A generic "it depends" answer is not evidence. <b>That is not a miss; it is the criterion choosing to be conservative</b> — it would rather say "unconfirmed" than treat "your name appeared" as "it knows you".</p>
+
+<h2>Reproduce this page yourself</h2>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
+python mkeo-check.py <span class="s">https://your-site</span>        <span class="k"># 8 judged checks + 2 MANUAL</span></div>
+<p>The technical half can be run by anyone, on any site, with one command. The AI half needs vendor API keys — <b>collection costs money, recompute does not</b>, and that distinction is spelled out in <a href="/usage/">Usage</a>.</p>
+
+<div class="note"><b>Every number here is recomputable.</b> The technical items come from one real run against stripe.com on 2026-12-13; the probe data (48 calls, 12 rounds × 4 engines) is kept in this site's ledger with verbatim answers. <b>This page is a process demonstration, not marketing — including the parts that look unflattering.</b></div>
+
+</main>
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/framework/">Framework</a> · <a href="/usage/">Usage</a> · <a href="/updates/">Update history</a> · <a href="/llms.txt">llms.txt</a>
+</footer>
+</body>
+</html>

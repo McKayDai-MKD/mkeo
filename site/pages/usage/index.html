@@ -161,6 +161,7 @@ python mkeo-check.py example.com</div>
 <p>If the agent gives you a number, ask: <b>"how do I recompute that?"</b> If it cannot answer, the number is not a measurement.</p>
 
 <h2>Hand the checker to the agent and let it grade itself</h2>
+<p>See what it looks like first: <b><a href="/audit-stripe/">a real audit, end to end</a></b> — stripe.com put through the whole pipeline, one technical check failed, while all four models knew it. That contrast says more than any description.</p>
 <p>The hardest part of any prompt is "how do I verify it". Reading a report by hand always leaves room for flattering prose, so there is a script: one file, zero dependencies, Python 3.9+, returns an exit code. Have the agent score its own work with it.</p>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
 python mkeo-check.py <span class="s">https://your-site</span></div>

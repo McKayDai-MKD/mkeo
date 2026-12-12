@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一次真实的审计 — Stripe 技术面有缺陷，但模型全都认识它</title>
+<meta property="og:title" content="一次真实的审计 — Stripe 技术面有缺陷，但模型全都认识它">
+<meta property="og:description" content="拿 stripe.com 跑完整审计与四引擎探针：sitemap 返回 404，但四个模型全都准确说出它是什么。这组对照说明「机器读得到」和「机器认识你」是两件事。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mkeo.io/zh/audit-stripe/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="拿 stripe.com 跑完整审计与四引擎探针：sitemap 返回 404，但四个模型全都准确说出它是什么。这组对照说明「机器读得到」和「机器认识你」是两件事。">
+<link rel="canonical" href="https://mkeo.io/zh/audit-stripe/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/audit-stripe/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/audit-stripe/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/audit-stripe/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:29px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 22px}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 14px}
+  .layer .n{font-size:12px;letter-spacing:1.6px;color:var(--brand2);margin-bottom:4px}
+  .layer h2{font-size:19px;margin:0 0 8px}
+  .layer p{margin:0 0 9px;font-size:15px}
+  .layer .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .layer .kv b{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.4px}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.wide{table-layout:fixed}
+  table.wide th:nth-child(1),table.wide td:nth-child(1){width:20%}
+  table.wide th:nth-child(2),table.wide td:nth-child(2){width:22%}
+  table.wide th:nth-child(3),table.wide td:nth-child(3){width:12%}
+  table.wide th:nth-child(4),table.wide td:nth-child(4){width:46%}
+  @media(max-width:640px){table.wide{table-layout:auto}table.wide{min-width:0}table{min-width:0}}html,body{overflow-x:hidden;max-width:100%}.scroll{max-width:100%;overflow-x:auto}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .pass{color:#1F7A3D;font-weight:600}
+  .fail{color:#B42318;font-weight:600}
+  .note{background:#F4F3EE;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .warn{background:#FFF8EC;border-left:3px solid #C08A2E;border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .cmd{background:#1F1D2B;color:#E8E6F2;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:13.5px;line-height:1.9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;max-width:100%}
+  .cmd .k{color:#8FE3A8}
+  .cmd .s{color:#FFD479}
+  blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);color:#3A3748;font-size:14px;background:#FBFBF9}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/zh/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> 定义</a>
+  <nav class="topnav">
+    <a href="/zh/">定义</a>
+    <a href="/zh/framework/">框架</a>
+    <a href="/zh/metrics/">度量</a>
+    <a href="/zh/timeline/">时间线</a>
+    <a href="/zh/updates/">更新</a>
+    <a class="on" href="/zh/usage/">使用方式</a>
+    <span class="langsep"></span>
+    <a href="/audit-stripe/">EN</a>
+  </nav>
+</header>
+<main>
+
+<p class="crumb"><a href="/zh/">MKEO</a> / <a href="/zh/usage/">使用方式</a> / 一次真实的审计</p>
+<h1>一次真实的审计：一个顶级网站也会挂掉一项</h1>
+<p class="lead">拿 stripe.com 跑完整套流程——技术审计 + 四引擎探针。结果比任何说明都清楚：<b>它的 sitemap 返回 404，而四个模型全都准确说出了它是什么。</b>这两件事同时成立，正是这套方法要分开看的东西。</p>
+
+<div class="warn"><b>先说清性质。</b>stripe.com 是第三方网站，我们只做了公开可访问的只读检查，没有改动它任何一个字节。这里不评价 Stripe 这个产品，也不暗示它做得不好——它是一项失败的检查项，不等于一个差网站。<b>本页目的是演示这套流程怎么跑、结果长什么样。</b></div>
+
+<h2>第一步：机器可判定项</h2>
+<p>一个文件，零依赖，跑完返回退出码。这是原样输出：</p>
+<div class="cmd">python mkeo-check.py https://stripe.com</div>
+<div class="scroll">
+<table class="wide">
+  <tr><th>节点</th><th>检查</th><th>结果</th><th>观察到的</th></tr>
+  <tr><td>MKEO-S1-N1</td><td>抓取可达</td><td class="pass">通过</td><td>服务端渲染正文，关 JS 也读得到</td></tr>
+  <tr><td>MKEO-S1-N2</td><td>索引选择（canonical）</td><td class="pass">通过</td><td>页面有唯一 canonical 版本</td></tr>
+  <tr><td>MKEO-S1-N3</td><td>URL 与 sitemap 卫生</td><td class="fail">不通过</td><td><b>sitemap.xml 返回 404，没有 sitemap</b></td></tr>
+  <tr><td>MKEO-S2-N1</td><td>答案单元（H1 与描述）</td><td class="fail">不通过</td><td>多 H1 1 页 / 描述过短 1 页</td></tr>
+  <tr><td>MKEO-S2-N3</td><td>语义容器</td><td class="pass">通过</td><td>有 <code>&lt;main&gt;</code></td></tr>
+  <tr><td>MKEO-S1-N1-L01</td><td>两条正文入链</td><td class="pass">通过</td><td>正文入链不足的页 0 个</td></tr>
+  <tr><td>MKEO-S1-N1-L02</td><td>零正文入链即孤岛</td><td class="pass">通过</td><td>0 页孤岛</td></tr>
+  <tr><td>MKEO-S1-N1-L03</td><td>死链</td><td class="pass">通过</td><td>抽查 4 条站内指向，0 条真死链</td></tr>
+  <tr><td>MKEO-S3-N4</td><td>有出处的论断</td><td>MANUAL</td><td>需读内容判断</td></tr>
+  <tr><td>MKEO-S2-N2</td><td>问题清单</td><td>MANUAL</td><td>需品类知识判断</td></tr>
+</table>
+</div>
+<div class="cmd">FAIL · 通过 6 · 不通过 2 · 需人工 2<br>[exit 1]</div>
+
+<div class="note"><b>这里有个细节值得停下来看。</b>脚本只判 8 项，但页面上一共写着 10 行；那 2 行是 <code>MANUAL</code>，它<b>拒绝打分</b>。所以「通过 6 + 不通过 2 = 8」对得上，而「23 个节点」根本没被全测。
+<b>如果谁拿着 exit 1 说「你的站有 2 个问题，其余全好」，那是把没测的当成了好的。</b></div>
+
+<h2>第二步：这些项具体怎么修</h2>
+<p>「不通过」本身没有价值，有价值的是知道下一步做什么、以及怎么自己验。</p>
+<div class="layer">
+  <div class="n">MKEO-S1-N3 · 不通过</div>
+  <h2>sitemap.xml 返回 404</h2>
+  <p><b>现象：</b>请求 <code>https://stripe.com/sitemap.xml</code> 得到 404。没有 sitemap 不等于页面不收录，但等于<b>你放弃了「告诉机器哪些页该优先看」这个免费信号</b>，也放弃了对新页的主动通知。</p>
+  <p><b>怎么修：</b>生成一份 sitemap.xml 放在根目录，只列<b>有 canonical 的、返回 200 的</b>页面；每个 <code>&lt;url&gt;</code> 给真实的 <code>lastmod</code>（不要全写今天）；在 robots.txt 里用 <code>Sitemap:</code> 声明它的位置。</p>
+  <p class="kv"><b>怎么自己验：</b>打开 <code>/sitemap.xml</code> 应有 200；随便抽 5 条 URL 访问，都该是 200 且 canonical 指向自己；robots.txt 里能读到 Sitemap 行。</p>
+</div>
+<div class="layer">
+  <div class="n">MKEO-S2-N1 · 不通过</div>
+  <h2>多 H1 / 描述过短</h2>
+  <p><b>现象：</b>有 1 页出现两个 H1，1 页的 meta description 过短。一页两个 H1 时，机器无法判断哪一个是这页的主题；描述过短则等于把摘要位置浪费了。</p>
+  <p><b>怎么修：</b>每页只留一个 H1，其余降为 H2；把描述补到能独立说清这页讲什么（通常 60–155 字符）。</p>
+  <p class="kv"><b>怎么自己验：</b>关掉 JS 取原始 HTML，数 <code>&lt;h1&gt;</code> 标签个数；看 <code>&lt;meta name="description"&gt;</code> 的长度。</p>
+</div>
+
+<h2>第三步：让模型回答，才知道它认不认识你</h2>
+<p>上面全部是技术面。技术过关不等于模型认识你——这一点必须单独测。用同一套问题问四家引擎，每家 3 次：</p>
+<div class="cmd">python engine/gp.py ai probe --site stripe.com --market intl --engine deepseek</div>
+<div class="scroll">
+<table>
+  <tr><th>引擎</th><th>调用成功</th><th>「它是谁」答对</th><th>「选哪家」被推荐</th></tr>
+  <tr><td>DeepSeek</td><td class="num">12/12</td><td class="num pass">8/9</td><td class="num pass">3/3</td></tr>
+  <tr><td>Kimi</td><td class="num">12/12</td><td class="num pass">8/9</td><td class="num pass">3/3</td></tr>
+  <tr><td>智谱 GLM</td><td class="num">12/12</td><td class="num pass">8/9</td><td class="num pass">3/3</td></tr>
+  <tr><td>通义千问</td><td class="num">12/12</td><td class="num pass">9/9</td><td class="num pass">3/3</td></tr>
+</table>
+</div>
+<p>原文摘录（DeepSeek，问「What is Stripe?」）：</p>
+<blockquote>“<b>Stripe</b> is a technology company that provides payment processing software and APIs for businesses to accept payments online and in person.”</blockquote>
+<p>问一个不含品牌名的品类问题「What is the best payment processor for an online store?」，四家<b>全都在回答里主动提到了 Stripe</b>。这是推荐度，比认识度更难拿到。</p>
+
+<h2>把这组数字和本站放一起，才看得清</h2>
+<p>本站（mkeo.io）12-13 的同一套探针结果在两列右边。一个是顶级商业站，一个是刚发布的小站，技术面和 AI 面<b>正好相反</b>：</p>
+<div class="scroll">
+<table>
+  <tr><th></th><th>stripe.com</th><th>mkeo.io</th></tr>
+  <tr><td>技术审计</td><td class="fail">不通过 2 项</td><td class="pass">全过</td></tr>
+  <tr><td>sitemap</td><td class="fail">404，没有</td><td class="pass">59 条，正常</td></tr>
+  <tr><td>「它是谁」答对</td><td class="pass">33/36</td><td class="fail">0/25</td></tr>
+  <tr><td>品类题主动推荐</td><td class="pass">12/12</td><td class="fail">0/15</td></tr>
+</table>
+</div>
+
+<div class="note"><b>这张表是这套方法存在的理由。</b><br>
+如果一个网站技术项全过、模型却完全不认识它，那说明<b>「机器读得到」和「机器认识你」是两条独立的路</b>，只做前者拿不到后者。<br>
+反过来，Stripe 有一项技术缺陷，但模型全都认识它——因为认识来自十几年的第三方引用、新闻报道、开发者文档被抄进语料，<b>不是来自 sitemap</b>。<br>
+所以：技术项是地板，不是天花板。<b>只修技术项就以为万事大吉，是最常见的那种「做完了但没用」。</b></div>
+
+<h2>为什么 Stripe 那一项 8/9 而不是 9/9</h2>
+<p>三家引擎各有 1 次判为「没答对」。看原文会发现：那 1 次回答的是「Stripe vs PayPal，哪个更好」，答案是「没有绝对更好，取决于你的业务」——<b>它没有把 Stripe 定性错，只是没在那一句里复述 Stripe 是什么</b>。</p>
+<p>这暴露了判定口径的边界：<b>「答对」要求回答里有独立于问题的实体证据</b>（交叉别名、官网域名、或两个以上业务词）。一句「取决于业务」的通答不构成证据。<b>这不是漏判，是这套口径宁可保守</b>——它宁可说「没证实」，也不愿把「提了一下你的名字」当成「认识你」。</p>
+
+<h2>怎么自己复现这一页</h2>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
+python mkeo-check.py <span class="s">https://你的站</span>        <span class="k"># 技术面，8 项判定 + 2 项 MANUAL</span></div>
+<p>技术面这一半，任何人、任何站，一条命令就能跑出结果。AI 面这一半需要各家的 API key——<b>采集要花钱，复核不用</b>，这个区别在<a href="/zh/usage/">使用方式</a>里讲清楚了。</p>
+
+<div class="note"><b>本页所有数字都可复算。</b>技术项来自 2026-12-13 对 stripe.com 的一次真实运行；探针数据（48 次调用，12 轮 × 4 引擎）保存在本站台账里，原始回答未删节。<b>本页不是营销材料，是流程演示——包括它跑出来不好看的地方。</b></div>
+
+</main>
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="/zh/framework/">框架</a> · <a href="/zh/usage/">使用方式</a> · <a href="/zh/updates/">更新记录</a> · <a href="/llms.txt">llms.txt</a>
+</footer>
+</body>
+</html>

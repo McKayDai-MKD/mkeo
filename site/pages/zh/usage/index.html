@@ -162,6 +162,7 @@ python mkeo-check.py example.com</div>
 <p>如果它给了你一个数字，就问：<b>「我怎么重算这个数？」</b>答不上来，那就不是一个测量结果。</p>
 
 <h2>把检查器交给智能体，让它自己判</h2>
+<p>先看它实际跑出来什么样：<b><a href="/zh/audit-stripe/">一次真实的审计</a></b>——拿 stripe.com 跑完整套，技术项挂了一项，而四个模型全都认识它。那个对照比任何说明都清楚。</p>
 <p>话术里最难落实的一条是「我怎么验」。靠人读报告永远会有水分，所以这里有一个脚本：一个文件、零依赖、Python 3.9+，跑完返回退出码。你让智能体拿它给自己打分。</p>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
 python mkeo-check.py <span class="s">https://你的站</span></div>

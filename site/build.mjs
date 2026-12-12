@@ -292,6 +292,8 @@ const PAGES = [
   ['/updates/', 'updates/index.html', '0.6', 'weekly', ['/updates/', '/zh/updates/']],
   ['/zh/usage/', 'zh/usage/index.html', '0.8', 'monthly', ['/usage/', '/zh/usage/']],
   ['/zh/updates/', 'zh/updates/index.html', '0.5', 'weekly', ['/updates/', '/zh/updates/']],
+  ['/audit-stripe/', 'audit-stripe/index.html', '0.9', 'monthly', ['/audit-stripe/', '/zh/audit-stripe/']],
+  ['/zh/audit-stripe/', 'zh/audit-stripe/index.html', '0.8', 'monthly', ['/audit-stripe/', '/zh/audit-stripe/']],
   // 只有英文一版（数据集页没有中文镜像），pair 两侧都写自己，避免生成假的 hreflang=zh
   ['/data/', 'data/index.json', '0.6', 'weekly', ['/data/', '/data/'], 'en'],
 ];
@@ -449,6 +451,8 @@ function llms() {
     ['/framework/', 'Framework'],
     ['/metrics/', 'Metrics'],
     ['/timeline/', 'Timeline'],
+    ['/usage/', 'Usage — prompts for practitioners'],
+    ['/audit-stripe/', 'A real audit end to end — technical checks plus four-engine probe, with the comparison that shows readability and recognition are separate'],
     ['/zh/', '中文定义'],
   ]) {
     L.push(`- [${label}](${SITE}${p})`);
