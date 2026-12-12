@@ -2244,8 +2244,19 @@ def ai_ask(engine, key, question, style):
     if kind == "openai_compatible":
         headers["Authorization"] = "Bearer " + key
         payload = {"model": engine.get("model"), "temperature": style.get("temperature", 0),
-                   "max_tokens": style.get("max_tokens", 900), "stream": False,
+                   "max_tokens": engine.get("max_tokens") or style.get("max_tokens", 900),
+                   "stream": False,
                    "messages": [{"role": "user", "content": question}]}
+        # ★ 引擎级覆盖（2026-12-13 为接 Kimi 新模型而加）：
+        #   Kimi k3/k2.6 只接受 temperature=1，且强制思考。这与 MKEO 的
+        #   「temperature=0、裸问、可复现」采样规范直接冲突，不能装作没这回事：
+        #     - fix_temperature：登记里写了就强制用它（并在页面上注明该引擎不满足 T=0）
+        #     - thinking=false：关掉思考过程，避免 max_tokens 被推理吃掉、answer 变空
+        #   两条都不写 = 完全按统一口径，不动。
+        if engine.get("fix_temperature") is not None:
+            payload["temperature"] = engine["fix_temperature"]
+        if engine.get("thinking") is False:
+            payload["thinking"] = {"type": "disabled"}
     elif kind == "anthropic":
         headers["x-api-key"] = key
         headers["anthropic-version"] = "2023-06-01"

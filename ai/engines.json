@@ -1,5 +1,5 @@
 {
-  "updated": "2026-09-23",
+  "updated": "2026-12-13",
   "note": "AI 可见性探测的引擎登记表（单一真源，可扩展）。加引擎＝加一条记录，不用改代码。api_key 不写在这里——密钥放在 config/ai-keys.json（该目录已 gitignore），本文件可以进版本库。kind 决定怎么问：openai_compatible=OpenAI 兼容接口（国内大模型基本都提供这个入口）／anthropic／gemini／manual=只能人工开网页问，系统只做提醒与登记，绝不假装拿到数据。",
   "kinds": {
     "openai_compatible": "POST {endpoint}，Header: Authorization: Bearer <key>，body: {model, messages:[{role:user,content}]}",
@@ -22,7 +22,10 @@
       "kind": "openai_compatible",
       "endpoint": "https://api.deepseek.com/chat/completions",
       "model": "deepseek-chat",
-      "markets": ["cn", "intl"],
+      "markets": [
+        "cn",
+        "intl"
+      ],
       "enabled": true,
       "timeout": 120,
       "caveat": "模型侧认知：走 API 问的是 DeepSeek 模型本身，与「豆包/元宝」那类带自建索引和推荐位的助手不完全等价。它能反映「通用大模型知不知道你是谁」，不能直接等同于 C 端助手里的曝光。两者要分别看，别混成一句话。",
@@ -34,11 +37,16 @@
       "vendor": "月之暗面",
       "kind": "openai_compatible",
       "endpoint": "https://api.moonshot.cn/v1/chat/completions",
-      "model": "kimi-k2-0905-preview",
-      "markets": ["cn"],
-      "enabled": false,
+      "model": "kimi-k3",
+      "markets": [
+        "cn"
+      ],
+      "enabled": true,
       "timeout": 120,
-      "why": "国内通用大模型，OpenAI 兼容接口；长上下文，对品牌描述类问题回答完整"
+      "why": "国内通用大模型，OpenAI 兼容接口；长上下文，对品牌描述类问题回答完整",
+      "fix_temperature": 0.6,
+      "thinking": false,
+      "caveat": "★不满足 T=0 口径：Kimi k3 的温度与思考开关成对锁定（开思考只能 T=1，关思考只能 T=0.6），没有 T=0 这个选项。本站取「关思考 + T=0.6」，好处是 answer 里是干净答案、不含几千字推理；代价是采样温度高于其他引擎，跨期比较时它的噪声底线更高，报告里必须单列，不能与 T=0 的引擎同表比。"
     },
     {
       "id": "qwen",
@@ -47,8 +55,11 @@
       "kind": "openai_compatible",
       "endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
       "model": "qwen-plus",
-      "markets": ["cn", "intl"],
-      "enabled": false,
+      "markets": [
+        "cn",
+        "intl"
+      ],
+      "enabled": true,
       "timeout": 120,
       "why": "阿里云百炼兼容入口；国内助手侧与夸克/UC 系产品同源"
     },
@@ -58,11 +69,15 @@
       "vendor": "智谱 AI",
       "kind": "openai_compatible",
       "endpoint": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-      "model": "glm-4-plus",
-      "markets": ["cn"],
-      "enabled": false,
+      "model": "glm-5.4",
+      "markets": [
+        "cn"
+      ],
+      "enabled": true,
       "timeout": 120,
-      "why": "国内通用大模型；清言助手底模"
+      "why": "国内通用大模型；清言助手底模",
+      "max_tokens": 4000,
+      "caveat": "★该模型始终思考、不能关闭（API 明确返回「不支持关闭思考」）。实测思考过程占 1200-3000 字，所以 max_tokens 必须放大到 4000，否则 answer 会是空的——那会被误判成「引擎返回空」。成本约为其他引擎的 3 倍。"
     },
     {
       "id": "doubao",
@@ -71,7 +86,9 @@
       "kind": "openai_compatible",
       "endpoint": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
       "model": "<火山方舟的推理接入点 ID>",
-      "markets": ["cn"],
+      "markets": [
+        "cn"
+      ],
       "enabled": false,
       "timeout": 120,
       "why": "豆包底模走方舟；国内 AI 信源＝抖音/头条系。注意：方舟 API 取的是模型回答，仍不等于豆包 App 里带联网检索与推荐位的回答。要测 App 侧必须人工。"
@@ -83,7 +100,9 @@
       "kind": "openai_compatible",
       "endpoint": "https://qianfan.baidubce.com/v2/chat/completions",
       "model": "ernie-4.5-turbo-128k",
-      "markets": ["cn"],
+      "markets": [
+        "cn"
+      ],
       "enabled": false,
       "timeout": 120,
       "why": "百度系；与百度搜索索引、百家号相关，但要测「百度 AI 搜索里的引用来源」仍需人工"
@@ -95,7 +114,9 @@
       "kind": "openai_compatible",
       "endpoint": "https://api.openai.com/v1/chat/completions",
       "model": "gpt-4o-mini",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": false,
       "timeout": 120,
       "caveat": "模型侧认知：API 不带联网检索，问的是「模型训练数据里知不知道你」——这正是 GEO 的慢变量。要测带检索的 ChatGPT（会引用来源）只能人工开网页。",
@@ -108,7 +129,9 @@
       "kind": "openai_compatible",
       "endpoint": "https://api.perplexity.ai/chat/completions",
       "model": "sonar",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": false,
       "timeout": 150,
       "returns_citations": true,
@@ -121,7 +144,9 @@
       "kind": "anthropic",
       "endpoint": "https://api.anthropic.com/v1/messages",
       "model": "claude-sonnet-4-5",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": false,
       "timeout": 120,
       "why": "国外市场补充位；kind=anthropic，请求体与 OpenAI 不同，本文件已登记差异"
@@ -133,7 +158,9 @@
       "kind": "gemini",
       "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
       "model": "gemini-2.0-flash",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": false,
       "timeout": 120,
       "why": "Google 系；与 Search 索引、AI Overviews 同一生态，国外市场重要位"
@@ -145,7 +172,9 @@
       "kind": "dataforseo_llm",
       "endpoint": "https://api.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/live",
       "model": "gpt-4.1-mini",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "timeout": 150,
       "caveat": "走 DataForSEO 代问，无密钥也能跑；凭据与性能监控共用。约 $0.0007/次。",
@@ -158,7 +187,9 @@
       "kind": "dataforseo_llm",
       "endpoint": "https://api.dataforseo.com/v3/ai_optimization/claude/llm_responses/live",
       "model": "claude-haiku-4-5",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "timeout": 150,
       "caveat": "约 $0.0009/次。",
@@ -171,7 +202,9 @@
       "kind": "dataforseo_llm",
       "endpoint": "https://api.dataforseo.com/v3/ai_optimization/gemini/llm_responses/live",
       "model": "gemini-2.5-flash-lite",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "timeout": 150,
       "caveat": "约 $0.001/次（flash-lite 更省）。",
@@ -184,7 +217,9 @@
       "kind": "dataforseo_llm",
       "endpoint": "https://api.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/live",
       "model": "gpt-4.1-mini",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "timeout": 180,
       "web_search": true,
@@ -199,7 +234,9 @@
       "kind": "dataforseo_llm",
       "endpoint": "https://api.dataforseo.com/v3/ai_optimization/claude/llm_responses/live",
       "model": "claude-haiku-4-5",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "timeout": 180,
       "web_search": true,
@@ -214,7 +251,9 @@
       "kind": "dataforseo_llm",
       "endpoint": "https://api.dataforseo.com/v3/ai_optimization/perplexity/llm_responses/live",
       "model": "sonar",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "timeout": 150,
       "returns_citations": true,
@@ -226,7 +265,9 @@
       "name": "豆包 App",
       "vendor": "字节跳动",
       "kind": "manual",
-      "markets": ["cn"],
+      "markets": [
+        "cn"
+      ],
       "enabled": true,
       "manual_url": "https://www.doubao.com/",
       "why": "真正决定国内客户看到什么的是 App 里的联网回答与推荐位，API 拿不到。人工问、截图、登记。"
@@ -236,7 +277,9 @@
       "name": "腾讯元宝",
       "vendor": "腾讯",
       "kind": "manual",
-      "markets": ["cn"],
+      "markets": [
+        "cn"
+      ],
       "enabled": true,
       "manual_url": "https://yuanbao.tencent.com/",
       "why": "公众号是主要信源，回答带检索与引用列表；只能人工问"
@@ -246,7 +289,9 @@
       "name": "百度 AI 搜索",
       "vendor": "百度",
       "kind": "manual",
-      "markets": ["cn"],
+      "markets": [
+        "cn"
+      ],
       "enabled": true,
       "manual_url": "https://chat.baidu.com/",
       "why": "取百度索引与百家号；引用来源要在页面上看，只能人工"
@@ -256,7 +301,9 @@
       "name": "ChatGPT 网页版（带检索）",
       "vendor": "OpenAI",
       "kind": "manual",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "manual_url": "https://chatgpt.com/",
       "why": "带联网检索的回答才会引来源；模型侧（API）测不到检索行为"
@@ -266,7 +313,9 @@
       "name": "Perplexity 网页版",
       "vendor": "Perplexity AI",
       "kind": "manual",
-      "markets": ["intl"],
+      "markets": [
+        "intl"
+      ],
       "enabled": true,
       "manual_url": "https://www.perplexity.ai/",
       "why": "引用列表在页面上，人工看一次就知道 AI 现在引用的是谁"

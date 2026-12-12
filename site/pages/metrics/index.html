@@ -86,7 +86,7 @@
 <h1>How MKEO is measured</h1>
 <p class="lead">Three monitored quantities plus audit gates. Each is defined so an independent party can reproduce the number from the open-source reference implementation.</p>
 
-<div class="note"><b>Current baseline (2026-12-13, on this term itself).</b> DeepSeek, direct API, both language markets, 5 probes × 5 runs = 25 real records: <b>recognition insufficient</b> (all 10 runs asking "What is MKEO?" said the term was unfamiliar, which is recorded as <em>unknown</em> rather than zero), <b>recommendation 0%</b> (15 category questions, zero mentions of MKEO). Every raw answer and judgement field is published and can be checked with the recompute script in the <a href="/data/">dataset</a>. This is also why the first two numbers are reported separately: <em>unknown</em> and <em>zero</em> both look like 0, but one needs entity work and the other needs a description fix.</div>
+<div class="note"><b>Current baseline (2026-12-13, on this term itself, four engines).</b> DeepSeek, Kimi, Qwen and Zhipu GLM; both language markets, 5 probes × 5 runs each = <b>99 real records</b> (100 calls, 1 failure). <b>Recommendation is 0% on all four engines</b> — 59 category questions, not one mention of MKEO. <b>Recognition fails on all four</b>: asked "What is MKEO?", no engine got it right. But <em>how</em> they fail differs and must be read separately: DeepSeek admitted ignorance in 25 of 25 runs, while <b>Kimi invented a definition in 10 of them</b> (e.g. "Minimum Knowledge Equal to One"). Every raw answer and judgement field is published and can be checked with the recompute script in the <a href="/data/">dataset</a>.</div>
 
 <figure class="fig">
 <div class="scroller">
@@ -170,6 +170,17 @@
 </div>
 
 <div class="note">Measurement discipline: probes run on a schedule, never ad hoc; baselines are taken before work starts; "0 results" is recorded as an engine anomaly, distinct from "present but not ranked". All criteria are implemented in the open-source <a href="https://github.com/McKayDai-MKD/mkeo" rel="noopener"><em>mkeo</em> toolkit</a>, so any number on the <a href="/timeline/">timeline</a> can be independently reproduced.</div>
+
+<h2>Engine comparability: not every engine lets you set T=0</h2>
+<p>"temperature=0, bare question, reproducible" is the premise of this measurement. Wiring up a second batch of engines on 2026-12-13 showed the premise does not hold everywhere — <b>some models simply do not offer T=0</b>. Forcing an approximation and then pretending the criteria match is worse than stating the difference.</p>
+<table>
+  <tr><th>Engine</th><th>Temperature</th><th>Thinking</th><th>Effect on comparability</th></tr>
+  <tr><td>DeepSeek (deepseek-chat)</td><td>0</td><td>none</td><td>Reference criterion</td></tr>
+  <tr><td>Qwen (qwen-plus)</td><td>0</td><td>none</td><td>Same criterion as reference</td></tr>
+  <tr><td>Kimi (kimi-k3)</td><td><b>only 0.6 or 1</b></td><td>locked to temperature</td><td><b>No T=0.</b> This site uses "thinking off + T=0.6": clean answers, but a higher sampling temperature and a higher noise floor across periods</td></tr>
+  <tr><td>Zhipu GLM (glm-5.4)</td><td>0</td><td><b>always on, cannot disable</b></td><td>Temperature matches, but reasoning consumes 1,200–3,000 characters, roughly 3× the token cost; the answer has to be read past the reasoning</td></tr>
+</table>
+<p><b>So: reading across engines to see which ones know you and which do not is reliable; ranking these numbers against each other, or treating one engine's quarter-to-quarter wobble as a trend, is not.</b> Every report must state the temperature used per engine. This is itself part of the measurement requirement — presenting incomparable things as comparable is exactly what it exists to prevent.</p>
 
 </main>
 <footer>

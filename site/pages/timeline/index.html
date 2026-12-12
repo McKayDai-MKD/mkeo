@@ -144,11 +144,12 @@
 </div></div>
 
 <div class="ev"><div class="d">2026-12-13</div><div class="b">
-  <h3>First real probe round · the dataset is no longer empty</h3>
-  <p>DeepSeek, direct API, both language markets: 5 probes × 5 runs each = <b>25 real records</b>, published in the <a href="/data/">probe dataset</a> with a recompute script anyone can run. These are the site's first real measurements.</p>
-  <p><b>Result: recognition insufficient, recommendation 0%.</b> Asked "What is MKEO?", the model answered 10 out of 10 times that it was not familiar with the term — it did not get the definition wrong, it simply does not know the entity. Recognition is therefore recorded as <em>unknown</em>, not as zero: an unknown entity needs entity work, a wrong description needs a description fix, and the two point in opposite directions. Asked three category questions, the model answered all 15 professionally and completely and <b>never once mentioned MKEO</b>.</p>
-  <p class="m">This is exactly what the <a href="/">homepage</a> claims: a model can answer well inside your field while having no idea you exist. It now has a number behind it instead of an assertion.</p>
-</div></div>
+  <h3>Cross-engine probes: four models, not one of them knows MKEO</h3>
+  <p>DeepSeek, Kimi, Qwen and Zhipu GLM, all direct API; both language markets, 5 probes × 5 runs each = <b>99 real records</b> (100 calls, 1 failure), all published in the <a href="/data/">probe dataset</a>.</p>
+  <p><b>Recommendation: 0% on all four engines.</b> Across 59 category questions (SEO vs GEO vs AEO, how to measure AI mentions, GEO methodology), every engine answered professionally and completely and <b>never once mentioned MKEO</b>.</p>
+  <p><b>Recognition: all four fail, but they fail differently.</b> DeepSeek admitted ignorance in all 25 runs; Qwen and GLM mostly admitted it too; <b>Kimi invented a definition in 10 of them</b> — claiming MKEO means "Minimum Knowledge Equal to One". <em>Admitting you do not know</em> and <em>making something up</em> need completely different fixes, so the two states are never collapsed here.</p>
+  <p class="m">These numbers nail down what the <a href="/">homepage</a> claims: a model can answer brilliantly inside your field while knowing nothing about who you are. All four behave this way, so it is not one vendor's quirk.</p>
+  </div></div>
 
 <div class="ev"><div class="d">pending</div><div class="b">
   <h3>Open-source reference implementation released</h3>
