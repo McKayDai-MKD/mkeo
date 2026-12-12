@@ -2030,21 +2030,32 @@ def ai_engine_rows(site=None):
     keys = ai_keys()
     langs = {_market_lang(m) for m in ((site or {}).get("markets") or [])}
     dfs_login, dfs_pw = perf_cred()
+    # ★凭据在 ≠ 能用。只有真要出现 dataforseo_llm 引擎时才查余额（该端点免费），
+    #   免得每次列引擎都发一次外部请求。
+    dfs_state = None
     rows = []
     for e in ai_engines().get("engines", []):
         eid = e.get("id", "")
         manual = e.get("kind") == "manual"
+        is_dfs = e.get("kind") == "dataforseo_llm"
         # dataforseo_llm 引擎不走 ai-keys.json，复用性能数据源那对 dataforseo 凭据
-        has = bool(dfs_login and dfs_pw) if e.get("kind") == "dataforseo_llm" else bool((keys.get(eid) or "").strip())
+        has = bool(dfs_login and dfs_pw) if is_dfs else bool((keys.get(eid) or "").strip())
         if manual:
             status = "manual" if e.get("enabled", True) else "off"
         elif has:
             status = "ready" if e.get("enabled", True) else "off"
+            if is_dfs and status == "ready":
+                if dfs_state is None:
+                    dfs_state = perf_balance()
+                # 余额 ≤ 0 → 凭据在也跑不了，不能报「可自动探测」
+                if dfs_state["state"] == "negative":
+                    status = "no_credit"
         else:
             status = "no_key"
         if langs and not (set(e.get("markets") or []) & langs) and status != "off":
             continue
-        rows.append({**e, "status": status, "has_key": has, "key_hint": _key_hint(keys.get(eid))})
+        rows.append({**e, "status": status, "has_key": has, "key_hint": _key_hint(keys.get(eid)),
+                     "credit_msg": (dfs_state or {}).get("msg", "") if is_dfs else ""})
     return rows
 
 
@@ -2380,7 +2391,10 @@ def act_ai_probe(domain, market_id=None, engine_id=None, limit=None, by="UI"):
             elif engine_id:
                 skipped.append(f"{e.get('name', eid)}（{e['status']}）")
     if not todo:
-        raise ValueError("没有可跑的引擎：" + ("、".join(skipped) if skipped else "先在有密钥的引擎上跑，或给引擎配 key"))
+        detail = "、".join(skipped) if skipped else "先在有密钥的引擎上跑，或给引擎配 key"
+        if any(e["status"] == "no_credit" for e in rows.values()):
+            detail += "｜注：DataForSEO 凭据有效但余额为负，欠费期间 dfs-* 四个引擎一律不能跑"
+        raise ValueError("没有可跑的引擎：" + detail)
 
     def one(item):
         mid, i, q, e = item
@@ -2739,6 +2753,57 @@ def perf_cred():
 def perf_ready():
     login, pw = perf_cred()
     return bool(login and pw)
+
+
+def perf_balance(force=False):
+    """查 DataForSEO 余额（appendix/user_data，该端点不计费）。
+
+    ★为什么需要这个：凭据存在 ≠ 能用。2026-12-13 实测账号欠费（余额 -0.08），
+      凭据完全有效、登录返回 200，但任何实际任务都会被拒。
+      如果只判断「有没有填 key」，面板就会显示「可自动探测」，
+      然后每次探测都失败——那比如实显示「欠费」糟得多。
+
+    返回 {'state': ok|negative|error|nokey, 'balance': float|None, 'msg': str}
+    结果按 10 分钟缓存，避免面板刷新就发一次请求。
+    """
+    global _BAL_CACHE
+    now = time.time()
+    if not force and _BAL_CACHE and now - _BAL_CACHE[0] < 600:
+        return _BAL_CACHE[1]
+
+    login, pw = perf_cred()
+    if not (login and pw):
+        r = {"state": "nokey", "balance": None, "msg": "缺 DataForSEO 凭据"}
+        _BAL_CACHE = (now, r)
+        return r
+    tok = base64.b64encode(f"{login}:{pw}".encode()).decode()
+    try:
+        req = urllib.request.Request(
+            "https://api.dataforseo.com/v3/appendix/user_data",
+            headers={"Authorization": "Basic " + tok}, method="GET")
+        with urllib.request.urlopen(req, timeout=20, context=CTX) as resp:
+            j = json.loads(resp.read().decode("utf-8", "replace"))
+        if j.get("status_code") != 20000:
+            r = {"state": "error", "balance": None,
+                 "msg": f"{j.get('status_code')} {j.get('status_message')}"}
+        else:
+            money = (j.get("tasks") or [{}])[0].get("result", [{}])[0].get("money") or {}
+            bal = money.get("balance")
+            if bal is None:
+                r = {"state": "error", "balance": None, "msg": "返回里没有 balance"}
+            elif float(bal) <= 0:
+                r = {"state": "negative", "balance": float(bal),
+                     "msg": f"余额 {float(bal):.2f} 美元，已欠费——实际任务会被拒，充值后即可跑"}
+            else:
+                r = {"state": "ok", "balance": float(bal),
+                     "msg": f"余额 {float(bal):.2f} 美元"}
+    except Exception as e:  # noqa: BLE001
+        r = {"state": "error", "balance": None, "msg": f"{type(e).__name__}: {str(e)[:80]}"}
+    _BAL_CACHE = (now, r)
+    return r
+
+
+_BAL_CACHE = None
 
 
 def perf_watch_pages(site, limit=5):
@@ -3766,12 +3831,17 @@ def issues_report(domain, site, snap=None, serp=None, av=None, jobs=None):
     untested = [e.get("name") or e.get("id") for e in eng_rows
                 if not e.get("runs") and e.get("status") in ("ready", "manual")]
     nokey = [e.get("name") or e.get("id") for e in eng_rows if e.get("status") == "no_key"]
+    nocredit = [e.get("name") or e.get("id") for e in eng_rows if e.get("status") == "no_credit"]
     if untested:
         add("ai", "%d 个引擎还没测过" % len(untested), "g",
             "AI 可见性：%s——发起探测或人工登记网页版结论都行" % "、".join(untested[:3]))
     if nokey:
         add("ai", "%d 个引擎缺密钥" % len(nokey), "y",
             "AI 可见性：%s——补 config/ai-keys.json，或用 DataForSEO LLM 通道（免各家密钥）" % "、".join(nokey[:3]))
+    if nocredit:
+        add("ai", "DataForSEO 欠费，%d 个引擎测不了" % len(nocredit), "y",
+            "AI 可见性：%s——凭据有效但余额为负，充值后即可跑（含 ChatGPT/Claude/Gemini 与带检索版）"
+            % "、".join(nocredit[:3]))
     if av.get("recognize_rate") == 0:
         add("ai", "认识度 0：说不出你是谁", "y",
             "ai-probes 最近一轮（%s）：问「你是谁」类问题，AI 没有说准你的品牌" % str(av.get("last_run"))[:10])
@@ -4257,13 +4327,16 @@ def ai_cmd(a):
 
     if a.action == "engines":
         print(f"\n■ {site.get('name')}（{domain}）· AI 引擎接入状态")
-        label = {"ready": "可自动探测", "no_key": "缺密钥", "manual": "只能人工", "off": "已停用"}
+        label = {"ready": "可自动探测", "no_key": "缺密钥", "no_credit": "欠费停用",
+                 "manual": "只能人工", "off": "已停用"}
         for e in ai_engine_rows(site):
             mk = "、".join(e.get("markets") or [])
             if e["status"] == "ready":
                 extra = f" · key {e['key_hint']} · 模型 {e.get('model', '')}"
             elif e["status"] == "no_key":
                 extra = f" · 在 config/ai-keys.json 补 \"{e['id']}\" 即可启用"
+            elif e["status"] == "no_credit":
+                extra = f" · {e.get('credit_msg') or 'DataForSEO 余额不足，凭据在但跑不了'}"
             elif e["status"] == "manual":
                 extra = f" · 人工问：{e.get('manual_url', '')}"
             else:
@@ -4349,7 +4422,8 @@ def print_ai_report(site, av, domain="", today=None):
         if av["failed"]:
             print(f"  ⚠ {av['failed']} 次调用失败：那是没拿到回答，不等于「没提到」，需重跑")
     print("\n【引擎】")
-    st_label = {"ready": "可自动探测", "no_key": "缺密钥", "manual": "只能人工", "off": "已停用"}
+    st_label = {"ready": "可自动探测", "no_key": "缺密钥", "no_credit": "欠费停用",
+                "manual": "只能人工", "off": "已停用"}
     for e in av["engines"]:
         if e["last_ts"]:
             body = (f"认识度 {_rate(e.get('recognize_rate'))} · 推荐度 {_rate(e.get('recommend_rate'))}"
@@ -4358,6 +4432,8 @@ def print_ai_report(site, av, domain="", today=None):
             body = "还没登记过人工结果"
         elif e["status"] == "no_key":
             body = "缺密钥 · 在 config/ai-keys.json 里补"
+        elif e["status"] == "no_credit":
+            body = "DataForSEO 欠费 · 凭据有效，充值即可跑（不充值则这四家永远测不了）"
         else:
             body = "未探测"
         print(f"  [{st_label.get(e['status'], e['status'])}] {e.get('name', ''):<22}{body}")
@@ -4601,7 +4677,8 @@ def run_remote(a):
         st = remote_state(site)
         av = st["ai_visibility"]
         if a.action == "engines":
-            label = {"ready": "可自动探测", "no_key": "缺密钥", "manual": "只能人工", "off": "已停用"}
+            label = {"ready": "可自动探测", "no_key": "缺密钥", "no_credit": "欠费停用",
+                 "manual": "只能人工", "off": "已停用"}
             print(f"\n■ {st['site'].get('name')}（{site}）· AI 引擎接入状态 · 数据源 {base}")
             for e in av["engines"]:
                 extra = ""
