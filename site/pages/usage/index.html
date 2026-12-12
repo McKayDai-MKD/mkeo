@@ -80,11 +80,13 @@
 
 <p class="crumb"><a href="/">MKEO</a> / Usage</p>
 <h1>Usage</h1>
-<p class="lead">MKEO is designed to be run by an agent, not read by a person. This page gives you the exact sentences to paste — and tells you what a good answer looks like, so you can tell whether the agent actually did the work.</p>
+<p class="lead">A toolkit for people who <b>build sites and do SEO/GEO</b>: paste these sentences into your own agent and have it audit the sites you are paid to deliver. Each one comes with what a good answer looks like — because an agent's greatest talent is looking busy.</p>
+
+<div class="note"><b>What you get on this page:</b> prompts you can paste as-is · what to check and how to verify it, per node · how to tell whether the agent did the work or just said so · a zero-dependency checker that returns an exit code.<br><b>Nothing to buy, no need to contact us.</b> The registry and the scripts are public. Take them.</div>
 
 <h2>Why a prompt, not a form</h2>
-<p>The measurement rules are a registry of 23 nodes and 14 leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions. An agent can — but only if you tell it to load the registry first and hold it to the gates.</p>
-<p>Three sentences cover almost every job. They differ in <b>scope</b>: one inspects a page, one inspects a site, one changes something.</p>
+<p>The measurement rules are a registry of 23 nodes and 14 leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions — this kind of judgement depends on what you see on the page, not on form fields. An agent can, but only if you tell it to load the registry first and then hold it to the gates.</p>
+<p>Three sentences cover most jobs. They differ in <b>scope</b>: one inspects a page, one inspects a site, one changes something.</p>
 
 <h2>One command · Audit, fix, and report</h2>
 <p>Most of the time you do not want a running commentary — you want the site fixed and a short account of what happened. This is that command.</p>
@@ -158,27 +160,28 @@ python mkeo-check.py example.com</div>
 <div class="note"><b>Always ask for the node ID and the verification.</b> A claim without a node ID is the agent's opinion wearing the framework's clothes. A claim without a verification you can run is unverifiable by definition — which is exactly what MKEO exists to prevent.</div>
 <p>If the agent gives you a number, ask: <b>"how do I recompute that?"</b> If it cannot answer, the number is not a measurement.</p>
 
-<h2>Have it check my numbers instead</h2>
-<p>The three commands above audit <b>your</b> site. The reverse also holds — every number this site publishes comes with a way to recompute it on the spot.</p>
-
-<div class="note"><b>Two different things, kept separate on purpose:</b><br>
-<b>1. Collection (needs model calls).</b> Recognition and recommendation can only come from actually asking models — there is no other way to find out whether a model knows who you are. This is done by this site, and the results are stored as raw records.<br>
-<b>2. Recompute (no model calls).</b> Take the answers already stored, re-count them with a script, and see whether the same numbers come out. Pure arithmetic: no network, no model, no dependencies, a few seconds.<br>
-<b>You are doing step 2. It needs no API key of any kind.</b></div>
-
-<div class="cmd"><span class="k">load</span> mkeo.io — download <span class="s">/data/probes-raw.jsonl</span>, <span class="s">/probes-v1.json</span><br>
-and <span class="s">/data/recompute.py</span>, run them in the same directory,<br>
-then tell me: do the recognition and recommendation you counted match what <span class="s">/metrics/</span> says?<br>
-If not, your numbers win — list every difference.</div>
-<p class="why"><b>Why this is worth running:</b> it turns "recomputable" from a claim into a test. All three files are plain text and the script has no dependencies, so you can read exactly why it judged what it judged — including why one record counts as "does not know" rather than "got it wrong".</p>
+<h2>Hand the checker to the agent and let it grade itself</h2>
+<p>The hardest part of any prompt is "how do I verify it". Reading a report by hand always leaves room for flattering prose, so there is a script: one file, zero dependencies, Python 3.9+, returns an exit code. Have the agent score its own work with it.</p>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
+python mkeo-check.py <span class="s">https://your-site</span></div>
+<p><b>Three exit codes, three different meanings:</b></p>
 <table>
-  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>The already-collected raw records, one call per line. <code>answer</code> is the model's verbatim text, unabridged — <b>this is the output of step 1; you do not ask again</b></td></tr>
-  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>The probe set and sampling rule fixed at collection time: n≥5 per probe, T=0, logged out, no system prompt. It documents how this data was gathered</td></tr>
-  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>The recompute script, <b>pure computation, makes no network requests</b>. Below n=5 it prints <code>insufficient</code> — <b>no number beats a fake number</b></td></tr>
-  <tr><th><a href="/data/index.json">/data/index.json</a></th><td>Record counts and sha256 per file; <code>real_runs</code> is computed from the data at build time, never hand-written</td></tr>
+  <tr><th><code>0</code></th><td>Every machine-decidable check passed. Note — <b>this is not "all 23 nodes pass"</b>; it judges all of S1 plus two prerequisites of S2</td></tr>
+  <tr><th><code>1</code></th><td>Something failed. Have it list, fix, re-run — at most three rounds</td></tr>
+  <tr><th><code>2</code></th><td><b>Could not measure</b> (timeout, unreachable). Not a defect. The right move is to measure again, not to edit the page</td></tr>
 </table>
-<div class="note"><b>What about collecting a new round?</b> That step needs each vendor's API key, or a human asking the web UI — this site cannot pay that bill on your behalf, and should not decide whom you ask. So the scope is stated plainly: <b>this site runs the collection, publishes every raw record, and makes recomputation free and open to anyone.</b> To collect on your own site, the open-source <code>mkeo</code> toolkit has the probing module; bring your own keys.</div>
-<div class="warn"><b>Do not read <code>insufficient</code> as zero.</b> It means "not enough samples, or the model gave nothing judgeable" — a different thing from "measured as zero". In the 2026-12-13 baseline, DeepSeek's recognition is insufficient, because the model said "I am not familiar with this acronym" 10 times out of 10. That is <em>unknown</em>, not <em>zero</em>, and the two need opposite fixes.</div>
+<div class="warn"><b>Exit 2 matters more than it looks.</b> A flaky network produces random failures, and an agent that treats every timeout as a real defect will rewrite working pages. If you see it "fixing" something that does not even load, tell it to re-run first.</div>
+<div class="note"><b>What it cannot judge, stated plainly:</b> passage self-sufficiency, entity signals, corroboration and correction. Those need someone to read the content, so the script prints <code>MANUAL</code> and never scores them. <b>If the agent's report says everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
+
+<h2>If you want to give it a baseline</h2>
+<p>An audit is a snapshot. What clients actually ask is "is it better than three months ago". Answering that needs a measurement you can repeat, not an impression.</p>
+<p>This site publishes the collection and recompute implementation it uses, so you can adapt it directly:</p>
+<table>
+  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>The probe set and sampling rule: n≥5 per probe, T=0, logged out, no system prompt. Those four are the floor for "reproducible"</td></tr>
+  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>The recompute script — pure computation, no network requests. Point it at your own data</td></tr>
+  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>What a real record looks like — one call per line, <code>answer</code> is the model's verbatim text</td></tr>
+</table>
+<div class="note"><b>Collection costs API money; recompute does not.</b> "Does a model know who you are" can only be answered by actually asking it — there is no other test. But re-counting stored answers is pure arithmetic at zero cost. So: <b>collect once, recompute free forever, and let the client verify it themselves.</b> That is what makes this hold up.</div>
 
 <h2>What each command needs from you</h2>
 <table>
@@ -203,6 +206,8 @@ If not, your numbers win — list every difference.</div>
 <h2>What MKEO will not do for you</h2>
 <p>It will not tell you which nodes matter most for your market — that depends on how buyers search in your category, and no registry knows that. It will not run the probes for an unknown site. And it will not promise a number is good: the gates say pass or fail, not competitive.</p>
 <p>What it does promise: every claim traces to a node, every node has a gate, and every gate has a check you can run yourself.</p>
+
+<div class="note"><b>Take it and use it.</b> The registry and the scripts are public — no attribution required, no need to tell us. If this helps you explain something to a client that you previously could not put into words, it has done its job. Every change is logged in the <a href="/updates/">update history</a>, each mapping to a real commit, so you can watch how it grew.</div>
 
 </main>
 <footer>

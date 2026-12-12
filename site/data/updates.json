@@ -1,10 +1,19 @@
 {
  "generated_from": "git log",
- "total": 25,
+ "total": 26,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "53af59e",
+     "kind": "doc",
+     "label": "Docs",
+     "scope": "usage",
+     "text": "separate collection from recompute - users were conflating them",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "b860845",
