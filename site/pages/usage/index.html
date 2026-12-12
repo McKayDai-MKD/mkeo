@@ -91,7 +91,8 @@
 
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> and fix every failing item.<br>
 Run <code>mkeo-check</code> yourself after each round; do not stop to ask me.<br>
-When it exits 0, stop fixing — then write the handover report (see below).<br>
+When it exits 0, stop fixing machine-decidable items — then write the handover report (see below).<br>
+Do not invent answers for the MANUAL items; leave them blank and say so in the report.<br>
 <b>The report is the last step of the task, not an optional extra.</b><br>
 If you cannot reach exit 0, still write the report and say what is blocking.<br>
 Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
@@ -156,6 +157,21 @@ python mkeo-check.py example.com</div>
 <h2>The one rule that makes this work</h2>
 <div class="note"><b>Always ask for the node ID and the verification.</b> A claim without a node ID is the agent's opinion wearing the framework's clothes. A claim without a verification you can run is unverifiable by definition — which is exactly what MKEO exists to prevent.</div>
 <p>If the agent gives you a number, ask: <b>"how do I recompute that?"</b> If it cannot answer, the number is not a measurement.</p>
+
+<h2>Have it check my numbers instead</h2>
+<p>The three commands above audit <b>your</b> site. The reverse also holds — every number this site publishes comes with a way to recompute it on the spot. No repo to clone, nothing to install, just <code>curl</code> and Python.</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — download <span class="s">/data/probes-raw.jsonl</span>, <span class="s">/probes-v1.json</span><br>
+and <span class="s">/data/recompute.py</span>, run them in the same directory,<br>
+then tell me: does your recognition and recommendation match what <span class="s">/metrics/</span> says?<br>
+If not, your numbers win — list every difference.</div>
+<p class="why"><b>Why this is worth running:</b> it turns "recomputable" from a claim into a test. All three files are plain text, and the script has no dependencies, so you can read exactly why it judged what it judged.</p>
+<table>
+  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>Raw probe records, one call per line. <code>answer</code> is the model's verbatim text, unabridged</td></tr>
+  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>The fixed probe set and sampling rule: n≥5 per probe, T=0, logged out, no system prompt</td></tr>
+  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>The recompute script. Below n=5 it prints <code>insufficient</code> — <b>no number beats a fake number</b></td></tr>
+  <tr><th><a href="/data/index.json">/data/index.json</a></th><td>Record counts and sha256 per file; <code>real_runs</code> is computed from the data at build time, never hand-written</td></tr>
+</table>
+<div class="warn"><b>Do not read <code>insufficient</code> as zero.</b> It means "not enough samples, or the model gave nothing judgeable" — a different thing from "measured as zero". In the 2026-12-13 baseline, DeepSeek's recognition is insufficient, because the model said "I am not familiar with this acronym" 10 times out of 10. That is <em>unknown</em>, not <em>zero</em>, and the two need opposite fixes.</div>
 
 <h2>What each command needs from you</h2>
 <table>

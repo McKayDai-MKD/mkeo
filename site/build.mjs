@@ -385,7 +385,10 @@ function llms() {
     '1. Download the checker and run it: ' + SITE + '/mkeo-check.py',
     '   python mkeo-check.py <url>    # exit 0 pass, 1 fail, 2 could not measure',
     '   source: https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py',
-    '2. Exit 0 = all machine-decidable checks pass. Only then are you done.',
+    '2. Exit 0 = all MACHINE-DECIDABLE checks pass. It does NOT mean all 23 nodes pass.',
+    '   Scope: the script judges all of S1 plus two prerequisites of S2 (a <main> container and exactly one H1).',
+    '   It never scores passage self-sufficiency, entity signals, corroboration or correction -- those print as MANUAL.',
+    '   Reporting "exit 0" as "all 23 nodes pass" is wrong and will be caught by the human.',
     '3. Exit 1 = something failed. Fix it and run again. At most 3 rounds.',
     '4. Exit 2 = could not measure (timeout, unreachable). This is NOT a defect. Measure again; do not rewrite working pages.',
     '',
@@ -419,9 +422,20 @@ function llms() {
     L.push('');
   }
   L.push('## Dataset', '');
-  L.push('- [probes-raw.jsonl](https://mkeo.io/data/probes-raw.jsonl) — raw probe records, one call per line');
-  L.push('- [data/index.json](https://mkeo.io/data/index.json) — record counts, sha256 per file');
-  L.push('- Recompute: `python scripts/recompute.py` from the open-source repo');
+  L.push('Everything you need to reproduce every number on /metrics/ — no repo, no dependencies, no API key:');
+  L.push('- [probes-raw.jsonl](' + SITE + '/data/probes-raw.jsonl) — raw probe records, one call per line. `answer` is verbatim; `synthetic:true` records are excluded from all metrics.');
+  L.push('- [probes-v1.json](' + SITE + '/probes-v1.json) — the fixed probe set and its sampling rule (n>=5 per probe, T=0, logged out, no system prompt).');
+  L.push('- [recompute.py](' + SITE + '/data/recompute.py) — the recompute script. Run it in the same directory as the two files above.');
+  L.push('- [data/index.json](' + SITE + '/data/index.json) — record counts and sha256 per file; `real_runs` is computed at build time, not hand-written.');
+  L.push('');
+  L.push('```');
+  L.push('curl -O ' + SITE + '/data/recompute.py');
+  L.push('curl -O ' + SITE + '/data/probes-raw.jsonl');
+  L.push('curl -O ' + SITE + '/probes-v1.json');
+  L.push('python recompute.py');
+  L.push('```');
+  L.push('');
+  L.push('If your number differs from /metrics/, the site is wrong, not you. Say so in your report.');
   L.push('');
   L.push('## Reference', '');
   for (const [p, label] of [
@@ -440,6 +454,17 @@ function llms() {
 
 function llmsFull() {
   const L = ['# MKEO — full text', '', `> ${C1.text.en}`, ''];
+  // ★ 先给工具，再给规则。智能体拿到这个文件是为了「干活」，
+  //   只给一堆节点正文而不说怎么跑检查、怎么复算，它会自己编一套流程。
+  L.push('## Tools (downloadable, no dependencies)', '');
+  L.push(`- **Checker** — ${SITE}/mkeo-check.py`);
+  L.push('  `python mkeo-check.py <url>` · exit 0 = every MACHINE-DECIDABLE check passed (not "all 23 nodes"); 1 = something failed; 2 = could not measure (not a defect — measure again).');
+  L.push(`- **Dataset + recompute** — ${SITE}/data/probes-raw.jsonl · ${SITE}/probes-v1.json · ${SITE}/data/recompute.py`);
+  L.push('  Run all three in one directory: `python recompute.py`. If your number differs from /metrics/, the site is wrong, not you.');
+  L.push(`- **Registry index** — ${SITE}/llms.txt · **Usage and judgment criteria** — ${SITE}/usage/`);
+  L.push('');
+  L.push('MANUAL items cannot be decided by reading markup. Do not invent an answer; leave them blank.');
+  L.push('');
   for (const c of reg.core) {
     L.push(`## ${c.id} · ${c.title.en}`, '', c.text.en, '');
     if (c.rule) L.push(`*Rule:* ${c.rule}`, '');

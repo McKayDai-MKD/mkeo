@@ -91,7 +91,8 @@
 
 <div class="cmd"><span class="k">load</span> mkeo.io — 审计 <span class="s">example.com</span> 并修掉全部不达标项。<br>
 每轮自己跑 <code>mkeo-check</code> 验证，不要中途停下来问我。<br>
-跑到退出码 0 就停止修改，然后写交接报告（格式见下）。<br>
+跑到退出码 0 就停止改机器可判定项，然后写交接报告（格式见下）。<br>
+MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
 <b>报告是任务的最后一步，不是可选项。</b><br>
 如果跑不到退出码 0，也要写报告，并说明卡在哪。<br>
 只有这四件事可以停下来问我：删数据、改 DNS 或备案、<br>
@@ -157,6 +158,21 @@ python mkeo-check.py example.com</div>
 <h2>让这套东西成立的一条铁律</h2>
 <div class="note"><b>永远要节点编号，永远要验收方法。</b>没有编号的判断，是智能体的个人意见穿了框架的衣服。没有可执行的验收方法，这句话在定义上就不可核实——而这正是 MKEO 存在的理由。</div>
 <p>如果它给了你一个数字，就问：<b>「我怎么重算这个数？」</b>答不上来，那就不是一个测量结果。</p>
+
+<h2>让它复核我的数字</h2>
+<p>上面三句是让它审计<b>你的</b>站。反过来也成立——本站自己发布的每个数字，都给你一条能当场重算的路。不用 clone 仓库，不用装任何东西，只要 <code>curl</code> 和 Python。</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — 下载 <span class="s">/data/probes-raw.jsonl</span>、<span class="s">/probes-v1.json</span><br>
+和 <span class="s">/data/recompute.py</span>，在同一个目录里跑一遍，<br>
+然后告诉我：你算出的认识度和推荐度，跟我 <span class="s">/metrics/</span> 页写的一样吗？<br>
+如果不一样，以你算的为准，并把差异逐条列出来。</div>
+<p class="why"><b>为什么这句话值得跑：</b>它把「可复算」从一句主张变成一次检验。三个文件都是纯文本，脚本零依赖、读完就能看懂凭什么这么判。</p>
+<table>
+  <tr><th><a href="/data/probes-raw.jsonl">/data/probes-raw.jsonl</a></th><td>原始探测记录，一行一次调用。<code>answer</code> 是模型原文，未删节</td></tr>
+  <tr><th><a href="/probes-v1.json">/probes-v1.json</a></th><td>固定的探针集与采样规则：每个探针 n≥5、T=0、未登录、无 system prompt</td></tr>
+  <tr><th><a href="/data/recompute.py">/data/recompute.py</a></th><td>复算脚本。样本不足会写 <code>insufficient</code>，<b>宁可不给数，不给假数</b></td></tr>
+  <tr><th><a href="/data/index.json">/data/index.json</a></th><td>记录条数与每个文件的 sha256；<code>real_runs</code> 由构建时从数据现算，不是手填</td></tr>
+</table>
+<div class="warn"><b>看到 <code>insufficient</code> 不要当成 0 分。</b>它的意思是「样本不够，或模型根本没给出可判定的答案」，与「测出来是零」是两件事。本站 2026-12-13 的基线里，DeepSeek 的认识度就是 insufficient——因为模型 10 次都说「不认识这个缩写」，那是<em>未知</em>，不是<em>零分</em>。这两者的修法完全相反。</div>
 
 <h2>每句话需要你提供什么</h2>
 <table>
