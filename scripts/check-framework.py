@@ -3,7 +3,7 @@
     python scripts/check-framework.py            # 校验 + 出报告
     python scripts/check-framework.py --freeze   # 首次/主干升版后，重新锁定主干文本
 
-四道硬闸（不过 exit 1）：
+九道硬闸（不过 exit 1）：
   1. 叶子 / 节点的 parent 必须存在
   2. 节点数不得超过 node_cap
   3. 节点必须同时有 gate / metric / verify
@@ -12,6 +12,7 @@
   7. 有 slug 的节点必须有 body
   8. 节点必须有 updated
   9. gate / verify 必须是 {en, zh} 双语对象
+  另：page_map 引用的节点 ID 必须存在（未编号，随闸 1 一起挡）
 
 一道告警（不改 exit code）：
   5. answer_unit 长度超出 lint 区间
@@ -198,7 +199,7 @@ def main():
             print(f"  × {f}")
         return 1
 
-    print(f"\n{GRN}八道硬闸全部通过{OFF}")
+    print(f"\n{GRN}九道硬闸全部通过{OFF}")
     return 0
 
 

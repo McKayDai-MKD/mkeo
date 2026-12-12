@@ -2110,8 +2110,6 @@ def _dom_of(u):
 
 RECOGNIZE_TERMS_MIN = 2      # 「它认识你」的业务词底线：命中 ≥2 个才算真知道，单词巧合不算
 
-# 它明说「不知道」的样子。最常见的是「我没有关于 X 的可靠信息」——X 照样被写进回答里，
-# 光看字符串匹配会把「不认识」读成「认识」。判定＝一个小窗口里同时出现否定词与它否定的对象。
 DISCLAIMER_WORDS = re.compile(
     r"没有|无法|不能|未能|未找到|找不到|缺乏|暂无|并不|不了解|不清楚|不确定|不熟悉|不掌握"
     r"|don'?t have|do not have|cannot|can'?t|unable|no (?:reliable|enough|specific)?\s*information"
@@ -2119,6 +2117,25 @@ DISCLAIMER_WORDS = re.compile(
 DISCLAIMER_NOUNS = re.compile(
     r"信息|资料|数据|记录|介绍|了解|掌握|确认|核实|判断|评价|收录|来源|information|record|knowledge|details",
     re.I)
+
+# ★ 自成证据的「我不认识它」短语——不需要再配一个名词才算数。
+#   2026-12-13 实测漏判：模型原话 "I'm not familiar with \"MKEO\" as a widely recognized
+#   acronym or term."，DISCLAIMER_WORDS 命中了 not familiar，但那个窗口里没有「信息/资料」
+#   这类名词 → disclaimer 判空 → 被记成「提到了但不准确」，而它其实是「不认识」。
+#   两者要改的方向完全相反（不认识=去建实体；不准确=去改描述），判错等于数字含义是假的。
+DISCLAIMER_PHRASES = re.compile(
+    r"not (?:familiar|aware)\s+(?:with|of)"                       # not familiar with X
+    r"|(?:i'?m|i am)\s+not\s+(?:familiar|sure|certain)"
+    r"|(?:no|don'?t have any|have no)\s+(?:reliable\s+|specific\s+|definite\s+)?(?:information|knowledge|record)"
+    r"|never heard of"
+    r"|not (?:a\s+)?(?:widely|commonly)\s+(?:recognized|known)"   # not a widely recognized acronym
+    r"|(?:could|might)\s+(?:refer to|be)\s+several"
+    r"|unable to (?:identify|find|locate|verify)"
+    r"|not sure what"
+    r"|不(?:太)?熟悉|没有(?:关于|听说过)|不太了解|并未(?:收录|听说过)"
+    r"|未(?:能)?(?:找到|查到|收录)该?(?:品牌|实体|词条|信息)"
+    r"|不是(?:一个)?(?:广为人知|通用|公认)"
+    r"|可能(?:是|指)(?:某个|某个领域的)?(?:缩写|代号)", re.I)
 
 
 def ai_judge(site, question, answer, extra_citations=None):
@@ -2170,7 +2187,15 @@ def ai_judge(site, question, answer, extra_citations=None):
     # 后面只留 40 字——避免把「它认识你、但提醒你别全信」误读成不认识。
     strong = bool(cross or own_in_answer or len(terms_hit) >= RECOGNIZE_TERMS_MIN)
     disclaimer = ""
-    if mentioned:
+    # ① 先查「自成证据」的不认识短语：整段回答里出现就算，不要求挨着品牌名。
+    #    这类短语本身就否定了认识（"not familiar with"、"没有关于…的信息"），
+    #    但前提是它没有别的硬证据（否则是「知道但提醒谨慎」，不是不认识）。
+    if mentioned and not strong:
+        pm = DISCLAIMER_PHRASES.search(txt)
+        if pm:
+            disclaimer = pm.group(0)
+    # ② 再查「否定词 + 被否定对象」的组合式，兜住 ① 覆盖不到的写法。
+    if mentioned and not disclaimer:
         for a in hits:
             p = nt.find(_norm(a))
             if p < 0:

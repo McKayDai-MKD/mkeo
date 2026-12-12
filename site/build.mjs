@@ -861,12 +861,33 @@ for (const n of nodes.filter((x) => x.slug)) {
 const DATA_SRC = path.join(SRC, 'data');
 let dataset = null;
 if (fs.existsSync(DATA_SRC)) {
+  // ★ index.json 必须从 probes-raw.jsonl 现算，不能读那份手写的旧文件。
+  //   2026-12-12 的教训：数据采了 25 条，index.json 还写着 real_runs: 0，
+  //   站上就变成了「嘴上说可复算、实际索引是假的」。闸门式做法：每次构建重算。
+  try {
+    execFileSync('python', [path.join(REPO, 'tools/build-dataset-index.py')], { stdio: 'inherit' });
+  } catch {
+    console.warn('⚠ index.json 重算失败，将使用磁盘上的现有文件');
+  }
   for (const rel of walk(DATA_SRC)) {
     if (rel === 'index.html') continue;
     emit(`data/${rel}`, fs.readFileSync(path.join(DATA_SRC, rel)));
   }
   const idxPath = path.join(DATA_SRC, 'index.json');
   dataset = fs.existsSync(idxPath) ? JSON.parse(fs.readFileSync(idxPath, 'utf8')) : null;
+  // ★ 硬闸：索引里说 0 条，但原始文件里有真实记录 → 直接拦停，不许上线自相矛盾的页面
+  if (dataset) {
+    const rawPath = path.join(DATA_SRC, 'probes-raw.jsonl');
+    const rawLines = fs.existsSync(rawPath)
+      ? fs.readFileSync(rawPath, 'utf8').split('\n').filter((l) => l.trim()).length
+      : 0;
+    const realInFile = rawLines;
+    if (realInFile > 0 && !dataset.real_runs) {
+      console.error(`\n构建中止：probes-raw.jsonl 有 ${realInFile} 行，但 index.json 的 real_runs 是 ${dataset.real_runs}。`);
+      console.error('这意味着数据集索引与数据不同步，页面会谎报「0 条真实记录」。先跑 tools/build-dataset-index.py。');
+      process.exit(1);
+    }
+  }
   emit('data/index.html', dataPage(dataset));}
 
 

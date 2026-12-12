@@ -3,7 +3,10 @@ config/*
 !config/config.example.json
 sites/*
 !sites/_template-site.json
-data/
+# 只忽略运行时的 data/（平台台账），不能误伤 site/data/ 里那份**故意公开**的探测数据集。
+# 2026-12-13 修：原来的 `data/` 把 site/data/probes-raw.jsonl 一起吞了，
+# 结果站点发布的是 25 条真实记录、仓库里却一条都没有——别人 clone 下来复算不了。
+/data/
 jobs/journal.json
 node_modules/
 __pycache__/
