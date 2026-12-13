@@ -108,11 +108,15 @@
 <br>
 <b>交付物必须是一份单文件 HTML 报告，不是聊天里的 Markdown 表格。</b><br>
 三行命令，按顺序跑：<br>
-&nbsp;&nbsp;<code>python mkeo-check.py example.com --json &gt; check.json</code><br>
+&nbsp;&nbsp;<code>python mkeo-check.py example.com --questions questions-v1.json --json &gt; check.json</code><br>
 &nbsp;&nbsp;<code>python mkeo-report.py check.json --title "example.com 审计报告" -o report.html</code><br>
 脚本在 <code>https://mkeo.io/mkeo-check.py</code> 和 <code>/mkeo-report.py</code>，用 curl 取。<br>
+<code>questions-v1.json</code> 从 <code>https://mkeo.io/data/questions-v1.json</code> 取。不给这份文件，<br>
+「支持缝隙」那一项会报<b>没测成</b>——而没测成不是通过。<br>
 <b>做完把 report.html 的路径告诉我，不要只在聊天里贴一张 Markdown 表。</b><br>
 MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
+<b>内链不要报原始条数。</b>要报有效入链（剔除锚定页、列表页、同簇兄弟之后还剩几条），<br>
+并至少举出一条「因为读者需要而写」的链接。如果入链全是通用来源，就直说。<br>
 <b>这份网页报告是任务的最后一步，不是可选项。</b><br>
 如果跑不到退出码 0，报告照做，并在里面说明卡在哪。<br>
 <br>
@@ -166,7 +170,7 @@ MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
 <h2>最后交付什么：一份能直接发给客户的网页</h2>
 <p>跑完之后你要交的东西，不是一堆终端输出。客户拿到手应该是一份<b>能打开、能转发、能指着上面几行问「这条为什么没过」</b>的东西。</p>
 <p>所以有一个报告生成器，把审计结果和探针结果合成一个 HTML 文件：</p>
-<div class="cmd">python mkeo-check.py <span class="s">https://客户的站</span> --json &gt; check.json<br>
+<div class="cmd">python mkeo-check.py <span class="s">https://客户的站</span> --questions questions-v1.json --json &gt; check.json<br>
 python mkeo-probe.py <span class="s">https://客户的站</span> --brand 品牌名 --terms "词1,词2" &nbsp;<span class="k"># 可选</span><br>
 python mkeo-report.py check.json --probe probe.json --title "客户名 审计报告" -o report.html</div>
 
@@ -192,7 +196,7 @@ python mkeo-report.py check.json --probe probe.json --title "客户名 审计报
 <p>一个文件，零依赖，Python 3.9+：</p>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
 python mkeo-check.py example.com</div>
-<p class="why">或者直接让智能体去读这个文件——它就是纯文本。源码：<a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
+<p class="why">这是最短的形式。加上 <code>--questions questions-v1.json</code>（文件在 <a href="/data/questions-v1.json">/data/questions-v1.json</a>）可以一并拿到支持缝隙条数。或者直接让智能体去读这个文件——它就是纯文本。源码：<a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
 
 <div class="warn"><b>退出码 2 这条比看起来重要。</b>网络抖动会产生随机失败，一个把每次超时都当成真缺陷的智能体，会去改本来没问题的页面。<b>脚本说"没测成"，正确的下一步是再测一次，不是改代码。</b></div>
 
@@ -235,6 +239,8 @@ python mkeo-check.py example.com</div>
 <div class="cmd"><span class="k">load</span> mkeo.io — 用注册表审计 <span class="s">example.com</span>。<br>每个不达标的节点给出：节点编号、你观察到的现象、卡在哪道闸。</div>
 <p class="why">合格回答：一张表，每行都有节点编号和具体观察（<code>MKEO-S1-N1</code> — 14 页正文入链为零）。不合格：通用的 SEO 建议，没有编号；或者只有分数没有证据。</p>
 <div class="warn"><b>最常见的翻车：</b>智能体说「内链没问题」，因为它把页面上所有链接都数了一遍。侧栏和页脚的链接不算——见 <code>MKEO-S1-N1-L01</code>。追问它：你数的是哪些链接，在页面的哪个区域。</div>
+<div class="warn"><b>第二常见的翻车，而且错的是我自己：</b>只数正文链接仍然不够。首页和每个分类列表页都会链到每一个子页，于是「至少两条入链」在任何站上都能通过，而没有任何人是有意写的。2026-12-13 在本站实测：46 个节点页全部恰好两条，两个来源都是这两处通用页。要追问它给<b>有效入链</b>——剔除锚定页、列表页和同簇兄弟之后还剩几条，并说明哪一条是因为读者需要而写的。见 <code>MKEO-S2-N5-L01</code>。</div>
+<div class="warn"><b>也不要靠加页修薄页。</b>判定的是读者会不会撞上死胡同：怎么开始、坏了怎么办、和谁比、数字哪来的。落点可以是既有页上的一个锚点。一种问法造一页，是 Google 点名的滥发内容，不是修法——见 <code>MKEO-S2-N5</code>。</div>
 
 <h3>改一个节点，部署前先批准</h3>
 <p class="why">永远不要一次让它「全部改完」。一次一个节点，改动才审得动，证据才验得了。</p>

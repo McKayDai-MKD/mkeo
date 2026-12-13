@@ -108,11 +108,16 @@ When it exits 0, stop fixing machine-decidable items — then deliver.<br>
 <br>
 <b>The deliverable is a single-file HTML report, not a Markdown table in chat.</b><br>
 Two commands, in order:<br>
-&nbsp;&nbsp;<code>python mkeo-check.py example.com --json &gt; check.json</code><br>
+&nbsp;&nbsp;<code>python mkeo-check.py example.com --questions questions-v1.json --json &gt; check.json</code><br>
 &nbsp;&nbsp;<code>python mkeo-report.py check.json --title "example.com audit" -o report.html</code><br>
 Fetch the scripts from <code>https://mkeo.io/mkeo-check.py</code> and <code>/mkeo-report.py</code>.<br>
+Get <code>questions-v1.json</code> from <code>https://mkeo.io/data/questions-v1.json</code>. Without it the<br>
+support-gap check reports <b>could not measure</b>, and "could not measure" is not a pass.<br>
 <b>When done, give me the path to report.html — do not just paste a Markdown table into chat.</b><br>
 Do not invent answers for the MANUAL items; leave them blank and say so in the report.<br>
+<b>On internal links, do not report the raw count.</b> Report the effective inbound count<br>
+(anchor page, list pages and same-cluster siblings excluded), and name at least one link<br>
+that was written because a reader needed it. If every inbound link is generic, say that.<br>
 <b>This HTML report is the last step of the task, not an optional extra.</b><br>
 If you cannot reach exit 0, still produce the report and say inside it what is blocking.<br>
 <br>
@@ -167,7 +172,7 @@ on recognition and recommendation.</div>
 <h2>What you actually deliver: one page you can send the client</h2>
 <p>What you hand over is not a pile of terminal output. It should be something the client can <b>open, forward, and point at while asking "why did this one fail?"</b></p>
 <p>So there is a report builder that merges the audit and the probe into a single HTML file:</p>
-<div class="cmd">python mkeo-check.py <span class="s">https://the-client-site</span> --json &gt; check.json<br>
+<div class="cmd">python mkeo-check.py <span class="s">https://the-client-site</span> --questions questions-v1.json --json &gt; check.json<br>
 python mkeo-probe.py <span class="s">https://the-client-site</span> --brand brandname --terms "t1,t2" &nbsp;<span class="k"># optional</span><br>
 python mkeo-report.py check.json --probe probe.json --title "Client audit" -o report.html</div>
 
@@ -193,7 +198,7 @@ If the client insists on "a score", say plainly what this report gives instead: 
 <p>One file, no dependencies, Python 3.9+:</p>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
 python mkeo-check.py example.com</div>
-<p class="why">Or point your agent at the file directly — it is plain text and readable. Source: <a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
+<p class="why">That is the shortest form. Add <code>--questions questions-v1.json</code> (file at <a href="/data/questions-v1.json">/data/questions-v1.json</a>) to get the support-gap count as well. Or point your agent at the file directly — it is plain text and readable. Source: <a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
 
 <div class="warn"><b>The exit-2 rule matters more than it looks.</b> A flaky network produces random failures; an agent that treats every timeout as a real defect will rewrite working pages for no reason. If the check says it could not measure, the correct next step is to measure again — not to change code.</div>
 
@@ -235,6 +240,8 @@ python mkeo-check.py example.com</div>
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> against the registry.<br>For each failing node: the node ID, what you observed, and the gate it failed.</div>
 <p class="why">Good answer: a table where every row cites a node ID and a specific observation (<code>MKEO-S1-N1</code> — 14 pages have zero in-body inbound links). Bad answer: generic SEO advice with no node IDs, or scores without evidence.</p>
 <div class="warn"><b>The most common failure:</b> the agent reports "internal links: fine" because it counted every link on the page. Sidebar and footer links do not count — see <code>MKEO-S1-N1-L01</code>. Ask it to state which links it counted, and from which region of the page.</div>
+<div class="warn"><b>The second most common failure, and it is mine:</b> counting body links is still not enough. The home page and every category list link to every child page, so "at least two inbound links" passes on any site without anyone meaning it. Measured on this site on 2026-12-13: all 46 node pages had exactly two, both from those two generic sources. Ask the agent for the <b>effective</b> count — anchor page, list pages and same-cluster siblings excluded — and to say which link was written because a reader needed it. See <code>MKEO-S2-N5-L01</code>.</div>
+<div class="warn"><b>And do not fix a thin page by adding pages.</b> The test is whether a reader hits a dead end: how to start, what if it breaks, how it compares, where the number comes from. A landing spot can be an anchor on an existing page. One page per phrasing is the abuse Google names, not a fix — see <code>MKEO-S2-N5</code>.</div>
 
 <h3>Fix one node, approve before deploy</h3>
 <p class="why">Never ask for "everything" at once. One node at a time keeps the diff reviewable and the evidence checkable.</p>

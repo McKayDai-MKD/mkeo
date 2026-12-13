@@ -6,6 +6,9 @@ Built for agents. No site profile needed, just a URL.
     python mkeo-check.py https://example.com
     python mkeo-check.py https://example.com --json     # machine-readable
     python mkeo-check.py https://example.com --quiet    # verdict line only
+    python mkeo-check.py https://example.com --questions questions-v1.json
+        # adds the support-gap count (MKEO-S2-N5). Without the file that check
+        # reports "could not measure" -- which is not the same as passing.
 
 Exit codes (an agent should gate on these):
     0  every MACHINE-DECIDABLE check passed -- not "every MKEO node passed"
@@ -16,7 +19,7 @@ Scope warning: this script judges a subset of the registry. It covers all of
 S1 plus two prerequisites of S2 (a <main> container, one H1 per page). It does
 NOT judge passage self-sufficiency, entity signals, corroboration or
 correction -- those are printed as MANUAL and never scored. Reporting "exit 0"
-as "all 23 nodes pass" is wrong.
+as "every node passes" is wrong.
 
 Design rule: only checks that have a definite machine answer. Items that need
 a human reader (is this paragraph self-sufficient? does this number have a source?)
@@ -27,10 +30,10 @@ are reported as MANUAL and never scored. Blank beats a confident guess.
 mkeo-check — 对任意网址跑 MKEO 的机器可判定项，用退出码表态。
 给智能体用，不需要预建档，只要一个网址。
 
-退出码：0 机器可判定项全部通过（≠ 23 个节点全部达标）/ 1 有不通过项 / 2 没测成（超时、连不上，不等于失败）
+退出码：0 机器可判定项全部通过（≠ 全部节点达标）/ 1 有不通过项 / 2 没测成（超时、连不上，不等于失败）
 
 作用域：本脚本只判注册表的一个子集——S1 全部，外加 S2 的两项前置（有无 <main>、是否恰好一个 H1）。
-段落自足性、实体信号、互证、纠错一律不判，标 MANUAL 打分。把"退出码 0"报成"23 个节点全过"是错的。
+段落自足性、实体信号、互证、纠错一律不判，标 MANUAL 打分。把"退出码 0"报成"全部节点全过"是错的。
 
 设计原则：只查机器能给出确定答案的项。判不了的标 MANUAL 拒绝打分——
 宁可留白，不要假完成。
@@ -744,7 +747,9 @@ def main():
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--quiet", action="store_true", help="verdict line only")
     ap.add_argument("--questions", metavar="FILE",
-                    help="问题清单 questions-v<n>.json；给了才算「支持缝隙」（S2-N5 的门）")
+                    help="question inventory questions-v<n>.json -- required to judge the "
+                         "support-gap check (MKEO-S2-N5). Without it that check reports "
+                         "could not measure, never a pass. / 问题清单；给了才算「支持缝隙」")
     a = ap.parse_args()
 
     base = a.url if a.url.startswith(("http://", "https://")) else "https://" + a.url
@@ -774,7 +779,7 @@ def main():
     verdict = "PASS" if code == 0 else ("ERROR" if code == 2 else "FAIL")
     print(f"{verdict} · 通过 {npass} · 不通过 {nfail} · 需人工 {nman} · 仅统计 {nstat}")
     # ★ 退出码 0 的作用域必须说清，否则智能体会把"机器可判定项通过"报告成
-    #   "23 个节点全部达标"。这两件事差得很远：本脚本只能判 S1 全部 + S2 的两项前置。
+    #   "全部节点达标"。这两件事差得很远：本脚本只能判 S1 全部 + S2 的两项前置。
     if code == 0:
         print(f"范围：退出码 0 只代表「机器可判定项通过」（本脚本共判 {npass} 项）。"
               f"它不是「MKEO 全部节点达标」——S2 的段落自足性、S3 的实体与出处、"

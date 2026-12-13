@@ -154,8 +154,13 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding-top:16px;font-si
 @media(max-width:640px){h1{font-size:24px}.hero{gap:16px}td.id{white-space:normal}}
 """
 
+# ★ "stat" 必须与 "error" 分开。stat = 测了，但不判 pass/fail（例如有效入链、
+#   同簇占比、支持缝隙）；error = 没测成（超时、抓取不全）。把 stat 归进 error，
+#   客户会读成"工具坏了"，而实际是"这项本来就不给通过/不通过"。
+#   2026-12-14 实测踩到：5 个 stat 项全被渲染成「未测成」。
 STATUS_ZH = {"pass": ("通过", "t-pass"), "fail": ("不通过", "t-fail"),
-             "manual": ("需人工", "t-manual"), "error": ("未测成", "t-manual")}
+             "manual": ("需人工", "t-manual"), "error": ("未测成", "t-manual"),
+             "stat": ("仅统计", "t-manual")}
 
 
 def render(check, probe, title, client):
@@ -163,7 +168,10 @@ def render(check, probe, title, client):
     n_pass = sum(1 for r in results if r["status"] == "pass")
     n_fail = sum(1 for r in results if r["status"] == "fail")
     n_manual = sum(1 for r in results if r["status"] == "manual")
-    n_err = sum(1 for r in results if r["status"] not in ("pass", "fail", "manual"))
+    n_stat = sum(1 for r in results if r["status"] == "stat")
+    # 兜底只收真正"没测成"的：error，或任何未登记的状态。stat 单独计。
+    n_err = sum(1 for r in results
+                if r["status"] not in ("pass", "fail", "manual", "stat"))
     url = check.get("url", "")
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
@@ -183,7 +191,7 @@ def render(check, probe, title, client):
 
     # hero
     A('<div class="hero">')
-    A(f'<div class="fig">{donut(n_pass, n_fail, n_manual + n_err)}</div>')
+    A(f'<div class="fig">{donut(n_pass, n_fail, n_manual + n_stat + n_err)}</div>')
     A('<div class="txt">')
     if n_fail == 0:
         A('<p><b>机器可判定项全部通过。</b>这代表机器读得到这个站——不代表模型认识它。</p>')
@@ -192,13 +200,18 @@ def render(check, probe, title, client):
     A('<div class="kpi">')
     A(f'<div><b>{n_pass}</b><span>通过</span></div><div><b>{n_fail}</b><span>不通过</span></div>'
       f'<div><b>{n_manual}</b><span>需人工</span></div>')
+    if n_stat:
+        A(f'<div><b>{n_stat}</b><span>仅统计</span></div>')
     if n_err:
         A(f'<div><b>{n_err}</b><span>未测成</span></div>')
     A('</div></div></div>')
 
     A('<div class="warn"><b>先看这句话再往下读。</b>本报告的判定范围只有 '
-      f'<b>{n_pass + n_fail}</b> 项机器可判定检查。框架共 23 个节点，剩下的靠人读内容判断，'
-      f'本报告一律标「需人工」<b>不给分</b>。<b>如果谁把「全部通过」说成「23 个节点全达标」，那是虚报。</b></div>')
+      f'<b>{n_pass + n_fail}</b> 项机器可判定检查。框架其余节点靠人读内容判断，'
+      f'本报告一律标「需人工」<b>不给分</b>。<b>如果谁把「全部通过」说成「全部节点达标」，那是虚报。</b>'
+      + (f'<br><b>「仅统计」那 {n_stat} 项</b>是测过的，只是不判通过/不通过（例如有效入链条数、'
+         f'支持缝隙条数）——把它们读成「没测成」是误读，读成「通过」也是误读。</b>' if n_stat else '')
+      + '</div>')
 
     # 逐项
     A('<h2>一、逐项结果</h2>')
