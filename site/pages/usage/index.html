@@ -40,6 +40,8 @@
   h3{font-size:15.5px;margin:22px 0 8px}
   .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#56536B;margin:18px 0}
   .warn{background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#854F0B;margin:18px 0}
+  td.no{color:#9A97A8}
+  td.no::before{content:"✗ ";color:#B42318;font-weight:700}
   .cmd{position:relative;background:#1F1D2B;color:#EDEBFF;border-radius:10px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.7;margin:10px 0 6px;overflow-x:auto}
   .cmd .k{color:#8FE3B0}
   .cmd .s{color:#FFD98A}
@@ -144,6 +146,31 @@ Third, add an "AI recognition" section to the handover report, respecting three 
 <div class="cmd"><span class="k">load</span> mkeo.io — I have no API key.<br>
 Give me three questions to ask in a web chat, I will paste the answers back, and you judge them<br>
 on recognition and recommendation.</div>
+
+<h2>What you actually deliver: one page you can send the client</h2>
+<p>What you hand over is not a pile of terminal output. It should be something the client can <b>open, forward, and point at while asking "why did this one fail?"</b></p>
+<p>So there is a report builder that merges the audit and the probe into a single HTML file:</p>
+<div class="cmd">python mkeo-check.py <span class="s">https://the-client-site</span> --json &gt; check.json<br>
+python mkeo-probe.py <span class="s">https://the-client-site</span> --brand brandname --terms "t1,t2" &nbsp;<span class="k"># optional</span><br>
+python mkeo-report.py check.json --probe probe.json --title "Client audit" -o report.html</div>
+
+<div class="note"><b>Deliberately a single file.</b> Inline styles, hand-written SVG charts, no CDN, no network. <b>Double-click to open, send it over chat and it opens there too, still opens in ten years.</b> No "please install", no "chart failed to load".<br>
+That is not fussiness — <b>a deliverable that will not open has not been delivered.</b></div>
+
+<h3>What is in it, and what is deliberately missing</h3>
+<div class="scroll"><table>
+  <tr><th>Included</th><th>Left out</th></tr>
+  <tr><td>Every check, pass or fail, each with what to look at</td><td class="no">A total score, a 100-point grade</td></tr>
+  <tr><td>For each failure: how to fix it and how to verify it yourself</td><td class="no">"Better than 87% of sites like yours"</td></tr>
+  <tr><td>Real per-engine recognition and recommendation counts</td><td class="no">Industry averages, forecast curves</td></tr>
+  <tr><td>The one command that reproduces every number</td><td class="no">Any illustrative value that cannot be filled in</td></tr>
+</table></div>
+
+<div class="warn"><b>Why the right column must stay empty.</b> Those numbers could be filled — but they would have no source, the client can decide nothing with them, and you cannot defend them later. <b>A number someone can independently recompute is a measurement; the rest is sales copy.</b><br>
+If the client insists on "a score", say plainly what this report gives instead: <b>which items failed and how to fix them</b>, not a number that puts their mind at ease.</div>
+
+<h3>All zeros still gets reported honestly</h3>
+<p>If no engine knows the client's site — the most common starting point — the report <b>does not draw four empty bars</b>. It states it: "all four engines at 0, across 40 questions, and in 23 of them the model said outright it did not know". <b>"Admits not knowing" is more useful than "got it wrong"</b>: it means the entity is not in the corpus yet, so the fix is third-party evidence, not rewording your pages.</p>
 
 <h3>Getting the checker</h3>
 <p>One file, no dependencies, Python 3.9+:</p>

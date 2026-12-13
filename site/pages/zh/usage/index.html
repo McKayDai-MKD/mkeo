@@ -40,6 +40,8 @@
   h3{font-size:15.5px;margin:22px 0 8px}
   .note{background:#F1EFE8;border-left:3px solid #B4B2A9;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#56536B;margin:18px 0}
   .warn{background:#FAEEDA;border-left:3px solid #BA7517;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;color:#854F0B;margin:18px 0}
+  td.no{color:#9A97A8}
+  td.no::before{content:"✗ ";color:#B42318;font-weight:700}
   .cmd{position:relative;background:#1F1D2B;color:#EDEBFF;border-radius:10px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.7;margin:10px 0 6px;overflow-x:auto}
   .cmd .k{color:#8FE3B0}
   .cmd .s{color:#FFD98A}
@@ -142,6 +144,31 @@ MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
 <p>打开 DeepSeek、Kimi、豆包、元宝任意一家的网页版，手动问同样的问题，把回答贴回来让智能体判。不花钱，样本少，但足够看出「认不认识」这个是非题。</p>
 <div class="cmd"><span class="k">load</span> mkeo.io — 我没有 API key。<br>
 给我三条该去网页版问的问题，我贴回答给你，你按认识度/推荐度给我判一下。</div>
+
+<h2>最后交付什么：一份能直接发给客户的网页</h2>
+<p>跑完之后你要交的东西，不是一堆终端输出。客户拿到手应该是一份<b>能打开、能转发、能指着上面几行问「这条为什么没过」</b>的东西。</p>
+<p>所以有一个报告生成器，把审计结果和探针结果合成一个 HTML 文件：</p>
+<div class="cmd">python mkeo-check.py <span class="s">https://客户的站</span> --json &gt; check.json<br>
+python mkeo-probe.py <span class="s">https://客户的站</span> --brand 品牌名 --terms "词1,词2" &nbsp;<span class="k"># 可选</span><br>
+python mkeo-report.py check.json --probe probe.json --title "客户名 审计报告" -o report.html</div>
+
+<div class="note"><b>它刻意做成单文件。</b>内联样式、图表是手写 SVG、不引任何 CDN、不联网。<b>双击就能开，微信发过去对方也能开，十年后还能开。</b>没有「请先安装」「需要科学上网」「图表加载失败」这些破事。<br>
+这不是技术洁癖——<b>交付物打不开，等于没交。</b></div>
+
+<h3>报告里有什么，没什么</h3>
+<div class="scroll"><table>
+  <tr><th>有</th><th>没有</th></tr>
+  <tr><td>逐项通过/不通过，每项带「你该看到什么」</td><td class="no">总分、百分制评分</td></tr>
+  <tr><td>不通过项的「怎么修 + 怎么自己验」</td><td class="no">「超过 87% 同类网站」这种排名</td></tr>
+  <tr><td>四引擎认识度/推荐度的真实统计</td><td class="no">行业均值、预测趋势线</td></tr>
+  <tr><td>一条命令复现所有数字的方法</td><td class="no">任何填不出来的示意值</td></tr>
+</table></div>
+
+<div class="warn"><b>为什么右边这一列必须空着。</b>那些数字能填，但填上去没有任何来源，客户拿它做不了任何决定，出事时你也没法解释。<b>能被独立复核的才叫测量，其余的叫话术。</b><br>
+如果客户要「一个分数」，你就跟他说清楚：这份报告给的是<b>哪几项没过、怎么修</b>，而不是一个让人安心的数字。</div>
+
+<h3>全零也要照实画</h3>
+<p>如果四家引擎都不认识客户的站——这是最常见的起点——报告<b>不会画四条空条</b>，而是直接写一句：「4 家全部为 0，共 40 次提问，其中 23 次模型明确说不认识」。<b>「承认不知道」比「答错」有价值</b>：它说明实体还没进语料，要补的是第三方证据，不是改页面措辞。</p>
 
 <h3>怎么拿到这个脚本</h3>
 <p>一个文件，零依赖，Python 3.9+：</p>
