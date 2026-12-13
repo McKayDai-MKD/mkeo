@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 55,
+ "total": 57,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "47335f8",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "526a6df",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "audit",
+     "text": "say what the six-site data can and cannot prove, and correct an overreach",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "1115f44",
