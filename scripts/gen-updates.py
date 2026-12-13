@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "cut the main prompt back to ten lines":
+        "主提示词从 24 行压回 10 行：细节挪到下面一张「省了什么、去哪找」的表",
     "correct the six-site page: say what the data can and cannot prove":
         "六站页自我更正：『生成页没人需要』说过头了，并补上「能证明/不能证明」对照",
     "five sites, three bugs: a new audit page, and the checker fixes it forced":

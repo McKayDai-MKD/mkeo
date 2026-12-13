@@ -103,33 +103,30 @@
 <p>Most of the time you do not want a running commentary — you want the site fixed and a short account of what happened. This is that command.</p>
 
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> and fix every failing item.<br>
-Run <code>mkeo-check</code> yourself after each round; do not stop to ask me.<br>
-When it exits 0, stop fixing machine-decidable items — then deliver.<br>
-<br>
-<b>The deliverable is a single-file HTML report, not a Markdown table in chat.</b><br>
-Two commands, in order:<br>
-&nbsp;&nbsp;<code>python mkeo-check.py example.com --questions questions-v1.json --json &gt; check.json</code><br>
-&nbsp;&nbsp;<code>python mkeo-report.py check.json --title "example.com audit" -o report.html</code><br>
-Fetch the scripts from <code>https://mkeo.io/mkeo-check.py</code> and <code>/mkeo-report.py</code>.<br>
-Get <code>questions-v1.json</code> from <code>https://mkeo.io/data/questions-v1.json</code>. Without it the<br>
-support-gap check reports <b>could not measure</b>, and "could not measure" is not a pass.<br>
-<b>When done, give me the path to report.html — do not just paste a Markdown table into chat.</b><br>
-Do not invent answers for the MANUAL items; leave them blank and say so in the report.<br>
-<b>On internal links, do not report the raw count.</b> Report the effective inbound count<br>
-(anchor page, list pages and same-cluster siblings excluded), and name at least one link<br>
-that was written because a reader needed it. If every inbound link is generic, say that.<br>
-<b>This HTML report is the last step of the task, not an optional extra.</b><br>
+Run <code>mkeo-check.py example.com --questions questions-v1.json</code> yourself after each round;<br>
+do not stop to ask me. Exit 0 on the machine-decidable items means you are done fixing —<br>
+then <b>deliver the HTML report described below</b>, not a Markdown table in chat.<br>
+Leave the MANUAL items blank and say so; do not invent an answer for them.<br>
 If you cannot reach exit 0, still produce the report and say inside it what is blocking.<br>
 <br>
-<b>After the technical pass, stop and ask me once: should we also measure AI recognition?</b><br>
-That needs an API key from one model vendor (whichever I choose), it runs on my machine,<br>
-and results are written to a local file only. Only after I agree, run <code>mkeo-probe.py</code>,<br>
-then re-run <code>mkeo-report.py</code> with <code>--probe probe.json</code> to merge it into the same page.<br>
-If I decline or give no key, deliver the technical-only version — do not find a workaround.<br>
+After the technical pass, stop and ask me once: should we also measure AI recognition?<br>
+That needs my API key and runs on my machine. If I decline, deliver the technical-only version.<br>
 <br>
 Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
 touching live credentials, or editing a frozen core definition.</div>
 
+<h3 id="prompt-details">What the prompt deliberately leaves out (and where it lives)</h3>
+<p>The prompt above is deliberately short — a long prompt gets half-followed. Everything it used to spell out is below, and the agent will find it by following the links it is told to load.</p>
+<div class="scroll">
+<table class="wide">
+<tr><th>What</th><th>Where the agent gets it</th></tr>
+<tr><td>The two exact commands, and the report builder</td><td>Next section, <a href="#report-commands">commands in order</a></td></tr>
+<tr><td><code>questions-v1.json</code> — without it the support-gap check says <b>could not measure</b>, which is not a pass</td><td><a href="/data/questions-v1.json">/data/questions-v1.json</a></td></tr>
+<tr><td>Do not report a raw inbound-link count; report the effective one and name a link a reader needed</td><td><code>MKEO-S2-N5-L01</code> in <a href="/llms.txt">llms.txt</a></td></tr>
+<tr><td>Exit 0 ≠ every node passes; MANUAL items are never scored</td><td><code>MKEO-S1-N1</code> + the warning below</td></tr>
+<tr><td>The report's required shape</td><td><a href="#report-shape">Handover report</a> section</td></tr>
+</table>
+</div>
 <p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 means every machine-decidable check passed — and that HTML report is how you check that it did not just say so. <b>"Done" with no report.html attached is not a delivery.</b></p>
 
 <div class="warn"><b>Exit 0 does not mean "all <!--MKEO:NODECOUNT--> nodes pass".</b> The script judges all of S1 plus two prerequisites of S2 (a <code>&lt;main&gt;</code> container and exactly one H1). Passage self-sufficiency, entity and sourcing, corroboration and correction are never scored — they are printed as MANUAL. <b>If the report claims everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
@@ -171,7 +168,7 @@ on recognition and recommendation.</div>
 
 <h2>What you actually deliver: one page you can send the client</h2>
 <p>What you hand over is not a pile of terminal output. It should be something the client can <b>open, forward, and point at while asking "why did this one fail?"</b></p>
-<p>So there is a report builder that merges the audit and the probe into a single HTML file:</p>
+<p id="report-commands">So there is a report builder that merges the audit and the probe into a single HTML file:</p>
 <div class="cmd">python mkeo-check.py <span class="s">https://the-client-site</span> --questions questions-v1.json --json &gt; check.json<br>
 python mkeo-probe.py <span class="s">https://the-client-site</span> --brand brandname --terms "t1,t2" &nbsp;<span class="k"># optional</span><br>
 python mkeo-report.py check.json --probe probe.json --title "Client audit" -o report.html</div>
@@ -202,7 +199,7 @@ python mkeo-check.py example.com</div>
 
 <div class="warn"><b>The exit-2 rule matters more than it looks.</b> A flaky network produces random failures; an agent that treats every timeout as a real defect will rewrite working pages for no reason. If the check says it could not measure, the correct next step is to measure again — not to change code.</div>
 
-<h3>The handover report — required, in this shape</h3>
+<h3 id="report-shape">The handover report — required, in this shape</h3>
 <p>Three parts, always. If a part is empty, say so explicitly rather than dropping it.</p>
 
 <p class="why"><b>Part 1 · Verdict, one line.</b> Was exit 0 reached, yes or no. If no, how many rounds were run.</p>

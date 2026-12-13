@@ -103,31 +103,28 @@
 <p>大多数时候你要的不是过程中不停汇报，而是站点修好，外加一份说清发生了什么的简短交代。下面这句就是。</p>
 
 <div class="cmd"><span class="k">load</span> mkeo.io — 审计 <span class="s">example.com</span> 并修掉全部不达标项。<br>
-每轮自己跑 <code>mkeo-check</code> 验证，不要中途停下来问我。<br>
-跑到退出码 0 就停止改机器可判定项，然后交东西。<br>
+每轮自己跑 <code>mkeo-check.py example.com --questions questions-v1.json</code>，不要中途问我。<br>
+机器可判定项到了退出码 0 就算修完，然后<b>交下面说的那份 HTML 报告</b>，不是聊天里的 Markdown 表。<br>
+MANUAL 那几项留空并说明，不要替我编答案。<br>
+跑不到退出码 0，报告照做，并在里面写明卡在哪。<br>
 <br>
-<b>交付物必须是一份单文件 HTML 报告，不是聊天里的 Markdown 表格。</b><br>
-三行命令，按顺序跑：<br>
-&nbsp;&nbsp;<code>python mkeo-check.py example.com --questions questions-v1.json --json &gt; check.json</code><br>
-&nbsp;&nbsp;<code>python mkeo-report.py check.json --title "example.com 审计报告" -o report.html</code><br>
-脚本在 <code>https://mkeo.io/mkeo-check.py</code> 和 <code>/mkeo-report.py</code>，用 curl 取。<br>
-<code>questions-v1.json</code> 从 <code>https://mkeo.io/data/questions-v1.json</code> 取。不给这份文件，<br>
-「支持缝隙」那一项会报<b>没测成</b>——而没测成不是通过。<br>
-<b>做完把 report.html 的路径告诉我，不要只在聊天里贴一张 Markdown 表。</b><br>
-MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
-<b>内链不要报原始条数。</b>要报有效入链（剔除锚定页、列表页、同簇兄弟之后还剩几条），<br>
-并至少举出一条「因为读者需要而写」的链接。如果入链全是通用来源，就直说。<br>
-<b>这份网页报告是任务的最后一步，不是可选项。</b><br>
-如果跑不到退出码 0，报告照做，并在里面说明卡在哪。<br>
+技术面做完之后，停下来问我一次：要不要顺带测 AI 认识度？<br>
+那需要我的 API key，并且在我本机跑。我要是拒绝，就交只有技术面的版本。<br>
 <br>
-<b>技术面做完之后，停下来问我一次：要不要顺便测 AI 认识度？</b><br>
-测的话需要我提供一家大模型的 API key（哪家都行），并且在我本机跑，<br>
-结果只写本地文件。我同意后再跑 <code>mkeo-probe.py</code>，<br>
-然后加 <code>--probe probe.json</code> 重跑一次 <code>mkeo-report.py</code>，把结果合进同一份网页。<br>
-我不给 key 或说不测，就只交技术面那一版报告，不要自己想办法绕。<br>
-<br>
-只有这四件事可以停下来问我：删数据、改 DNS 或备案、<br>
-动线上凭据、改冻结的主干定义。</div>
+只在这些事上停下来问我：删数据、改 DNS 或备案、动线上凭据、改冻结的主干定义。</div>
+
+<h3 id="prompt-details">这段话故意省了什么，以及它去哪找</h3>
+<p>上面的提示词是刻意写短的——长提示词会被执行一半。原来写在这里的细节都移到下面，智能体按它被要求加载的链接就能找到。</p>
+<div class="scroll">
+<table class="wide">
+<tr><th>什么</th><th>智能体从哪拿到</th></tr>
+<tr><td>两条确切命令和报告生成器</td><td>下一节的 <a href="#report-commands">按顺序的命令</a></td></tr>
+<tr><td><code>questions-v1.json</code>——不给它，支持缝隙那一项会报<b>没测成</b>，而没测成不是通过</td><td><a href="/data/questions-v1.json">/data/questions-v1.json</a></td></tr>
+<tr><td>内链不许报原始条数，要报有效入链并举一条读者需要的链</td><td><a href="/llms.txt">llms.txt</a> 里的 <code>MKEO-S2-N5-L01</code></td></tr>
+<tr><td>退出码 0 ≠ 所有节点达标；MANUAL 项从不打分</td><td><code>MKEO-S1-N1</code> 与下面的警告</td></tr>
+<tr><td>报告必须长什么样</td><td><a href="#report-shape">交接报告</a>那一节</td></tr>
+</table>
+</div>
 
 <p class="why"><b>为什么不用你盯着：</b>因为它不给自己打分。它去跑一个返回退出码的脚本——<b>退出码 0 才算机器可判定项全过</b>；而那份网页报告，是你核对它有没有真做到的唯一凭据。<b>只回一句「搞定了」而不给 report.html，等于没交付。</b></p>
 
@@ -169,7 +166,7 @@ MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
 
 <h2>最后交付什么：一份能直接发给客户的网页</h2>
 <p>跑完之后你要交的东西，不是一堆终端输出。客户拿到手应该是一份<b>能打开、能转发、能指着上面几行问「这条为什么没过」</b>的东西。</p>
-<p>所以有一个报告生成器，把审计结果和探针结果合成一个 HTML 文件：</p>
+<p id="report-commands">所以有一个报告生成器，把审计结果和探针结果合成一个 HTML 文件：</p>
 <div class="cmd">python mkeo-check.py <span class="s">https://客户的站</span> --questions questions-v1.json --json &gt; check.json<br>
 python mkeo-probe.py <span class="s">https://客户的站</span> --brand 品牌名 --terms "词1,词2" &nbsp;<span class="k"># 可选</span><br>
 python mkeo-report.py check.json --probe probe.json --title "客户名 审计报告" -o report.html</div>
@@ -200,7 +197,7 @@ python mkeo-check.py example.com</div>
 
 <div class="warn"><b>退出码 2 这条比看起来重要。</b>网络抖动会产生随机失败，一个把每次超时都当成真缺陷的智能体，会去改本来没问题的页面。<b>脚本说"没测成"，正确的下一步是再测一次，不是改代码。</b></div>
 
-<h3>交接报告 —— 必须交，按这个格式</h3>
+<h3 id="report-shape">交接报告 —— 必须交，按这个格式</h3>
 <p>三部分，一个都不能少。某部分是空的，就明说它是空的，不要悄悄省掉。</p>
 
 <p class="why"><b>第一部分 · 结论一行。</b>有没有跑到退出码 0，跑了几轮。</p>
