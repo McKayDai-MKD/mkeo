@@ -158,6 +158,13 @@
   <p><b>First outside evidence</b>: the whole pipeline was run against stripe.com (<a href="/audit-stripe/">a real audit</a>). It fails one technical check — its sitemap returns 404 — while all four models describe it accurately. This site is the mirror image: every technical check passes, and no model knows it. <b>That contrast is the first demonstration that being readable and being known are two separate paths</b> — and that fixing only the technical side is the most common way to finish without results.</p>
 </div></div>
 
+<div class="ev"><div class="d">2026-12-13</div><div class="b">
+  <h3>Internal linking gets a rule that can fail</h3>
+  <p>Re-measuring this site's own links found the orphan gate had been passing for the wrong reason: all 46 node pages had <b>exactly two</b> body inbound links, and both came from the home page and the framework list. Every check was green and not one link had been written for a reader. A gate that returns the same number for every page is measuring the template, not the pages.</p>
+  <p>The framework gained a node for the layer that was missing — <a href="/framework/answer-path-coverage/">answer-path coverage</a> (MKEO-S2-N5): a question needs a main answer plus three supports (how to start, what if it breaks, how it compares) and one source, and the test is whether any step in that path has <b>zero landing spot</b> — not whether more pages exist. Pages are now typed by role (anchored, routing, terminal, support, evidence), and role decides which links count.</p>
+  <p class="m">Deliberately not a page-per-question rule: a landing spot may be an anchor on an existing page. A rule that counts pages would push straight into the scaled-content line Google draws; this one counts dead ends instead. Honest state: MKEO-S2-N5 is registered as <em>planned</em>, and this site still scores zero effective inbound links on its own node pages — the first site to fail its own new gate.</p>
+  </div></div>
+
 <div class="ev"><div class="d">pending</div><div class="b">
   <h3>First search-engine indexing</h3>
   <p>mkeo.io pages enter the indexes of Google, Bing, and others. Measured by site: queries and keyword coverage.</p>

@@ -376,10 +376,12 @@ function llms() {
     '2. Audit the named site against the nodes that apply to it. For each failing node, report the node ID, what you observed, and which gate it failed.',
     '3. Never report a number without saying how it can be recomputed. A number nobody can check is an opinion (MKEO-C4).',
     '',
-    'Two traps that produce wrong audits:',
+    'Four traps that produce wrong audits:',
     '',
     '- Inbound internal links count only inside the page body (<main>). Sidebar, top bar and footer are site structure, not recommendation -- see MKEO-S1-N1-L01. A 100-page site with a full nav gives every page about 100 inbound links under a whole-page count, which makes the orphan gate pass unconditionally.',
     '- A page with zero body inbound links is an orphan even if it is in sitemap.xml and reachable from every sidebar. Sitemap is a notification; a body link is a recommendation -- see MKEO-S1-N1-L02.',
+    '- Two body inbound links is a floor, not a pass. If both come from the home page and a category list, the page has never been recommended by anyone -- those two are structural links. Report the effective count (anchor page, routing lists and same-cluster siblings excluded) next to the raw count, never instead of it -- see MKEO-S2-N5-L01.',
+    '- Do not fix a thin page by adding pages. The test is whether the reader hits a dead end (how to start, what if it breaks, how it compares, where the number comes from), and a landing spot can be an anchor on an existing page. Splitting into one page per phrasing is scaled content abuse -- see MKEO-S2-N5.',
     '',
     'Three situations where this method does not apply (MKEO-C5). Say so instead of running an audit:',
     '- The decision happens inside a platform the client does not control (app store search, in-marketplace ranking, platform feeds).',
@@ -394,10 +396,10 @@ function llms() {
     '1. Download the checker and run it: ' + SITE + '/mkeo-check.py',
     '   python mkeo-check.py <url>    # exit 0 pass, 1 fail, 2 could not measure',
     '   source: https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py',
-    '2. Exit 0 = all MACHINE-DECIDABLE checks pass. It does NOT mean all 23 nodes pass.',
+    `2. Exit 0 = all MACHINE-DECIDABLE checks pass. It does NOT mean all ${nodes.length} nodes pass.`,
     '   Scope: the script judges all of S1 plus two prerequisites of S2 (a <main> container and exactly one H1).',
     '   It never scores passage self-sufficiency, entity signals, corroboration or correction -- those print as MANUAL.',
-    '   Reporting "exit 0" as "all 23 nodes pass" is wrong and will be caught by the human.',
+    `   Reporting "exit 0" as "all ${nodes.length} nodes pass" is wrong and will be caught by the human.`,
     '3. Exit 1 = something failed. Fix it and run again. At most 3 rounds.',
     '4. Exit 2 = could not measure (timeout, unreachable). This is NOT a defect. Measure again; do not rewrite working pages.',
     '',
@@ -505,7 +507,7 @@ function llmsFull() {
   //   只给一堆节点正文而不说怎么跑检查、怎么复算，它会自己编一套流程。
   L.push('## Tools (downloadable, no dependencies)', '');
   L.push(`- **Checker** — ${SITE}/mkeo-check.py`);
-  L.push('  `python mkeo-check.py <url>` · exit 0 = every MACHINE-DECIDABLE check passed (not "all 23 nodes"); 1 = something failed; 2 = could not measure (not a defect — measure again).');
+  L.push(`  \`python mkeo-check.py <url>\` · exit 0 = every MACHINE-DECIDABLE check passed (not "all ${nodes.length} nodes"); 1 = something failed; 2 = could not measure (not a defect — measure again).`);
   L.push(`- **Probe** — ${SITE}/mkeo-probe.py (optional, costs the user's API money)`);
   L.push('  `python mkeo-probe.py <url> --brand <name> --terms "t1,t2"` · asks a model whether it knows the brand.');
   L.push("  ★ Requires the user's own API key and their explicit consent. ASK FIRST. If they decline or give no key, skip it — never decide this on their behalf, and never write their key to a file.");
