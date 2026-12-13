@@ -73,7 +73,11 @@ function head(node, lang, reg) {
   const title = zh ? `${node.title.zh} · ${node.id} | MKEO` : `${node.title.en} · ${node.id} | MKEO`;
   // 中文按「字数」算宽度，英文按字符算；超长就按句子边界收，别在词中间切断。
   const descOf = (text) => {
-    const cap = zh ? 78 : 155;   // 中文 78 字 ≈ 英文 155 字符的视觉宽度
+    // ★ 中文的 cap 原来按"78 字"算，但中文答案单元常在 40–70 字，
+    //   按句子边界截断后只剩第一句（实测 10 页 <50 字符），被 mkeo-check 报"描述过短"。
+    //   这里把中文放到 110 字：整句保留的答案单元通常全进得去，
+    //   而 110 字 ≈ 英文 155 字符，视觉宽度仍在安全范围内。
+    const cap = zh ? 110 : 155;
     const len = (t) => (zh ? t.replace(/\s+/g, '').length : t.length);
     if (len(text) <= cap) return text;
     const parts = text.split(/(?<=[。．.！!？?；;])/).filter((x) => x.trim());
@@ -85,7 +89,13 @@ function head(node, lang, reg) {
     if (!acc) acc = text.slice(0, cap);
     return acc.replace(/[\s，,、：:]+$/, '') + (zh ? '…' : ' …');
   };
-  const desc = descOf(node.answer_unit[lang]);
+  // ★ 兜底：截断后仍不足 50 字符，说明答案单元本身太短。
+  //   此时**不截断**，整段照用 —— 短描述好过残缺描述。
+  //   答案单元过短本身由 check-framework 的 lint（闸5）报警，这里不重复判，也不掩盖。
+  let desc = descOf(node.answer_unit[lang]);
+  if (desc.replace(/\s/g, "").length < 50) {
+    desc = node.answer_unit[lang];
+  }
   const href = zh ? `${SITE}/zh/framework/${node.slug}/` : `${SITE}/framework/${node.slug}/`;
   const alt = zh ? `${SITE}/framework/${node.slug}/` : `${SITE}/zh/framework/${node.slug}/`;
   const crumbHome = zh ? `${SITE}/zh/` : `${SITE}/`;

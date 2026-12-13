@@ -434,7 +434,7 @@ nodes:
     title: { en: "Category agreement", zh: "品类一致" }
     answer_unit:
       en: "A mention only counts when it puts you in the same category you claim. Being praised as something else is worse than silence, because it teaches the model the wrong slot to file you under."
-      zh: "只有把你放进你自己声称的品类里的提及才算数。被夸成别的东西比沉默更糟，因为它教模型把你归错档。"
+      zh: "只有把你放进你自己声称的品类里的提及才算数。被夸成别的东西比沉默更糟，因为它教模型把你归错档；而档错了，后面每一次推荐都会错在同一个地方。"
     gate: { en: "≥ 2 sources use the same category term", zh: "≥ 2 个来源使用同一品类词" }
     metric: category_agreement
     verify:

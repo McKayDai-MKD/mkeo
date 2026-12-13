@@ -228,6 +228,12 @@ def parse(html):
     return d
 
 
+# ★ Cloudflare 的邮箱混淆是**响应时**注入的：源站 HTML 里是 mailto:，
+#   经过 CF 代理后变成 /cdn-cgi/l/email-protection#<hex>。
+#   这个路径不是页面，服务端也拿不到（它是 CF 的边缘端点），
+#   不排除就会把每一个被保护过的邮箱报成死链 —— 站点没坏，是代理改写了 HTML。
+CF_EDGE = ("/cdn-cgi/",)
+
 NON_PAGE = (".txt", ".xml", ".json", ".png", ".jpg", ".jpeg", ".svg",
             ".webp", ".ico", ".pdf", ".zip", ".css", ".js", ".woff", ".woff2")
 
@@ -259,6 +265,8 @@ def norm_path(href, base, origin=None):
         return None
     path = p.path or "/"
     low = path.lower()
+    if any(low.startswith(x) for x in CF_EDGE):
+        return None
     if low.endswith(NON_PAGE):
         return None
     if not path.endswith("/") and "." not in path.rsplit("/", 1)[-1]:
@@ -426,21 +434,147 @@ def check_site(base):
         + (f"；{unreached} 条超时未测成" if unreached else ""),
         "对页面里的站内链接逐个请求，非 200 即死链")
 
+    # ★ S2-N5-L01 有效入链：剔除锚定页、路标列表、同簇兄弟后还剩几条
+    #   为什么必须单独一条：正文入链只数 <main> 还不够。首页与列表页会链到
+    #   每一个节点，这两条对任何站都成立，"≥2 条"因此永远通过、永远不报警。
+    #   真正能区分的，是"有没有人因为需要而链过来"。
+    #   ⚠ 本项是**统计**，不判 pass/fail：判定依赖"簇"的定义，而簇要人来划。
+    structural, effective, clusters = _inbound_roles(ok, inbound)
+    eff_zero = sorted(p for p, n in effective.items() if n == 0 and p != "/")
+    thick = sorted(effective.items(), key=lambda kv: -kv[1])[:3]
+    eff_detail = (
+        f"{len(eff_zero)}/{len(effective)} 页有效入链为 0"
+        + (f"；最厚三页：" + "、".join(f"{p} {n} 条" for p, n in thick if n) if any(n for _, n in thick) else "")
+    )
+    rec("MKEO-S2-N5-L01", "有效入链（剔除锚定页/路标页/同簇兄弟）", "stat",
+        eff_detail, "角色见 /framework/answer-path-coverage/；簇按同一面或同一产品划")
+
+    # ★ S2-N5 同簇入链占比：>70% 说明这些链是模板给的，不是推荐
+    skewed = []
+    for p, n in inbound.items():
+        if p == "/" or n == 0:
+            continue
+        own = structural.get(p, 0) + clusters.get(p, 0)
+        if own / n > 0.7 and n >= 2:
+            skewed.append((p, round(own / n * 100)))
+    skewed.sort(key=lambda kv: -kv[1])
+    rec("MKEO-S2-N5", "同簇入链占比（>70% 视为导航的延伸）", "stat",
+        (f"{len(skewed)} 页同簇占比 >70%"
+         + (f"：" + "、".join(f"{p} {v}%" for p, v in skewed[:3]) if skewed else ""))
+        if inbound else "无可统计的入链",
+        "剔掉首页/列表页/同簇兄弟后，看还剩几条真正为读者写的链")
+
+    # ★ S2-N5-L04 外链：可信度靠能打开的一手来源，不靠自家域名循环
+    ext = {}
+    for p, v in ok.items():
+        for href, in_main in parse(v["html"]).links:
+            if not in_main:
+                continue
+            h = (href or "").strip()
+            if not h.startswith(("http://", "https://")):
+                continue
+            host = urllib.parse.urlparse(h).netloc.lower()
+            self_hosts = {urllib.parse.urlparse(b).netloc.lower()}
+            if urllib.parse.urlparse(b).hostname:
+                self_hosts.add(urllib.parse.urlparse(b).hostname.lower())
+            if host and host not in self_hosts and not host.endswith(".mkeo.io"):
+                ext.setdefault(p, []).append(h)
+    ext_urls = sorted({u for us in ext.values() for u in us})[:40]
+
+    def probe_ext(u):
+        st4, _, _ = fetch(u, retries=1)
+        return u, st4
+
+    ext_dead = []
+    if ext_urls:
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for u, st4 in ex.map(probe_ext, ext_urls):
+                # 403/429 是被挡不是死链；0 是没测成
+                if st4 in (404, 410, 500, 502, 503):
+                    ext_dead.append((u, st4))
+    rec("MKEO-S2-N5-L04", "正文对外引用（一手来源、链接能打开）", "stat",
+        f"{len(ext)} 页有正文外链，去重 {len(set(u for us in ext.values() for u in us))} 个目标，{len(ext_dead)} 个打不开"
+        + (f"：{ext_dead[0][0]} ({ext_dead[0][1]})" if ext_dead else ""),
+        "每条统计/外部事实链到一手来源；不引二手聚合，不为自己域名凑数")
+
     # --- 需人工的项（不判，只列出）
     for nid, nm, why in [
 
         ("MKEO-S3-N4", "有出处的论断", "每个数字是否有来源——需读内容"),
         ("MKEO-S2-N2", "问题清单", "买家真实问题是否覆盖——需品类知识"),
+        ("MKEO-S2-N5", "答案路径覆盖（落点是否齐全）", "读者路径上有没有零落点——需读内容，落点可以是锚点"),
     ]:
         rec(nid, nm, "manual", why, "见 /framework/ 对应节点")
 
     return log, {"total": len(ok), "orphan": orphan, "thin": thin,
                  "dead": [t for t, _ in real_dead],
-                 "no_canonical": no_canon, "no_h1": no_h1}
+                 "no_canonical": no_canon, "no_h1": no_h1,
+                 "effective_zero": eff_zero,
+                 "cluster_skewed": skewed,
+                 "external_dead": [u for u, _ in ext_dead]}
+
+
+ANCHOR_PATHS = ("/", "/zh/", "/en/")
+
+
+def _top(p):
+    """顶层段（语言前缀不算）：/zh/framework/x/ 与 /framework/x/ 属于同一簇。"""
+    parts = [x for x in p.split("/") if x]
+    if parts and parts[0] in ("zh", "en", "ja", "de", "fr", "es"):
+        parts = parts[1:]
+    return parts[0] if parts else ""
+
+
+def _inbound_roles(ok, inbound):
+    """按链接来源的角色拆入链：structural（首页/顶层列表）、cluster（同簇）、effective（其余）。
+
+    ★ 这里对"簇"的判断是最保守的版本：只把**同一顶层路径**当同簇
+      （/framework/x/ 与 /framework/y/ 同簇，/metrics/ 则不同）。
+      它一定会高估同簇、低估有效入链——这是有意的：这项是警报，
+      宁可多报几页"需要人看"，也不要漏报成"一切正常"。
+    """
+    structural, effective, clusters = {}, {}, {}
+    page_urls = list(ok.keys())
+
+    # 谁链到了谁（只在正文内）
+    out = {}
+    for p, v in ok.items():
+        seen = set()
+        for href, in_main in parse(v["html"]).links:
+            if not in_main:
+                continue
+            t = norm_path(href, "https://x" + p)
+            if t and t in ok and t != p and t not in seen:
+                seen.add(t)
+                out.setdefault(t, set()).add(p)
+
+    # ★ 哪些页面算"锚定页/路标页"（结构来源，不算推荐）：
+    #   ① 锚定页：各语言的首页；
+    #   ② 路标页：深度 <= 1 的索引页（/framework/、/usage/、/zh/metrics/ 这类列表），
+    #      它们的作用就是把所有子页列出来 —— 从列表页来的链对每一页都成立，等于导航。
+    #   剔除这两类之后，剩下的才是"有人因为需要而链过来"的。
+    def is_structural(src):
+        if src in ANCHOR_PATHS:
+            return True
+        segs = [x for x in src.split("/") if x]
+        if segs and segs[0] in ("zh", "en", "ja", "de", "fr", "es"):
+            segs = segs[1:]
+        return len(segs) <= 1
+
+    for target in page_urls:
+        srcs = out.get(target, set())
+        n_struct = sum(1 for s in srcs if is_structural(s))
+        n_cluster = sum(1 for s in srcs
+                        if not is_structural(s) and _top(s) == _top(target))
+        structural[target] = n_struct
+        clusters[target] = n_cluster
+        effective[target] = max(0, len(srcs) - n_struct - n_cluster)
+    return structural, effective, clusters
 
 
 # ---------------------------------------------------------------- 输出
-ICON = {"pass": "PASS", "fail": "FAIL", "manual": "MANUAL", "error": "ERROR"}
+ICON = {"pass": "PASS", "fail": "FAIL", "manual": "MANUAL", "error": "ERROR",
+        "stat": "STAT"}
 
 
 def main():
@@ -474,8 +608,9 @@ def main():
     npass = sum(1 for r in log if r["status"] == "pass")
     nfail = len(fails)
     nman = sum(1 for r in log if r["status"] == "manual")
+    nstat = sum(1 for r in log if r["status"] == "stat")
     verdict = "PASS" if code == 0 else ("ERROR" if code == 2 else "FAIL")
-    print(f"{verdict} · 通过 {npass} · 不通过 {nfail} · 需人工 {nman}")
+    print(f"{verdict} · 通过 {npass} · 不通过 {nfail} · 需人工 {nman} · 仅统计 {nstat}")
     # ★ 退出码 0 的作用域必须说清，否则智能体会把"机器可判定项通过"报告成
     #   "23 个节点全部达标"。这两件事差得很远：本脚本只能判 S1 全部 + S2 的两项前置。
     if code == 0:
@@ -487,6 +622,10 @@ def main():
         print("修完重跑本命令，机器可判定项全 PASS 才算收工（需人工项另计）。")
     if nman:
         print("需人工项不要自动判定——留给能读内容的人。")
+    if nstat:
+        print("★ 仅统计项（STAT）不进退出码，也不判 pass/fail：它们依赖「簇怎么划」这类"
+              "需要人先决定的前提。把 STAT 的 0 报成「通过」是错的——它只说明没有警报，"
+              "不说明内链写对了。")
     # ★ 提醒：管道会吃掉退出码。
     #   `python mkeo-check.py x | tail` 的 $? 是 tail 的，永远是 0，
     #   智能体会误以为通过了。要拿真实退出码就别接管道，或用 ${PIPESTATUS[0]}。
