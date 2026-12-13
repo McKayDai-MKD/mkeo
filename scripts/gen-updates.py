@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "record S2-N5, and stop the prompts from lying about scope":
+        "记下 S2-N5 这次改动，并修掉提示词里对自身作用域的错误陈述",
     "add S2-N5 answer-path coverage - internal links by reader path, not by count":
         "新增 S2-N5 答案路径覆盖 —— 内链改成按读者路径判，不再按链接条数判；顺带收紧两条入链口径",
 }
