@@ -138,9 +138,25 @@ def judge(answer, brand, alt_names, terms):
         if m and brand.lower().replace(" ", "") in m.group(1).lower().replace("-", ""):
             evidence = f"官网域名：{m.group(1)}"
     if not evidence:
-        hits = [t for t in terms if t and t.lower() in low]
-        if len(hits) >= 2:
-            evidence = "业务词：" + "、".join(hits[:3])
+        # ★ 业务词按「词」匹配，不要求多词短语逐字出现。
+        #   2026-12-13 实测教训：客户填 "payment API"，模型写 "a suite of APIs"，
+        #   短语匹配失败 → 明明答对却判成不认识（Stripe 认识度从 1.0 掉到 0.0）。
+        #   判定要宽在「有没有描述对你是干什么的」，不能宽在「用词是否一致」。
+        hits = []
+        for t in terms:
+            if not t:
+                continue
+            words = [w for w in re.split(r"[\s\-_/]+", t.lower()) if len(w) >= 3]
+            if not words:
+                continue
+            if all(w in low for w in words):
+                hits.append(t)
+        # 短语原样出现也算（更强的证据），但不再是唯一途径。
+        # 门槛：命中 ≥2 个业务概念；或命中 1 个「多词业务词」（如 payment API 的
+        # payment+API 都出现）——那已经足够说明模型知道你是干什么的。
+        strong = [t for t in hits if len(re.split(r"[\s\-_/]+", t.strip())) >= 2]
+        if len(hits) >= 2 or strong:
+            evidence = "业务词：" + "、".join((hits or strong)[:3])
 
     return {"unknown": bool(disclaimer), "recognized": bool(evidence) and not disclaimer,
             "disclaimer": disclaimer, "evidence": evidence}
