@@ -342,6 +342,14 @@ def check_site(base, questions=None):
         origin = f"{o.scheme}://{o.netloc}"
     urls = [urllib.parse.urljoin(b, urllib.parse.urlparse(u).path or "/") for u in urls]
     targets = urls[:MAX_PAGES] or [b]
+    # ★ 审计范围必须说清。没有 sitemap 时这里只有首页一页，
+    #   于是"入链 0/1 页为 0"看起来像通过，其实是"只测了一页"。
+    #   把样本数带上，并单独报一条范围说明。
+    single_page = not urls
+    rec("MKEO-S1-N3-scope", "审计范围", "stat",
+        (f"没有 sitemap，只审首页 1 页 —— 入链/孤岛/同簇三项在这里没有意义"
+         if single_page else f"按 sitemap 审 {len(targets)} 页"),
+        "没有 sitemap 时先修 sitemap，否则站点级结论无从谈起")
 
     def one(u):
         # ★ 页面的键必须是"路径"（/xx/），不能是完整 URL：
@@ -398,17 +406,20 @@ def check_site(base, questions=None):
     # ★ 抓取不全时不能判 fail：sitemap 有 63 页，只抓到 40 页就去判"入链不足"，
     #   报出来的是抓取失败，不是站点缺陷。这种情况报 error（没测成），不报 fail。
     incomplete = len(ok) < max(1, int(len(targets) * 0.9))
+    too_small = len(ok) < 3   # 单页或两页：入链统计没有意义，不许判 pass
     rec("MKEO-S1-N1-L01", "两条入链（只算正文）",
-        "error" if (thin and incomplete) else ("fail" if thin else "pass"),
+        "stat" if too_small else ("error" if (thin and incomplete) else ("fail" if thin else "pass")),
         f"正文入链 <2 的页 {len(thin)} 个；其中为 0 的 {len(orphan)} 个"
         + (f"｜但只抓到 {len(ok)}/{len(targets)} 页，这次判定不作数" if incomplete else "")
+        + (f"｜样本只有 {len(ok)} 页，不判 —— 站点级结论需要整站" if too_small else "")
         + (f"｜示例：{', '.join(orphan[:3])}" if orphan else ""),
         "抓页面，只数 <main> 内的 <a href>；整页计数会把导航算进去，永远通过")
 
     # ★ S1-N1-L02 零正文入链即孤岛（sitemap 不算豁免）
     rec("MKEO-S1-N1-L02", "零正文入链即孤岛",
-        "fail" if orphan else "pass",
-        f"{len(orphan)} 页正文入链为 0" + (f"：{', '.join(orphan[:5])}" if orphan else ""),
+        "stat" if too_small else ("fail" if orphan else "pass"),
+        f"{len(orphan)} 页正文入链为 0" + (f"：{', '.join(orphan[:5])}" if orphan else "")
+        + (f"｜样本只有 {len(ok)} 页，不判" if too_small else ""),
         "同样的正文计数，找出入链为 0 的页，逐个补一条相关内链")
 
     # 死链

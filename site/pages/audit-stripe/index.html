@@ -97,17 +97,22 @@
   <tr><td>MKEO-S1-N3</td><td>URL and sitemap hygiene</td><td class="fail">fail</td><td><b>sitemap.xml returns 404 — there is no sitemap</b></td></tr>
   <tr><td>MKEO-S2-N1</td><td>Answer unit (H1 and description)</td><td class="fail">fail</td><td>1 page with multiple H1 / 1 page with a too-short description</td></tr>
   <tr><td>MKEO-S2-N3</td><td>Semantic container</td><td class="pass">pass</td><td>Has <code>&lt;main&gt;</code></td></tr>
-  <tr><td>MKEO-S1-N1-L01</td><td>Two body inbound links</td><td class="pass">pass</td><td>0 pages below the threshold</td></tr>
-  <tr><td>MKEO-S1-N1-L02</td><td>Zero body inbound links = orphan</td><td class="pass">pass</td><td>0 orphan pages</td></tr>
-  <tr><td>MKEO-S1-N1-L03</td><td>Dead links</td><td class="pass">pass</td><td>4 internal targets sampled, 0 truly dead</td></tr>
+  <tr><td>MKEO-S1-N1-L01</td><td>Two body inbound links</td><td>STAT</td><td>Only 1 page could be audited — no sitemap means no page set. Not judged.</td></tr>
+  <tr><td>MKEO-S1-N1-L02</td><td>Zero body inbound links = orphan</td><td>STAT</td><td>Same reason: a site-level claim needs the site</td></tr>
+  <tr><td>MKEO-S1-N1-L03</td><td>Dead links</td><td class="pass">pass</td><td>40 internal targets sampled, 0 truly dead</td></tr>
   <tr><td>MKEO-S3-N4</td><td>Sourced claims</td><td>MANUAL</td><td>Requires reading the content</td></tr>
   <tr><td>MKEO-S2-N2</td><td>Question inventory</td><td>MANUAL</td><td>Requires category knowledge</td></tr>
+  <tr><td>MKEO-S2-N5</td><td>Support gaps</td><td>MANUAL</td><td>No inventory supplied — cannot measure</td></tr>
+  <tr><td>MKEO-S2-N5</td><td>Landing-spot completeness</td><td>MANUAL</td><td>Needs reading; a landing spot can be an anchor</td></tr>
 </table>
 </div>
-<div class="cmd">FAIL · 6 pass · 2 fail · 2 manual<br>[exit 1]</div>
+<div class="cmd">FAIL · 4 pass · 2 fail · 4 manual · 6 stat<br>[exit 1]</div>
 
-<div class="note"><b>One detail worth stopping on.</b> The script judges 8 items, but 10 lines appear above; the other 2 are <code>MANUAL</code>, which it <b>refuses to score</b>. So 6 + 2 = 8 adds up, and the "<!--MKEO:NODECOUNT--> nodes" were never fully tested.
+<div class="note"><b>One detail worth stopping on.</b> Ten lines appear above, but only <b>4</b> are pass and <b>2</b> are fail — those six are what the exit code is built from. The two <code>MANUAL</code> lines the script <b>refuses to score</b>, and the seven <code>STAT</code> lines it <b>measured but does not judge</b>.<br>
 <b>If someone hands you exit 1 and says "your site has 2 problems, the rest is fine", they have counted untested items as passing ones.</b></div>
+
+<div class="warn"><b>A correction we made after re-running this audit on 2026-12-14.</b> This page used to list the two inbound-link checks as <b>pass</b> for stripe. That was wrong. stripe has no sitemap, so the checker could only fetch <b>one page</b> — and "0 of 1 pages is below the threshold" is not a result, it is an empty sample. The checks now report <code>STAT</code> instead, and a separate scope line says so out loud.<br>
+<b>We are less willing to publish a green tick than a correct blank.</b> If a check had nothing to count, saying "pass" is the same error the method exists to prevent — and we made it on our own example page.</div>
 
 <h2>Step 2 — what fixing those items actually means</h2>
 <p>"Fail" on its own is worthless. What matters is the next action and how you verify it yourself.</p>

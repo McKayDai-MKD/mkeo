@@ -97,17 +97,22 @@
   <tr><td>MKEO-S1-N3</td><td>URL 与 sitemap 卫生</td><td class="fail">不通过</td><td><b>sitemap.xml 返回 404，没有 sitemap</b></td></tr>
   <tr><td>MKEO-S2-N1</td><td>答案单元（H1 与描述）</td><td class="fail">不通过</td><td>多 H1 1 页 / 描述过短 1 页</td></tr>
   <tr><td>MKEO-S2-N3</td><td>语义容器</td><td class="pass">通过</td><td>有 <code>&lt;main&gt;</code></td></tr>
-  <tr><td>MKEO-S1-N1-L01</td><td>两条正文入链</td><td class="pass">通过</td><td>正文入链不足的页 0 个</td></tr>
-  <tr><td>MKEO-S1-N1-L02</td><td>零正文入链即孤岛</td><td class="pass">通过</td><td>0 页孤岛</td></tr>
-  <tr><td>MKEO-S1-N1-L03</td><td>死链</td><td class="pass">通过</td><td>抽查 4 条站内指向，0 条真死链</td></tr>
+  <tr><td>MKEO-S1-N1-L01</td><td>两条正文入链</td><td>STAT</td><td>没有 sitemap，只抓到 1 页——没有页面集合可供统计，不判</td></tr>
+  <tr><td>MKEO-S1-N1-L02</td><td>零正文入链即孤岛</td><td>STAT</td><td>同上：站点级结论需要整站</td></tr>
+  <tr><td>MKEO-S1-N1-L03</td><td>死链</td><td class="pass">通过</td><td>抽查 40 条站内指向，0 条真死链</td></tr>
   <tr><td>MKEO-S3-N4</td><td>有出处的论断</td><td>MANUAL</td><td>需读内容判断</td></tr>
   <tr><td>MKEO-S2-N2</td><td>问题清单</td><td>MANUAL</td><td>需品类知识判断</td></tr>
+  <tr><td>MKEO-S2-N5</td><td>支持缝隙</td><td>MANUAL</td><td>未传问题清单 —— 无法测量</td></tr>
+  <tr><td>MKEO-S2-N5</td><td>落点是否齐全</td><td>MANUAL</td><td>需读内容，落点可以是锚点</td></tr>
 </table>
 </div>
-<div class="cmd">FAIL · 通过 6 · 不通过 2 · 需人工 2<br>[exit 1]</div>
+<div class="cmd">FAIL · 通过 4 · 不通过 2 · 需人工 4 · 仅统计 6<br>[exit 1]</div>
 
-<div class="note"><b>这里有个细节值得停下来看。</b>脚本只判 8 项，但页面上一共写着 10 行；那 2 行是 <code>MANUAL</code>，它<b>拒绝打分</b>。所以「通过 6 + 不通过 2 = 8」对得上，而「<!--MKEO:NODECOUNT--> 个节点」根本没被全测。
+<div class="note"><b>这里有个细节值得停下来看。</b>页面上一共十行，但只有 <b>4 行通过</b>和 <b>2 行不通过</b>——退出码只由这六行构成。另外 2 行 <code>MANUAL</code> 是脚本<b>拒绝打分</b>，7 行 <code>STAT</code> 是<b>测了但不判</b>。
 <b>如果谁拿着 exit 1 说「你的站有 2 个问题，其余全好」，那是把没测的当成了好的。</b></div>
+
+<div class="warn"><b>2026-12-14 重跑这套审计之后，我们改了这页。</b>这页原来把两条入链检查写成<b>通过</b>，那是错的。stripe 没有 sitemap，检查器只能抓到<b>一页</b>——而「1 页里有 0 页不达标」不是一个结果，它是个空样本。现在这两项报 <code>STAT</code>，并单列一行说明审计范围。<br>
+<b>我们宁愿登一个正确的空白，也不登一个绿勾。</b>一项检查如果没有任何东西可数，说它「通过」正是这套方法存在要防的那件事——而这件事，我们是在自己拿来做示范的页面上犯的。</div>
 
 <h2>第二步：这些项具体怎么修</h2>
 <p>「不通过」本身没有价值，有价值的是知道下一步做什么、以及怎么自己验。</p>
