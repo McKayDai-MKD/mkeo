@@ -169,6 +169,13 @@ def main():
              "/usage/", "/zh/usage/", "/audit-stripe/", "/zh/audit-stripe/", "/data/"}
     known = set(FIXED) | {f"/framework/{n['slug']}/" for n in nodes if n.get("slug")} \
                        | {f"/zh/framework/{n['slug']}/" for n in nodes if n.get("slug")}
+    # ★ 只有英文版的页面（与 build.mjs 的 PAGES 里标 only:'en' 的那条保持一致）。
+    #   这里的校验是：中文页渲染时不能给它加 /zh 前缀，否则线上就是一条死链
+    #   （2026-12-13 实际发生过：/zh/data/ 404）。
+    EN_ONLY = {"/data/"}
+    for t in EN_ONLY:
+        if t not in known:
+            fails.append(f"[闸10] 英文独有页 {t} 不在已知页面表里 —— 两张表已经不同步")
     for n in nodes:
         for pth in (n.get("paths") or []):
             t = pth.get("to")

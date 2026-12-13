@@ -240,6 +240,16 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-si
 
 // 按 URL 反查某个目标页的标题：/framework/x/ → reg.nodes 里的 x
 // 非节点页（/data/、/metrics/ 等）返回 null，由调用方回落成路径本身。
+// 只有英文一版的页面：中文页链它们时不能加 /zh 前缀，否则就是死链
+// （/data/ 在 build.mjs 的 PAGES 里标了 only:'en'，这里必须与之一致）
+const EN_ONLY = new Set(['/data/', '/data/README.md']);
+
+function pathHref(to, zh) {
+  if (!zh) return to;
+  if (to.startsWith('/zh/') || EN_ONLY.has(to)) return to;
+  return '/zh' + to;
+}
+
 let _REG = null;
 function pathTitle(to, lang) {
   if (!_REG) return null;
@@ -285,7 +295,7 @@ ${myLeaves.map((l) => `  <article class="leaf" id="${esc(l.id)}">
 <p class="note">${t.pathsHint}</p>
 <ul class="paths">
 ${myPaths.map((x) => `  <li>${inline(x[lang] || x.en || '')}
-    <a class="pv" href="${zh && !x.to.startsWith('/zh/') ? '/zh' + x.to : x.to}">${esc(pathTitle(x.to, lang) || x.to)}</a>
+    <a class="pv" href="${pathHref(x.to, zh)}">${esc(pathTitle(x.to, lang) || x.to)}</a>
     <span class="pvc">${esc(ROLE_LABEL[x.role] || x.role || '')}</span></li>`).join('\n')}
 </ul>`
     : '';

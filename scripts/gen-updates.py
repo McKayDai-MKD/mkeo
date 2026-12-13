@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "fix /zh/data/ dead link and the cluster granularity in the checker":
+        "修掉两条真死链来源：中文页链到只有英文版的 /data/，以及检查器把整个 /framework/ 当同一簇",
     "give every node a reader-path out-links set (S2-N5 paths)":
         "给 24 个节点补上「读者接下来需要什么」——每条链接都写明读者卡在哪一步，占掉原来同面兄弟的位置",
     "check effective inbound links, cluster skew and external links":
