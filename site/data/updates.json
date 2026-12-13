@@ -1,10 +1,42 @@
 {
  "generated_from": "git log",
- "total": 44,
+ "total": 47,
  "groups": [
+  {
+   "date": "2026-12-14",
+   "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "18a9f76",
+     "kind": "other",
+     "label": "Other",
+     "scope": "",
+     "text": "S2-N2 becomes machine-decidable once a question inventory is supplied",
+     "text_zh": ""
+    }
+   ]
+  },
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "188d096",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "53bcefa",
+     "kind": "new",
+     "label": "New",
+     "scope": "questions",
+     "text": "add the reader question inventory and make the support-gap gate real",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "9f1dfd1",
