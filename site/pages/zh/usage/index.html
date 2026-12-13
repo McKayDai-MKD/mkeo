@@ -95,19 +95,28 @@
 
 <div class="cmd"><span class="k">load</span> mkeo.io — 审计 <span class="s">example.com</span> 并修掉全部不达标项。<br>
 每轮自己跑 <code>mkeo-check</code> 验证，不要中途停下来问我。<br>
-跑到退出码 0 就停止改机器可判定项，然后写交接报告（格式见下）。<br>
+跑到退出码 0 就停止改机器可判定项，然后交东西。<br>
+<br>
+<b>交付物必须是一份单文件 HTML 报告，不是聊天里的 Markdown 表格。</b><br>
+三行命令，按顺序跑：<br>
+&nbsp;&nbsp;<code>python mkeo-check.py example.com --json &gt; check.json</code><br>
+&nbsp;&nbsp;<code>python mkeo-report.py check.json --title "example.com 审计报告" -o report.html</code><br>
+脚本在 <code>https://mkeo.io/mkeo-check.py</code> 和 <code>/mkeo-report.py</code>，用 curl 取。<br>
+<b>做完把 report.html 的路径告诉我，不要只在聊天里贴一张 Markdown 表。</b><br>
 MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
-<b>报告是任务的最后一步，不是可选项。</b><br>
-如果跑不到退出码 0，也要写报告，并说明卡在哪。<br>
+<b>这份网页报告是任务的最后一步，不是可选项。</b><br>
+如果跑不到退出码 0，报告照做，并在里面说明卡在哪。<br>
 <br>
 <b>技术面做完之后，停下来问我一次：要不要顺便测 AI 认识度？</b><br>
 测的话需要我提供一家大模型的 API key（哪家都行），并且在我本机跑，<br>
-结果只写本地文件。我不给 key 或说不测，就只交技术面的报告，不要自己想办法绕。<br>
+结果只写本地文件。我同意后再跑 <code>mkeo-probe.py</code>，<br>
+然后加 <code>--probe probe.json</code> 重跑一次 <code>mkeo-report.py</code>，把结果合进同一份网页。<br>
+我不给 key 或说不测，就只交技术面那一版报告，不要自己想办法绕。<br>
 <br>
 只有这四件事可以停下来问我：删数据、改 DNS 或备案、<br>
 动线上凭据、改冻结的主干定义。</div>
 
-<p class="why"><b>为什么不用你盯着：</b>因为它不给自己打分。它去跑一个返回退出码的脚本——<b>退出码 0 才算机器可判定项全过</b>；而报告，是你核对它有没有真做到的唯一凭据。</p>
+<p class="why"><b>为什么不用你盯着：</b>因为它不给自己打分。它去跑一个返回退出码的脚本——<b>退出码 0 才算机器可判定项全过</b>；而那份网页报告，是你核对它有没有真做到的唯一凭据。<b>只回一句「搞定了」而不给 report.html，等于没交付。</b></p>
 
 <div class="warn"><b>退出码 0 不等于「23 个节点全达标」。</b>脚本只判 S1 全部，外加 S2 的两项前置（有没有 <code>&lt;main&gt;</code>、是否恰好一个 H1）。段落自足性、实体与出处、互证、纠错它一律不判，只标 MANUAL。<b>如果它的报告说「全部达标」而没提 MANUAL 那几项，就是虚报。</b></div>
 

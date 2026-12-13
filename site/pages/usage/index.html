@@ -95,20 +95,28 @@
 
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> and fix every failing item.<br>
 Run <code>mkeo-check</code> yourself after each round; do not stop to ask me.<br>
-When it exits 0, stop fixing machine-decidable items — then write the handover report (see below).<br>
+When it exits 0, stop fixing machine-decidable items — then deliver.<br>
+<br>
+<b>The deliverable is a single-file HTML report, not a Markdown table in chat.</b><br>
+Two commands, in order:<br>
+&nbsp;&nbsp;<code>python mkeo-check.py example.com --json &gt; check.json</code><br>
+&nbsp;&nbsp;<code>python mkeo-report.py check.json --title "example.com audit" -o report.html</code><br>
+Fetch the scripts from <code>https://mkeo.io/mkeo-check.py</code> and <code>/mkeo-report.py</code>.<br>
+<b>When done, give me the path to report.html — do not just paste a Markdown table into chat.</b><br>
 Do not invent answers for the MANUAL items; leave them blank and say so in the report.<br>
-<b>The report is the last step of the task, not an optional extra.</b><br>
-If you cannot reach exit 0, still write the report and say what is blocking.<br>
+<b>This HTML report is the last step of the task, not an optional extra.</b><br>
+If you cannot reach exit 0, still produce the report and say inside it what is blocking.<br>
 <br>
 <b>After the technical pass, stop and ask me once: should we also measure AI recognition?</b><br>
 That needs an API key from one model vendor (whichever I choose), it runs on my machine,<br>
-and results are written to a local file only. If I decline or give no key, deliver the<br>
-technical report alone — do not find a workaround.<br>
+and results are written to a local file only. Only after I agree, run <code>mkeo-probe.py</code>,<br>
+then re-run <code>mkeo-report.py</code> with <code>--probe probe.json</code> to merge it into the same page.<br>
+If I decline or give no key, deliver the technical-only version — do not find a workaround.<br>
 <br>
 Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
 touching live credentials, or editing a frozen core definition.</div>
 
-<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 means every machine-decidable check passed — and the report is how you check that it did not just say so.</p>
+<p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 means every machine-decidable check passed — and that HTML report is how you check that it did not just say so. <b>"Done" with no report.html attached is not a delivery.</b></p>
 
 <div class="warn"><b>Exit 0 does not mean "all 23 nodes pass".</b> The script judges all of S1 plus two prerequisites of S2 (a <code>&lt;main&gt;</code> container and exactly one H1). Passage self-sufficiency, entity and sourcing, corroboration and correction are never scored — they are printed as MANUAL. <b>If the report claims everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
 

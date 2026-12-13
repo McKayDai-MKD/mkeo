@@ -1,10 +1,19 @@
 {
  "generated_from": "git log",
- "total": 32,
+ "total": 33,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "484d867",
+     "kind": "new",
+     "label": "New",
+     "scope": "contact",
+     "text": "expose mckay@mkeo.io - the site had no contact channel at all",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "033c281",
