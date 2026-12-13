@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 57,
+ "total": 59,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "b6d5bdf",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "4a8ead3",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "usage",
+     "text": "the main prompt had grown to 24 lines; cut it back to 10",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "47335f8",
