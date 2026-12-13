@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "tell readers how to get the support-gap count":
+        "使用方式页补一句：加 --questions 才会得到支持缝隙条数，不给就报「没测成」",
     "add the reader question inventory and the support-gap check":
         "补上读者问题清单（15 条，带版本号）与「支持缝隙」判定——这道门第一次真的判出东西",
     "fix /zh/data/ dead link and the cluster granularity in the checker":

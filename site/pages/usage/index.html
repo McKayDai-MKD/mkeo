@@ -249,7 +249,7 @@ python mkeo-check.py example.com</div>
 <p>See what it looks like first: <b><a href="/audit-stripe/">a real audit, end to end</a></b> — stripe.com put through the whole pipeline, one technical check failed, while all four models knew it. That contrast says more than any description.</p>
 <p>The hardest part of any prompt is "how do I verify it". Reading a report by hand always leaves room for flattering prose, so there is a script: one file, zero dependencies, Python 3.9+, returns an exit code. Have the agent score its own work with it.</p>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
-python mkeo-check.py <span class="s">https://your-site</span></div>
+python mkeo-check.py <span class="s">https://your-site</span></div><p class="note">Add <code>--questions questions-v1.json</code> to also get a support-gap count instead of an opinion: it checks every support-type question in the inventory against a real page or anchor, and reports the ones that land nowhere. Without the file the checker says <b>could not measure</b> — it never reports a pass it did not run.</p>
 <p><b>Three exit codes, three different meanings:</b></p>
 <table id="exit-codes">
   <tr><th><code>0</code></th><td>Every machine-decidable check passed. Note — <b>this is not "all <!--MKEO:NODECOUNT--> nodes pass"</b>; it judges all of S1 plus two prerequisites of S2</td></tr>

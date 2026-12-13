@@ -249,7 +249,7 @@ python mkeo-check.py example.com</div>
 <p>先看它实际跑出来什么样：<b><a href="/zh/audit-stripe/">一次真实的审计</a></b>——拿 stripe.com 跑完整套，技术项挂了一项，而四个模型全都认识它。那个对照比任何说明都清楚。</p>
 <p>话术里最难落实的一条是「我怎么验」。靠人读报告永远会有水分，所以这里有一个脚本：一个文件、零依赖、Python 3.9+，跑完返回退出码。你让智能体拿它给自己打分。</p>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
-python mkeo-check.py <span class="s">https://你的站</span></div>
+python mkeo-check.py <span class="s">https://你的站</span></div><p class="note">加上 <code>--questions questions-v1.json</code> 才会得到「支持缝隙」的条数，而不是一句看法：它把清单里每条支持类问题逐条对一个真实页面或锚点，把落空的列出来。不给这份文件时，检查器报<b>没测成</b>——它不会把没跑过的项报成通过。</p>
 <p><b>三种退出码，含义不同：</b></p>
 <table id="exit-codes">
   <tr><th><code>0</code></th><td>机器可判定项全过。注意——<b>不等于 <!--MKEO:NODECOUNT--> 个节点全达标</b>，它只判 S1 全部加 S2 的两项前置</td></tr>
