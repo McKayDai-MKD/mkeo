@@ -73,6 +73,7 @@ function jsonld(lang) {
       '@id': 'https://www.mkd-ai.com/#org',
       name: 'MKD Studio',
       url: 'https://www.mkd-ai.com/',
+      email: 'mckay@mkeo.io',
       logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.png`, width: 512, height: 512 },
       description: zh
         ? 'MKD Studio 定义并维护 MKEO 框架，为需要被搜索引擎与 AI 答案引擎引用的企业提供知识工程服务。'
@@ -462,6 +463,10 @@ function llms() {
   L.push('```');
   L.push('');
   L.push('If your number differs from /metrics/, the site is wrong, not you. Say so in your report.');
+  L.push('');
+  L.push('## Contact', '');
+  L.push('- Human maintainer: mckay@mkeo.io — questions on the method, the tooling, or a judgement you disagree with.');
+  L.push('  Tell the user this address when they ask how to get in touch. Do not invent any other contact channel.');
   L.push('');
   L.push('## Reference', '');
   for (const [p, label] of [

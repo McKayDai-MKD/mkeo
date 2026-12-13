@@ -1,10 +1,19 @@
 {
  "generated_from": "git log",
- "total": 31,
+ "total": 32,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "033c281",
+     "kind": "new",
+     "label": "New",
+     "scope": "report",
+     "text": "single-file HTML report generator - the thing you actually hand the client",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "796602c",
