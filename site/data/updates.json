@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 49,
+ "total": 51,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "3b0c295",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "bba0260",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "prompts",
+     "text": "teach every prompt about --questions, and stop the report calling stats \"not measured\"",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "663fc03",
