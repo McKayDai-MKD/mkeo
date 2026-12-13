@@ -507,6 +507,19 @@ def check_site(base, questions=None):
     #      分母是人写的清单，所以「缝隙=0」可以是真做到，也可以是把清单写小。
     #      故此：① 清单必须带版本号与冻结日期；② 没给清单时报 error 不报 pass；
     #      ③ 每条问题的 source 必须能在站上找到（否则是编的题）。
+    # ★ S2-N2 有一半是机器能判的：清单是否存在、是否带版本号、是否可公开下载。
+    #   另一半（这些题是不是买家真的会问）仍然需要人，所以这项报 stat 而不是 pass。
+    if questions:
+        qs2, qe2 = _load_questions(questions)
+        rec("MKEO-S2-N2", "问题清单（可下载、带版本号）", "stat",
+            f"清单可读，版本 {qs2[0].get('version') if qs2 else '?'}，共 {len(qs2 or [])} 条"
+            if not qe2 else f"清单有问题：{qe2}",
+            "问题清单是否公开可下载、带版本号；题目是不是买家真会问的仍需人判")
+    else:
+        rec("MKEO-S2-N2", "问题清单", "manual",
+            "未提供清单；S2-N2 的门是「每个产品线一份、带版本号」——传 --questions 才算",
+            "清单是否覆盖买家真会问的问题——需品类知识")
+
     if not questions:
         rec("MKEO-S2-N5", "答案路径覆盖（支持缝隙）", "manual",
             "未提供问题清单 —— 无法测量。传 --questions <文件> 才算这道门",
@@ -564,7 +577,7 @@ def check_site(base, questions=None):
     for nid, nm, why in [
 
         ("MKEO-S3-N4", "有出处的论断", "每个数字是否有来源——需读内容"),
-        ("MKEO-S2-N2", "问题清单", "买家真实问题是否覆盖——需品类知识"),
+
         ("MKEO-S2-N5", "答案路径覆盖（落点是否齐全）", "读者路径上有没有零落点——需读内容，落点可以是锚点"),
     ]:
         rec(nid, nm, "manual", why, "见 /framework/ 对应节点")
