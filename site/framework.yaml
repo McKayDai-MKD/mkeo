@@ -104,6 +104,27 @@ nodes:
       zh:
       - "你在浏览器里看到的，和爬虫收到的是两个不同的文档。现代页面大多在 HTML 到达之后才开始组装：标题在，答案不在，浏览器用四十毫秒把缺口补上，而抓取程序拿到的是一个空壳。"
       - "测试很直接：关掉 JavaScript，刷新，读一遍。你想被引用的那段东西不在，它就是不在——再多结构化数据也补不回来，因为内容是靠读者那边组装出来的。先服务端渲染，再谈增强。"
+    paths:
+      - to: /framework/index-selection/
+        role: needs
+        en: "Being crawlable is only half of being reachable. The other half is being chosen out of what the crawler already has."
+        zh: "抓得到只是一半。另一半是被选中——从爬虫手上已经拿到的一堆页面里被挑出来。"
+      - to: /framework/question-page-coverage/
+        role: needs
+        en: "A page nobody asked a question about is not saved by being crawlable. Which questions this site claims to answer decides whether anyone ever needs the page."
+        zh: "一个没人问过问题的页面，抓得到也救不了它。这个站声称回答哪些问题，决定了有没有人需要这页。"
+      - to: /data/
+        role: evidence
+        en: "The probe dataset. Every number on this site, including the ones about crawling, can be recomputed from it."
+        zh: "探测数据集。本站每个数字都能从这里重算，包括关于抓取的那些。"
+      - to: /framework/engine-entry/
+        role: needs
+        en: "A crawler is only one of the doors a machine comes through. The same content read through an assistant's retrieval step behaves differently."
+        zh: "爬虫只是机器进来的一扇门。同一份内容经过助手的检索那一步，表现并不一样。"
+      - to: /framework/index-selection/
+        role: needs
+        en: "Rendering the page is the first door. Getting it kept is the second, and the second one is where most frameworks quietly lose the page."
+        zh: "把页面渲染出来是第一道门。让页面被留下是第二道，而大多数框架是在第二道悄悄丢掉这页的。"
     updated: 2026-11-29
     where: ["/framework/ Layer 1"]
 
@@ -131,6 +152,27 @@ nodes:
       - "两件事被一个词盖住了。抓不到，是规则问题；不被收录，是选择问题。你可以把第一个修得干干净净，仍然输掉第二个——被允许抓取，不等于引擎愿意把一个索引位分给你。"
       - "这项决定大多丢在同一个地方：对一个不存在的页面回 200。于是每个地址都是有效页，索引里塞满服务器兜底返回的那一页，而你真正在乎的页面，要去和上千个近乎一样的页面抢位置。它看起来是个健康网站，行为像一间镜子宫。"
       - "一条命令就能查：请求一个本该不存在的 URL，返回 200 就说明有软 404——在修掉它之前，你之后发布的任何东西都不会被干净地收录。**本站直到长出真正的 404 页那天，一直有这个问题**：修它花了一个下午，不修的代价是它之前写下的每一页。"
+    paths:
+      - to: /framework/url-and-sitemap-hygiene/
+        role: needs
+        en: "The usual reason a canonical URL still does not get indexed is that the sitemap listed an address that returns something other than 200."
+        zh: "一个 canonical 写对了却仍不进索引的常见原因：sitemap 里列的地址返回的不是 200。"
+      - to: /framework/crawl-reachability/
+        role: needs
+        en: "Before a page can be selected it has to be rendered. If the body only exists after JavaScript runs, there is nothing to index."
+        zh: "页面要先被渲染出来才谈得上被选中。如果正文只在 JS 执行后才存在，就没有东西可以收。"
+      - to: /framework/answer-unit/
+        role: needs
+        en: "An indexed page that does not answer one clear question gets indexed and never retrieved. Selection is the floor, not the goal."
+        zh: "收录了一页却答不出一个清楚的问题，结果是进了索引、永远不被检索。被选中是地板，不是目的。"
+      - to: /framework/search-visibility/
+        role: needs
+        en: "Being selected into the index is the precondition for ever appearing in a position. This is where that precondition gets measured."
+        zh: "被选进索引，是能出现在任何一个位次的前提。这里就是这个前提被量的地方。"
+      - to: /framework/recommendation/
+        role: needs
+        en: "An index slot is the entry ticket to being chosen. Whether being chosen actually happens is measured with category questions that never name a brand."
+        zh: "索引位只是被选中的入场券。被选中到底有没有发生，要用从不提品牌名的品类问题来量。"
     updated: 2026-11-29
     where: []
 
@@ -156,6 +198,23 @@ nodes:
       zh:
       - "sitemap 不是送给引擎的礼物，是一份契约：这些 URL 存在，这是它们真实的日期。给每个 URL 都盖当天的日期，你就教会了爬虫「这个字段没有意义」——从此它彻底忽略它，包括真正重要的那一天。"
       - "契约的另一半是这些 URL 得能打开。一份列着 404 页面的 sitemap，比没有 sitemap 更糟：你花掉了抓取预算，只证明了你在自己站点的事上都不可信。"
+    paths:
+      - to: /framework/index-selection/
+        role: needs
+        en: "A clean sitemap only helps if each listed URL is also the canonical one. Two URLs for one page split the signal."
+        zh: "干净的 sitemap 只有在每个 URL 同时就是 canonical 时才管用。一个页面两个地址会把信号拆开。"
+      - to: /framework/crawl-reachability/
+        role: needs
+        en: "Do not list a URL the crawler cannot render. A sitemap full of JavaScript-only pages is a list of empty rooms."
+        zh: "不要列一个爬虫渲染不了的地址。满是 JS-only 页面的 sitemap，是一串空房间。"
+      - to: /data/
+        role: evidence
+        en: "Where the measurement lives. A sitemap claim that nobody can check is just a claim."
+        zh: "测量存放的地方。一条没人能核的 sitemap 主张，只是主张。"
+      - to: /framework/url-and-sitemap-hygiene/
+        role: needs
+        en: "If the sitemap lists URLs that are not the canonical ones, every clean signal it carries gets split in two."
+        zh: "如果 sitemap 列的地址不是 canonical 的那个，它携带的每一个干净信号都会被拆成两半。"
     updated: 2026-11-29
     where: ["/framework/ Layer 1 Deliverables: sitemap.xml"]
 
@@ -175,6 +234,23 @@ nodes:
     verify:
       en: "Check each question on the inventory; a question with no unit counts in the denominator"
       zh: "按问题清单逐条核对，缺单元的问题计入分母"
+    paths:
+      - to: /framework/passage-self-sufficiency/
+        role: needs
+        en: "A well-written answer unit that opens with \"as described above\" is still unretrievable. Shape comes before content, and this is the step that decides it."
+        zh: "一个写得很好的答案单元，若以「如上所述」开头，仍然检索不到。形状先于内容，而这一步决定形状。"
+      - to: /framework/question-inventory/
+        role: needs
+        en: "One unit answers one question. Which question, and for which intent, has to come from a fixed list or the unit will answer the wrong one."
+        zh: "一个单元答一个问题。答哪个问题、哪种意图，必须来自一份固定清单，否则会答错那个。"
+      - to: /framework/question-page-coverage/
+        role: needs
+        en: "A unit with no page to sit on cannot be retrieved at all. The gap between \"written\" and \"landing somewhere\" is where most content dies."
+        zh: "一个单元如果没有任何页面承载，就完全检索不到。「写完了」和「落在某处」之间的缺口，是大多数内容死掉的地方。"
+      - to: /framework/passage-self-sufficiency/
+        role: needs
+        en: "An answer unit is the thing being cut out. Whether it survives the cut is the next question, and it is decided by how the unit opens, not by how long it is."
+        zh: "答案单元就是被剪下来的那个东西。它经不经得起剪，是下一个问题，而这件事由它怎么开头决定，不由它多长决定。"
     updated: 2026-11-29
     body:
       en:
@@ -202,6 +278,23 @@ nodes:
     verify:
       en: "questions-v<n>.json maps one-to-one to the probe IDs"
       zh: "questions-v<n>.json 与探针集 ID 一一对应"
+    paths:
+      - to: /framework/question-page-coverage/
+        role: needs
+        en: "A versioned list is only useful if you can point at the page that answers each item. The next question is always \"and where does this one land?\""
+        zh: "一份带版本号的清单，只有能指出每条对应哪一页时才有用。下一个问题永远是「这条落在哪」。"
+      - to: /framework/competitor-set/
+        role: needs
+        en: "The list has a denominator problem too: if the competitor set drifts, coverage and share-of-answer stop meaning the same thing between reports."
+        zh: "清单也有分母问题：竞品集一漂移，覆盖率和答案份额在两次报告之间就不再是同一件事。"
+      - to: /framework/answer-unit/
+        role: needs
+        en: "Each item on the list needs exactly one unit that answers it. Two units claiming one question is how a site answers itself."
+        zh: "清单上每一条都要恰好一个单元来答。两个单元认领同一个问题，就是一个站开始自说自话。"
+      - to: /framework/question-page-coverage/
+        role: needs
+        en: "A versioned list is only useful if you can point at the page that answers each item. The next question is always 'and where does this one land?'"
+        zh: "一份带版本号的清单，只有能指出每条对应哪一页时才有用。下一个问题永远是「这条落在哪」。"
     updated: 2026-11-29
     body:
       en:
@@ -227,6 +320,31 @@ nodes:
     verify:
       en: "Sample 20 passages, two blind raters score 0 / 0.5 / 1, report Kappa"
       zh: "随机抽 20 段，两人盲评 0/0.5/1，报 Kappa"
+    paths:
+      - to: /framework/answer-unit/
+        role: needs
+        en: "Self-sufficient is a property of one passage. Before asking whether a paragraph survives being cut out, agree on what unit is being cut."
+        zh: "自足是单个段落的事。在问一段话经不经得起剪下来之前，先定下剪的是哪个单位。"
+      - to: /framework/question-page-coverage/
+        role: needs
+        en: "A self-sufficient passage that answers a question no page claims is still not retrievable. The gap stays invisible until the two lists sit side by side."
+        zh: "一段自足的段落若回答的问题没有页面认领，仍然检索不到。这个缺口要把两张清单并排放才看得见。"
+      - to: /framework/crawl-reachability/
+        role: needs
+        en: "None of this matters if the passage never reaches the crawler. Server-side rendering is a precondition, not a tuning step."
+        zh: "如果这段内容根本没到爬虫手上，上面这些都不必谈。服务端渲染是前置条件，不是调优步骤。"
+      - to: /framework/url-and-sitemap-hygiene/
+        role: needs
+        en: "A self-sufficient paragraph is still lost if its URL is listed wrong or returns something other than 200. Reachability has a plumbing layer."
+        zh: "一段自足的段落，如果它的 URL 列错了、或返回的不是 200，依然丢了。到达这件事有一层管道。"
+      - to: /framework/question-inventory/
+        role: needs
+        en: "A passage can only be self-sufficient with respect to a question. Without a fixed question behind it, 'self-sufficient' has nothing to be sufficient for."
+        zh: "一段话只能相对于某个问题才是自足的。背后没有固定问题时，「自足」没有可以满足的对象。"
+      - to: /framework/url-and-sitemap-hygiene/
+        role: needs
+        en: "A self-sufficient passage is still lost if its URL is listed wrong or returns something other than 200. Reachability has a plumbing layer."
+        zh: "一段自足的段落，如果它的 URL 列错了、或返回的不是 200，依然丢了。到达这件事有一层管道。"
     updated: 2026-11-29
     body:
       en:
@@ -252,6 +370,23 @@ nodes:
     verify:
       en: "Join the question inventory against the sitemap; list the missing pages"
       zh: "问题清单 × sitemap 对表，缺页项直接列出"
+    paths:
+      - to: /framework/question-inventory/
+        role: needs
+        en: "Coverage needs a denominator. Which questions count is decided by the inventory, and an inventory that quietly grows makes every coverage figure a moving target."
+        zh: "覆盖率需要分母。算哪些问题由清单决定，而一份会悄悄变长的清单，让每个覆盖率数字都在移动球门。"
+      - to: /framework/answer-path-coverage/
+        role: needs
+        en: "A landing page exists, but does the reader's path end there? One hop to a page is not the same as no dead end along the way."
+        zh: "落地页有了，但读者这条路到那里就结束了吗？一跳能到一页，和路上没有死胡同，不是一回事。"
+      - to: /framework/answer-unit/
+        role: needs
+        en: "A page that lands a question but never states the answer in one citable passage has coverage on paper only."
+        zh: "一页认领了问题，却从未用一段可引用的文字把答案说出来——那是纸面上的覆盖。"
+      - to: /framework/answer-path-coverage/
+        role: needs
+        en: "One landing page per question is a complete first step, but a reader who then hits a dead end has still failed. Coverage and path are two different tests on the same set."
+        zh: "每个问题一个落地页是完整的第一步，但读者接着撞上死胡同，仍然是失败的。覆盖和路径是对同一批问题的两道不同测试。"
     updated: 2026-11-29
     body:
       en:
@@ -285,6 +420,23 @@ nodes:
       zh:
       - "这个站的第一版，把一个术语声明成了组织。MKEO 被写成 Organization 类型，配了 logo，还把自己当发布者——一个自造词穿着公司的衣服。机器遇到这种矛盾，处理方式是两边都不信。"
       - "一个实体，一个身份：这套实践是一个 DefinedTerm，维护它的工作室是一个有自己的 URL 的 Organization，每个页面复用同一个 @id，让散落的声明合并成一个节点，而不是三个互相竞争的。"
+    paths:
+      - to: /framework/sameas-graph/
+        role: needs
+        en: "Declaring one identity is the claim; four profiles a stranger can open in a browser is the proof. The claim without the proof is ignored."
+        zh: "声明一个身份是主张，四个陌生人能在浏览器里点开的档案才是证明。只有主张没有证明，会被忽略。"
+      - to: /framework/named-authorship/
+        role: needs
+        en: "An organisation cannot be held to a sentence. Once the entity is resolved, the next question is which person stands behind it."
+        zh: "组织没法为一句论断负责。实体定清楚之后，下一个问题是哪个人在背这句话。"
+      - to: /framework/sourced-claims/
+        role: needs
+        en: "A resolved entity making unsourced claims is still discounted — twice, because neither the speaker nor the sentence can be checked."
+        zh: "一个身份清楚却给无出处论断的主体，仍会被折价——而且折两次，因为说话的人和那句话都核不了。"
+      - to: /framework/search-visibility/
+        role: needs
+        en: "Entity resolution is checked by how the brand is named and filed. Keyword position is where that check becomes visible month to month."
+        zh: "实体是否定清楚，看的是品牌被怎么称呼、怎么归档。关键词位次是这件事逐月变得可见的地方。"
     updated: 2026-11-29
     where: ["/framework/ Layer 2", "JSON-LD"]
 
@@ -310,6 +462,23 @@ nodes:
       zh:
       - "sameAs 是唯一一个陌生人十秒内就能核查的自述字段。这就是它区别于 logo 和「关于我们」的地方：它内建了验证程序。"
       - "所以死链比没有更糟。空的 sameAs 什么也没说；四条死链说的是「你填了个字段但没看」——而模型会把你填过的其他字段也一并这样看待。"
+    paths:
+      - to: /framework/entity-singularity/
+        role: needs
+        en: "sameAs only works if there is one @id to attach it to. Four profiles floating without a single entity node is four strangers."
+        zh: "sameAs 只有在有一个 @id 可挂的时候才管用。四份档案各自漂着、没有单一实体节点，就是四个陌生人。"
+      - to: /framework/citation-assets/
+        role: needs
+        en: "Profiles make you findable; paste-ready assets make you citable. Being found is not the same as being quoted."
+        zh: "档案让人能找到你，可复制的资产让人能引用你。被找到和被引用不是一回事。"
+      - to: /data/
+        role: evidence
+        en: "The recompute script is itself a live artefact other people can open and run — the same test the profiles have to pass."
+        zh: "复算脚本本身就是一份别人能打开能跑的活档案——和那些平台档案要过的是同一道测试。"
+      - to: /framework/entity-singularity/
+        role: needs
+        en: "Four profiles only merge into one entity if something in the markup says they are the same thing. Without that node, sameAs is a list of unrelated URLs."
+        zh: "四份档案只有在标记里说明它们是同一个东西时才会合并成一个实体。没有那个节点，sameAs 就是一串互不相关的网址。"
     updated: 2026-11-29
     where: ["/framework/ Layer 2", "/metrics/ gates"]
 
@@ -335,6 +504,19 @@ nodes:
       zh:
       - "组织可以发布一句话；但只有人能为这句话负责。责任不会缩水成一个 logo，而把主张解析到实体的引擎，一直在找主张背后那个人——一个名字、一个点得开的档案、一段历史。"
       - "这是整张清单上最便宜、也最常被跳过的一项：一个作者页，真照片、真履历、点得开的链接。一个下午的成本，换的是站上每一句论断不至于在形式上无主。"
+    paths:
+      - to: /framework/entity-singularity/
+        role: needs
+        en: "A named author has to resolve to a page that exists and a stable ID. A name with no profile is a byline, not an author."
+        zh: "具名作者必须能落到一个真实存在的页面和一个稳定 ID 上。没有档案的名字是署名，不是作者。"
+      - to: /framework/sourced-claims/
+        role: needs
+        en: "Once there is a person who can be held to a claim, the claim still needs a source. Accountability and evidence are separate requirements."
+        zh: "有了能为论断负责的人之后，论断仍然需要出处。责任和证据是两件事。"
+      - to: /framework/authoritative-correction/
+        role: needs
+        en: "A named author is also who gets told when the answer is wrong. Attribution is what makes a correction land somewhere."
+        zh: "具名作者也是「答错了该通知谁」的那个人。归属才让一条纠错落到具体某处。"
     updated: 2026-11-29
     where: []
 
@@ -360,6 +542,27 @@ nodes:
       zh:
       - "最高级是最便宜的字，也是最容易被折价的字。「领先」不携带任何读者能据以行动的信息；一个带日期、带出处的数字携带全部。当引擎必须在无出处和有出处的主张之间选一个，这个选择没有悬念。"
       - "一个新兴实践能有的最强信任信号是否定式的：明说这个词还不是行业标准，不花任何成本，换来的可信度超过任何奖章——因为这句话，竞品永远不会写。"
+    paths:
+      - to: /data/
+        role: evidence
+        en: "A number with no dataset behind it is an assertion. The dataset is what lets someone who does not trust you check you anyway."
+        zh: "一个带数字却没有数据集支撑的论断，只是主张。数据集才是别人——哪怕他不信你——也能核你的原因。"
+      - to: /framework/attribution/
+        role: needs
+        en: "Sourcing a claim is not the same as knowing whether it changed anything. The next step is measuring what the claim bought."
+        zh: "给论断写出处，和知道它有没有改变什么，是两件事。下一步是量这句话买到了什么。"
+      - to: /framework/citation-assets/
+        role: needs
+        en: "A source nobody can copy is a source nobody cites. Make the citation paste-ready or it will not be used."
+        zh: "别人拿不走的出处，就是没人会引的出处。引用要能直接复制，否则不会被用。"
+      - to: /framework/passage-self-sufficiency/
+        role: needs
+        en: "A sourced number still has to survive being lifted out of the page. If the passage needs the table three sections away, nobody can quote it with its source intact."
+        zh: "一个有出处的数字，仍要经得起被从页面上拎出来。如果那段话要靠着三节之外的表格才读得懂，没人能把出处一起引走。"
+      - to: /framework/corroboration/
+        role: needs
+        en: "A claim you sourced is still only your word. The next question is whether anyone outside can say the same thing, and that happens in stages."
+        zh: "一条你写了出处的论断，仍然只是你的说法。下一个问题是站外有没有人能说同样的话，而这件事是分阶段发生的。"
     updated: 2026-11-29
     where: ["/framework/ Layer 2", "/ 的 note 段"]
 
@@ -422,6 +625,27 @@ nodes:
     sunset:
       en: "If S2 is still 0 after 12 months, retire the term: keep MKEO as a service name inside MKD Studio and stop presenting it as a standard."
       zh: "若 12 个月后第 2 段仍为 0，就该退休这个词：把 MKEO 保留为 MKD Studio 的服务名，不再当标准呈现。"
+    paths:
+      - to: /framework/category-agreement/
+        role: needs
+        en: "Corroboration only counts if the third party files you under the category you claim. Being praised as something else is worse than silence."
+        zh: "互证只有在第三方把你放进你自称的品类里时才算数。被夸成别的东西，比沉默更糟。"
+      - to: /framework/citation-assets/
+        role: needs
+        en: "Stage 2 corroboration is somebody using your term in their own words. That does not happen if quoting you takes manual work."
+        zh: "第 2 段互证是别人用自己的话使用你的术语。如果引用你要靠手打，这件事不会发生。"
+      - to: /data/
+        role: evidence
+        en: "Stage 0 is evidence you can produce alone. The dataset is the concrete form this site's stage 0 takes."
+        zh: "第 0 段是你能独立产出的证据。数据集就是本站第 0 段的具体形态。"
+      - to: /framework/entity-singularity/
+        role: needs
+        en: "Nobody corroborates an entity they cannot name and check. Resolving the name to one ID is what makes a third party able to refer to you at all."
+        zh: "没人会为一个说不出、也核不了的实体作互证。把一个名字收束到一个 ID，第三方才可能指得到你。"
+      - to: /framework/attribution/
+        role: needs
+        en: "Corroboration says other people repeat you. Attribution says whether any of that reaches your site as a visitor. Being repeated and being visited are different wins."
+        zh: "互证说的是别人重复了你。归因说的是这些有没有变成到访。被重复和被访问是两种不同的收益。"
     updated: 2026-11-29
     where: ["/framework/ Layer 2 verify: third-party mentions", "/timeline/ 第 4 个条件"]
 
@@ -447,6 +671,27 @@ nodes:
       zh:
       - "只有把你归进你声称的那个品类，这条提及才算数。被夸成别的东西比沉默更糟：沉默留下一个空位，而错的品类会把那个位置填上别人的定义，模型会把它记住。"
       - "检查是手工的，也很便宜。读那条来源，只问一句——他们把我们归到哪一类了？如果答案是「他们管我们叫一家 SEO 代运营」，而你在卖的是一套度量方法，那你不算被互证，你算被重新分类。"
+    paths:
+      - to: /framework/competitor-set/
+        role: needs
+        en: "A category with no fixed competitor list cannot be measured. Which brands share your shelf is the denominator behind every share figure."
+        zh: "没有固定竞品名单的品类无法测量。哪些品牌和你同一个货架，是每个份额数字背后的分母。"
+      - to: /framework/recognition/
+        role: needs
+        en: "Category is one of the four fields recognition is scored on. Getting it wrong is not a partial miss — it is a wrong answer."
+        zh: "品类是认知打分的四个字段之一。判错不是扣分，是答错。"
+      - to: /framework/sameas-graph/
+        role: needs
+        en: "A model files you somewhere based on what other sources say you are. That is decided by the profiles, not by your own tagline."
+        zh: "模型根据别的来源说你是什么来归档你。这件事由那些档案决定，不由你的口号决定。"
+      - to: /framework/corroboration/
+        role: needs
+        en: "Being filed under the right category is only half of corroboration; the other half is somebody who is not you saying it out loud. Category agreement is stage 1 evidence."
+        zh: "被归进正确的品类，只是互证的一半；另一半是不属于你的第三方把这句话说出来。品类一致是第 1 段的证据。"
+      - to: /framework/corroboration/
+        role: needs
+        en: "Category agreement is what a third party files you under. Whether that filing happened at all is the broader question, and it has three distinct stages."
+        zh: "品类一致说的是第三方把你归在哪一档。那个归档到底发生过没有，是更上层的问题，它有三个明显不同的阶段。"
     updated: 2026-11-29
     where: []
 
@@ -472,6 +717,27 @@ nodes:
       zh:
       - "引用是有成本的，而成本由引用你的人承担。如果引用你就得手打一遍，多数人会改成转述——而归因正是在转述里死掉的。"
       - "三样东西能把成本压到接近零：一个带稳定锚点的可复制定义块、一条 BibTeX、一个带版本号的数据集。它们都不是内容，它们是别人用来抓住你的把手。"
+    paths:
+      - to: /framework/corroboration/
+        role: needs
+        en: "Paste-ready assets exist to make stage 2 corroboration possible. The asset is the means; somebody else using it is the end."
+        zh: "可复制的资产是为了让第 2 段互证成为可能。资产是手段，别人用它才是目的。"
+      - to: /framework/named-authorship/
+        role: needs
+        en: "A citation nobody can attribute to a person is easy to drop. Who to credit has to be obvious, or credit will not be given."
+        zh: "一条无法归属到某个人的引用，最容易被删掉。该归功给谁必须一眼看出，否则不会有人归功。"
+      - to: /framework/answer-unit/
+        role: needs
+        en: "The thing people actually paste is a passage, not a page. If the passage cannot be lifted cleanly, the asset has nothing to package."
+        zh: "人们真正复制走的是段落，不是页面。如果段落不能被干净地拎出来，资产就没有东西可打包。"
+      - to: /framework/corroboration/
+        role: needs
+        en: "Assets exist so somebody else can cite you. Corroboration is the step where that actually happens, and it is measurable in stages."
+        zh: "资产存在的意义是让别人能引你。互证就是这件事真正发生的那一步，而且它按阶段可以量。"
+      - to: /framework/correction-verified/
+        role: needs
+        en: "An asset that gets cited will eventually get cited wrongly. Closing that loop needs a before and after probe, not a complaint."
+        zh: "一份会被引用的资产，迟早会被引错。收这个口需要改前改后成对的探针，而不是一句抱怨。"
     updated: 2026-11-29
     where: []
 
@@ -498,6 +764,31 @@ nodes:
       zh:
       - "认知要用陌生人的问法问——「X 是什么」——不给提示、不给品类、不给城市。然后按四个字段判分：名称、品类、地域、核心能力。错一个字段，整条答案就算错，并记下错的是哪个——因为错在哪，决定了你该改内容还是改实体。"
       - "是三种值，不是两种。提到了但说错、不知道、没提，是三个不同结果：unknown 是模型对你一无所知，absent 是它知道却没提。两者需要完全相反的治法，把它们并成「没提到」，就等于保证自己用同一种办法处理两种病。"
+    paths:
+      - to: /framework/engine-entry/
+        role: needs
+        en: "The same model answers differently through a bare API and through an assistant with retrieval. A recognition figure without its entry point is not a figure."
+        zh: "同一个模型，走裸 API 和走带检索的助手，答案不一样。没有入口的认知数字不是数字。"
+      - to: /framework/category-agreement/
+        role: needs
+        en: "Recognition has four fields and category is one of them. Knowing your name but filing you wrong still fails the check."
+        zh: "认知有四个字段，品类是其中之一。知道你的名字却归错档，仍然不算通过。"
+      - to: /framework/authoritative-correction/
+        role: needs
+        en: "When a model gets it wrong, the question is which source it read. Complaining to the model changes nothing; changing the source does."
+        zh: "模型答错时，要问的是它读的哪个来源。跟模型抱怨没有用，改来源才有用。"
+      - to: /framework/search-visibility/
+        role: needs
+        en: "Whether a model knows you and whether you rank for a keyword are two separate measurements. Recognition needs a keyword baseline beside it to be readable."
+        zh: "模型认不认识你，和你在关键词上排第几，是两个独立的测量。认知旁边必须有一条关键词基线才读得懂。"
+      - to: /framework/recommendation/
+        role: needs
+        en: "Knowing what a thing is and choosing it are different steps. A model can describe a brand correctly and still never put it on a shortlist."
+        zh: "知道一个东西是什么，和选它，是两步。一个模型可以准确描述一个品牌，同时永远不把它放进候选名单。"
+      - to: /framework/recommendation/
+        role: needs
+        en: "Recognising a name and being shortlisted are different outcomes, and the second one is what actually produces a customer."
+        zh: "认得一个名字和进入候选名单，是两种不同的结果，而真正带来客户的是第二种。"
     updated: 2026-11-29
     where: ["/metrics/ 1"]
 
@@ -523,6 +814,27 @@ nodes:
       zh:
       - "推荐要用不带品牌的品类问题去问——「最好的 X」「怎么选 X」「X 的替代方案」。这是商业指标：认知量的是你存不存在，推荐量的是有人要买的时候你会不会出现。"
       - "位次必须在跑第一条探针之前定义好，否则这个数字不可复现。答案里首次出现的顺序，列表型只数列表项，散文型按引入顺序，并列取最小号。而条件型答案——「取决于你的预算」——根本没有线性序，所以只报出现率与首位率，不报平均位次。"
+    paths:
+      - to: /framework/competitor-set/
+        role: needs
+        en: "A brand appearing on a list only means something against a fixed set of rivals. Otherwise every position is measured against a different shelf."
+        zh: "一个品牌出现在名单上，只有对着固定的一组对手才有意义。否则每个位次都是对着不同的货架量的。"
+      - to: /framework/share-of-answer/
+        role: needs
+        en: "Position on one answer is an anecdote. Mentions over all probes, divided by all brand mentions, is the number that can be compared."
+        zh: "在一条答案上排第几是轶事。所有探针里的提及数除以全部品牌提及，才是能拿来比的数字。"
+      - to: /framework/category-agreement/
+        role: needs
+        en: "Being recommended as the wrong kind of tool is a mention that actively misleads. Worth less than not appearing."
+        zh: "被推荐成错的那类工具，是一条会主动误导的提及。它比不出现更不值。"
+      - to: /framework/engine-entry/
+        role: needs
+        en: "A recommendation from a bare model with no retrieval and one from an assistant reading the web are not the same measurement."
+        zh: "一个没有检索的裸模型给的推荐，和一个读网页的助手给的推荐，不是同一个测量。"
+      - to: /framework/passage-self-sufficiency/
+        role: needs
+        en: "A brand that appears in a paragraph whose meaning depends on the whole page is easy for a model to drop. The passage has to name the brand and the reason in one breath."
+        zh: "一个品牌出现在一段离开整页就读不懂的话里，最容易被模型丢掉。那段话必须一口气既点名品牌、又说明理由。"
     updated: 2026-11-29
     where: ["/metrics/ 2"]
 
@@ -548,6 +860,23 @@ nodes:
       zh:
       - "答案份额是你在探针集里的提及数，除以所有品牌提及总数——唯一一个分母里有竞品的 AI 指标，也因此是唯一一个财务负责人能拿去对照着读的指标。"
       - "绝对提及数让人感觉良好，却什么也证明不了。十次提及没有意义，除非你知道这个品类一共产生了十次还是一千次。"
+    paths:
+      - to: /framework/competitor-set/
+        role: needs
+        en: "Share of answer is a fraction, and its denominator is the competitor list. Change the list and the share changes without anything real moving."
+        zh: "答案份额是一个分数，分母就是竞品名单。名单一改，份额就变，而现实什么都没动。"
+      - to: /framework/recommendation/
+        role: needs
+        en: "A share figure says how often you appear. Position says how prominently. Reading one without the other hides a lot."
+        zh: "份额说的是你出现得多不多。位次说的是你出现得多显眼。只看一个会漏掉很多。"
+      - to: /framework/attribution/
+        role: needs
+        en: "Being mentioned is not the same as being credited with the visit. Mention and arrival are measured in different places."
+        zh: "被提及和被记成这次访问的来源，不是一回事。提及和到访是在不同地方量的。"
+      - to: /framework/engine-entry/
+        role: needs
+        en: "An answer share pooled across engines and entry points describes no real user. The number has to name both before it means anything."
+        zh: "把不同引擎、不同入口的答案份额混在一起，不描述任何真实用户。数字必须先说清是哪两者，才有意义。"
     updated: 2026-11-29
     where: []
 
@@ -573,6 +902,27 @@ nodes:
       zh:
       - "搜索可见性有自己的一套分母——关键词 × 引擎 × 地域——永不与 AI 指标相加。两个分母不同的量加不起来；把它们加在一起的报告，产出的数字什么也不描述。"
       - "三种「没有」也必须分开。探测被拒是 blocked，引擎返回空是异常，关键词毫无在位是 absent。只有第三种是关于你的发现，前两种是关于测量的发现。"
+    paths:
+      - to: /framework/engine-entry/
+        role: needs
+        en: "A search visibility figure is always for a named engine and a named surface. Mixing them produces a number that describes no real experience."
+        zh: "搜索可见性数字永远对应某个具体引擎和某个具体入口。混在一起，得出的数字不描述任何真实体验。"
+      - to: /framework/index-selection/
+        role: needs
+        en: "Ranking requires being in the index first. A keyword that \"does not rank\" is often a page that was never selected."
+        zh: "要排名，先得进索引。一个「排不上去」的关键词，常常是一页从没被选中过。"
+      - to: /data/
+        role: evidence
+        en: "Blocked, empty and absent are three different results. The dataset keeps them apart; a summary table does not."
+        zh: "被拒绝、空结果、不存在是三种不同结果。数据集把它们分开存，汇总表不会。"
+      - to: /framework/share-of-answer/
+        role: needs
+        en: "Search visibility counts positions per keyword. Answer share counts mentions across questions. They are two different denominators asking two different things."
+        zh: "搜索可见性按关键词数位次，答案份额按问题数提及。两个分母问的是两件事。"
+      - to: /framework/share-of-answer/
+        role: needs
+        en: "Keyword positions and answer mentions are two different denominators asking two different questions. Reading one as the other is how a report inflates itself."
+        zh: "关键词位次和答案提及是两个不同的分母，问的是两个不同的问题。把一个读成另一个，报告就会自我膨胀。"
     updated: 2026-11-29
     where: ["/metrics/ 3"]
 
@@ -600,6 +950,19 @@ nodes:
       zh:
       - "分母是一个决定，不是一个事实。名单里放哪五家竞品，在你跑第一条探针之前就已经决定了你的份额是多少。"
       - "在一个报告周期内冻结它、公开它、带版本号。如果名单在周期中间变了，任何跨越这个边界的数字都不成立——你画出来的那条线，是名单的变化，不是可见性的变化。"
+    paths:
+      - to: /framework/share-of-answer/
+        role: needs
+        en: "This node defines the denominator; that node divides by it. Keeping the list fixed is what makes the fraction comparable across months."
+        zh: "这个节点定义分母，那个节点拿它做除法。名单固定，这个分数才能跨月比较。"
+      - to: /framework/question-inventory/
+        role: needs
+        en: "A competitor list without a fixed question list measures them on different questions each time. Both denominators have to be frozen."
+        zh: "只有竞品名单没有固定问题清单，每次量的其实是不同的问题。两个分母都得冻住。"
+      - to: /framework/recommendation/
+        role: needs
+        en: "Which brands count as rivals shows up most clearly in category questions that never mention any brand."
+        zh: "哪些品牌算对手，在最不提品牌名的品类问题里看得最清楚。"
     updated: 2026-11-29
     where: []
 
@@ -629,6 +992,23 @@ nodes:
       - "归因决定了 AI 可见性到底是生意数字，还是自娱指标。三层证据，强度各不相同——把它们混为一谈，是最快失去技术型买家的方式。"
       - "引用源是精确的：探针记录里存着答案引用的 URL，所以哪一页被用了是查表，不是估算。引荐流量是地板：多数 AI 点击不带 referrer，会落进 direct，所以诚实的说法永远是「至少」。因果是拿一个未干预的对照站做时间序列——你没法对模型做 A/B，假装能做的人，拿出的前后对比图没人会信第二次。"
       - "每一层按它真实的强度报。精确的那个数字承担论证，另外两个是背景。"
+    paths:
+      - to: /framework/sourced-claims/
+        role: needs
+        en: "Attribution starts with a claim that has a source. Without one there is nothing to trace a visit back to."
+        zh: "归因从一条有出处的论断开始。没有出处，就没有东西可以把访问追回去。"
+      - to: /framework/citation-assets/
+        role: needs
+        en: "If the page cited is not obviously yours, a traced visit does not help. The citation has to carry your name with it."
+        zh: "如果被引的那页看不出来是你的，追到了访问也没用。引用本身得带上你的名字。"
+      - to: /data/
+        role: evidence
+        en: "Every attribution number has to be recomputable, or it is a story about a graph. The records are here."
+        zh: "每个归因数字都要能复算，否则它只是一个关于图表的故事。原始记录在这里。"
+      - to: /framework/correction-verified/
+        role: needs
+        en: "Attribution tells you a visit came from an answer. Whether the answer was right is a separate question, and only a re-probe closes it."
+        zh: "归因告诉你这次到访来自某条答案。那条答案对不对是另一个问题，只有复测能收口。"
     updated: 2026-11-29
     where: []
 
@@ -656,6 +1036,19 @@ nodes:
       zh:
       - "同一个模型，从不同的门进来答案不一样。裸 API 没有检索，只能凭权重说话；独立助手会检索并给引用；浏览器侧栏答的是你眼前这一页。三个产品，一个 logo。"
       - "一个不带入口的数字不是测量，是轶事。每个数字都标明入口——永远不要把 API 的结果并进助手的结果里，只为让图表看起来完整。"
+    paths:
+      - to: /framework/recognition/
+        role: needs
+        en: "The entry point only matters because answers differ by it. Recognition is what you measure once the entry is fixed."
+        zh: "入口之所以重要，是因为答案随入口变。入口定下来之后，量的就是认知。"
+      - to: /framework/answer-path-coverage/
+        role: needs
+        en: "An assistant that retrieves will follow your links one hop further than a bare model does. Whether that hop lands is now measurable."
+        zh: "会检索的助手会比裸模型多跳一步跟你的链接。那一跳落不落地，现在是可以量的。"
+      - to: /framework/crawl-reachability/
+        role: needs
+        en: "A browser sidebar answers about the page in front of the reader. If that page is empty without JavaScript, the answer is about nothing."
+        zh: "浏览器侧栏答的是读者眼前这一页。如果这页脱离 JS 就是空的，答案是关于空无一物。"
     updated: 2026-11-29
     where: []
 
@@ -684,6 +1077,27 @@ nodes:
       zh:
       - "你没法跟模型讲理，也没有申诉窗口。你能改的，是它用来解析你这个实体的那组来源：你自己的页面、页面上的结构化数据、将来存在之后的百科条目、描述同一实体的平台档案。"
       - "所以每一个被识别出的错误，都必须变成一次有映射的改动——这个错误、改的哪个源、哪一天。一份没有映射的错误清单，只是一份带表格的抱怨。"
+    paths:
+      - to: /framework/correction-verified/
+        role: needs
+        en: "Editing a source is a hypothesis. Without a before and after probe the same error comes back and nobody notices."
+        zh: "改一个来源是假设。没有改前改后成对的探针，同一个错误会复发而没人察觉。"
+      - to: /framework/sameas-graph/
+        role: needs
+        en: "Most mis-answers start with the model not knowing which entity you are. Resolving the entity is the cheapest correction available."
+        zh: "大部分答错，始于模型不知道你是哪个实体。把实体定清楚，是最便宜的一种修正。"
+      - to: /framework/named-authorship/
+        role: needs
+        en: "Correcting a source works faster when the source is attached to a person someone can contact. Anonymous pages get fixed slowly."
+        zh: "当来源挂在一个能被联系到的人身上时，改起来更快。匿名页面总是修得很慢。"
+      - to: /framework/correction-verified/
+        role: needs
+        en: "The mapping from an error to a source is the work. Proving the source change actually moved the answer is the proof. One without the other is half a correction."
+        zh: "把错误映射到某个来源，是工作本身。证明改了来源之后答案真的变了，才是凭据。只有一半，就只是半次纠错。"
+      - to: /framework/engine-entry/
+        role: needs
+        en: "Which source a model read depends on which door it came through. Correcting a bare API answer fixes nothing if the assistant reads a different source."
+        zh: "模型读了哪个来源，取决于它从哪扇门进来。如果改的是裸 API 的答案，而助手读的是另一个来源，那什么也没改到。"
     updated: 2026-11-29
     where: []
 
@@ -713,6 +1127,27 @@ nodes:
       - "一次纠错，是一个带日期的假设。改动是容易的那一半：页面、结构化数据、平台档案。难的那一半是证明模型真的改了口——同一个问题、同一个引擎、在改动之后、并且被记录下来。"
       - "没有这一对记录，三件事会坏掉：你分不清修复和巧合；你不知道错误有没有复发；你也无法向客户证明这笔钱买到了变化。"
       - "改前的记录留着，改后的记录留着，中间那个日期也留着。这三样是纠错真的发生过的唯一证据。"
+    paths:
+      - to: /framework/authoritative-correction/
+        role: needs
+        en: "Re-probing closes the loop; it does not open it. Which source was actually changed is the step before the measurement."
+        zh: "复测是闭环的收尾，不是开头。到底改了哪个来源，是测量之前的那一步。"
+      - to: /framework/recognition/
+        role: needs
+        en: "The probe has to score the same four fields as the baseline, or the before and after do not describe the same thing."
+        zh: "复测必须和基线用同样的四个字段打分，否则改前改后讲的不是同一件事。"
+      - to: /data/
+        role: evidence
+        en: "A before and after pair is only evidence if both are stored. The dataset is where the pair lives."
+        zh: "改前改后这一对，双方都存下来才算证据。数据集就是这一对住的地方。"
+      - to: /framework/search-visibility/
+        role: needs
+        en: "Correction has a technical half too: if the fixed page is still not indexed or has slipped out of the top 100, the re-probe will fail for a reason that has nothing to do with the content."
+        zh: "纠错还有技术的一半：如果改好的页仍没进索引、或掉出前 100，复测会因为一个与内容无关的原因失败。"
+      - to: /framework/share-of-answer/
+        role: needs
+        en: "A correction is only worth repeating if the wrong answer was costing something. Answer share is where that cost is visible."
+        zh: "一条纠错只有在错答案真的在花钱时才值得反复做。答案份额就是那个代价可见的地方。"
     updated: 2026-11-29
     where: []
 
@@ -744,6 +1179,19 @@ nodes:
       - "真正经得起读者检验的标准窄得多：读者这条路有没有死胡同。读者带着任务来，主答案处理了前半段，接着是三个具体问题——怎么开始、坏了怎么办、和谁比。其中任何一条没有落点，读者就走了；而引用你的答案引擎，会在下一跳撞上同一面墙。"
       - "落点被有意设计成不等于页面。一个商品页里带安装故障章节和锚点，和单独开一页同样能回答问题，维护成本却更低。正是这一点，让这条规则不会退化成「一种问法造一页」——而那件事，Google 自己的指南明说是滥发内容。"
       - "角色决定哪些链接算数。一个支持页，如果没有人从它所服务的对象链过去，它在被需要的那一刻就不可达；一个终点页，如果入链只来自菜单和自己的兄弟页，那它从来没有被任何人推荐过。数链接要看是谁写的、为什么写，不看有几条。"
+    paths:
+      - to: /framework/question-page-coverage/
+        role: needs
+        en: "This node checks whether the path has dead ends. That node checks whether the first step exists at all. Start with the step that is missing."
+        zh: "这个节点查的是路上有没有死胡同。那个节点查的是第一步到底存不存在。先补缺的那一步。"
+      - to: /framework/passage-self-sufficiency/
+        role: needs
+        en: "A landing spot that cannot be clipped out and used on its own is not a landing spot. The support page has to survive the cut too."
+        zh: "一个落点如果剪下来就不能单独用，它就不是落点。支持页也得经得起被剪。"
+      - to: /framework/sourced-claims/
+        role: needs
+        en: "The fourth support is \"where does this number come from\". A path with a number and no way back to its source has one dead end left."
+        zh: "第四类支持是「这个数字哪来的」。一条路里有数字却回不到出处，就还剩一个死胡同。"
     updated: 2026-12-13
     where: []
 

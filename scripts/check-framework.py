@@ -160,6 +160,25 @@ def main():
             elif isinstance(v, dict) and not (v.get("en") and v.get("zh")):
                 fails.append(f"[闸9] {n['id']}.{k} 缺 en 或 zh")
 
+    # --- 闸 10：paths 的目标必须是真实存在的页面（2026-12-13 新增）
+    # ★ 为什么必须有：paths 是"读者接下来需要什么"，写错一个 slug 就是一条死链，
+    #   而且它在构建期完全看不出来（节点页是自动生成的，死链不会报错）。
+    #   已知站点页面 = 节点页 + 固定页，固定页在这里列全。
+    FIXED = {"/", "/zh/", "/framework/", "/zh/framework/", "/metrics/", "/zh/metrics/",
+             "/timeline/", "/zh/timeline/", "/updates/", "/zh/updates/",
+             "/usage/", "/zh/usage/", "/audit-stripe/", "/zh/audit-stripe/", "/data/"}
+    known = set(FIXED) | {f"/framework/{n['slug']}/" for n in nodes if n.get("slug")} \
+                       | {f"/zh/framework/{n['slug']}/" for n in nodes if n.get("slug")}
+    for n in nodes:
+        for pth in (n.get("paths") or []):
+            t = pth.get("to")
+            if t not in known:
+                fails.append(f"[闸10] {n['id']} 的 paths 指向不存在的页面: {t}")
+            if pth.get("role") not in ("needs", "evidence", "support"):
+                fails.append(f"[闸10] {n['id']} 的 paths role 非法: {pth.get('role')}（needs/evidence/support）")
+            if not (pth.get("en") and pth.get("zh")):
+                fails.append(f"[闸10] {n['id']} 的 paths 到 {t} 缺 en 或 zh —— 英文页会冒中文")
+
     # --- page_map 引用校验
     for pg in d.get("page_map") or []:
         for nid in pg["carries"]:

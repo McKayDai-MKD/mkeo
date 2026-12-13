@@ -39,6 +39,7 @@ mkeo-check — 对任意网址跑 MKEO 的机器可判定项，用退出码表�
 """
 import argparse
 import json
+import os
 import re
 import ssl
 import sys
@@ -518,11 +519,69 @@ ANCHOR_PATHS = ("/", "/zh/", "/en/")
 
 
 def _top(p):
-    """顶层段（语言前缀不算）：/zh/framework/x/ 与 /framework/x/ 属于同一簇。"""
+    """簇的判定：/framework/<slug>/ 取 slug 所属的「面」（MKEO-S1..S5 / O）。
+
+    ★ 这里踩过一个坑，记下来：最初用「第一段路径」当簇，结果 /framework/ 下
+      所有节点全被算成同一簇，跨面链接（S1→S2、S3→S4）一律被当成同簇吃掉，
+      有效入链永远是 0。簇的粒度必须是「面」，不是「目录」。
+      面由 slug 在注册表里的 parent 决定；注册表读不到时退化为目录。
+    """
     parts = [x for x in p.split("/") if x]
     if parts and parts[0] in ("zh", "en", "ja", "de", "fr", "es"):
         parts = parts[1:]
+    # /framework/<slug>/ → 用 slug 查 parent（面）
+    if len(parts) >= 2 and parts[0] == "framework" and _SURFACE_OF:
+        return _SURFACE_OF.get(parts[1], parts[0])
     return parts[0] if parts else ""
+
+
+_SURFACE_OF = {}
+
+
+_SURFACES_LOADED = [False]
+
+
+def _load_surfaces():
+    """尽力从同目录的 framework.yaml 读 slug→面；读不到就退化为目录级簇。
+
+    ★ 本脚本承诺零第三方依赖，所以**不能 import yaml**。
+      这里用正则扫 "  - id: X" / "    slug: s" / "    parent: P" 三条就够——
+      注册表的节点格式是稳定的，正则比引入依赖划算得多。
+    """
+    global _SURFACE_OF
+    if _SURFACES_LOADED[0]:
+        return
+    _SURFACES_LOADED[0] = True
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for cand in ("../site/framework.yaml", "framework.yaml", "../framework.yaml"):
+            fp = os.path.normpath(os.path.join(here, cand))
+            if not os.path.exists(fp):
+                continue
+            cur, got = {}, {}
+            slug = parent = None
+            with open(fp, encoding="utf-8") as f:
+                for line in f:
+                    m = re.match(r"^  - id: (\S+)\s*$", line)
+                    if m:
+                        if slug and parent:
+                            got[slug] = parent
+                        slug = parent = None
+                        continue
+                    m = re.match(r"^    slug: ([a-z0-9-]+)\s*$", line)
+                    if m:
+                        slug = m.group(1)
+                        continue
+                    m = re.match(r"^    parent: (MKEO-\w+)\s*$", line)
+                    if m:
+                        parent = m.group(1)
+            if slug and parent:
+                got[slug] = parent
+            if got:
+                _SURFACE_OF = got
+                return
+    except Exception:
+        return
 
 
 def _inbound_roles(ok, inbound):
@@ -533,6 +592,7 @@ def _inbound_roles(ok, inbound):
       它一定会高估同簇、低估有效入链——这是有意的：这项是警报，
       宁可多报几页"需要人看"，也不要漏报成"一切正常"。
     """
+    _load_surfaces()
     structural, effective, clusters = {}, {}, {}
     page_urls = list(ok.keys())
 
