@@ -195,6 +195,13 @@ python mkeo-report.py check.json --probe probe.json --title "客户名 审计报
 python mkeo-check.py example.com</div>
 <p class="why">这是最短的形式。加上 <code>--questions questions-v1.json</code>（文件在 <a href="/data/questions-v1.json">/data/questions-v1.json</a>）可以一并拿到支持缝隙条数。或者直接让智能体去读这个文件——它就是纯文本。源码：<a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
 
+<h3 id="linkgraph">要引用那个数，就得建全站链接图</h3>
+<p>检查器是从 sitemap 里抽样的，而抽样会打碎链接图——一个页面可能有入链，却因为链它的那页落在样本外而被算成孤岛。nextjs.org 实测：抽样审计报 <b>94</b> 个孤岛，全站图上是 <b>14</b> 个。错了 86 个，误报率 91%。</p>
+<p>如果这个孤岛数要拿去跟别人说，就用第二个工具。它走完 sitemap 里的每一个 URL，只抽链接，在完整图上算入链：</p>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-linkgraph.py</span><br>
+python mkeo-linkgraph.py <span class="s">https://example.com</span></div>
+<p class="why">代价是每页都要抓一次（nextjs.org 1164 页，16 并发约 4 分钟；vercel.com 9937 页要久得多）。它不判内容，只算链接。<b>凡是打算重复引用的数字，都用它。</b></p>
+
 <div class="warn"><b>退出码 2 这条比看起来重要。</b>网络抖动会产生随机失败，一个把每次超时都当成真缺陷的智能体，会去改本来没问题的页面。<b>脚本说"没测成"，正确的下一步是再测一次，不是改代码。</b></div>
 
 <h3 id="report-shape">交接报告 —— 必须交，按这个格式</h3>

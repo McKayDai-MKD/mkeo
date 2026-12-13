@@ -197,6 +197,13 @@ If the client insists on "a score", say plainly what this report gives instead: 
 python mkeo-check.py example.com</div>
 <p class="why">That is the shortest form. Add <code>--questions questions-v1.json</code> (file at <a href="/data/questions-v1.json">/data/questions-v1.json</a>) to get the support-gap count as well. Or point your agent at the file directly — it is plain text and readable. Source: <a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
 
+<h3 id="linkgraph">When the ambiguous number matters: build the full link graph</h3>
+<p>The checker samples from the sitemap, and sampling breaks the link graph — a page can have inbound links and still be counted as an orphan because the page linking to it fell outside the sample. Measured on nextjs.org: the sampled audit said <b>94</b> orphans, the full graph said <b>14</b>. 86 wrong, 91% false positives.</p>
+<p>If the orphan count is going to be quoted to someone, use the second tool. It walks every URL in the sitemap, extracts only links, and computes inbound counts on the whole graph:</p>
+<div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-linkgraph.py</span><br>
+python mkeo-linkgraph.py <span class="s">https://example.com</span></div>
+<p class="why">Costs one fetch per page (nextjs.org: 1164 pages, about 4 minutes at 16 workers; vercel.com: 9937 pages, much longer). It does not judge content, only links. <b>Use it for any number you intend to repeat.</b></p>
+
 <div class="warn"><b>The exit-2 rule matters more than it looks.</b> A flaky network produces random failures; an agent that treats every timeout as a real defect will rewrite working pages for no reason. If the check says it could not measure, the correct next step is to measure again — not to change code.</div>
 
 <h3 id="report-shape">The handover report — required, in this shape</h3>

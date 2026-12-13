@@ -945,7 +945,7 @@ for (const rel of walk(path.join(SRC, 'static'))) {
 // ---------- 把审计脚本发布到站上 ----------
 // 智能体读 llms.txt 后要去拿 mkeo-check，必须能直接下载到。
 // ★ 从 scripts/ 复制，而不是在 static/ 里放第二份 —— 两份副本一定会分叉。
-const TOOLS = ['mkeo-check.py', 'mkeo-probe.py', 'mkeo-report.py'];
+const TOOLS = ['mkeo-check.py', 'mkeo-probe.py', 'mkeo-report.py', 'mkeo-linkgraph.py'];
 for (const t of TOOLS) {
   const src = path.join(REPO, 'scripts', t);
   if (fs.existsSync(src)) emit(t, fs.readFileSync(src));

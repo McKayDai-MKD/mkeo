@@ -79,6 +79,8 @@
 
 <div class="warn"><b>Read this first.</b> These are third-party sites. We ran public, read-only checks and changed nothing on them. <b>This page does not say these companies build bad websites</b> — the opposite: they are among the best-built sites on the web, and they still fail one rule. That is exactly what makes the rule worth looking at.</div>
 
+<div class="warn"><b>Update, 2026-12-14: the orphan counts on this page are sample counts, and sampling makes them wrong.</b> We rebuilt the measurement as a full-site link graph and re-ran it on nextjs.org: the sampled audit reported <b>94</b> orphan pages; the full graph found <b>14</b>. Of those 94, <b>86 have inbound links</b> once the whole sitemap is walked. A 91% false-positive rate. The counts below are still shown because the comparison is the finding — but <b>do not quote them as "this site has N orphans".</b> See <a href="#linkgraph">the correction</a>.</div>
+
 <h2>What this data can and cannot show</h2>
 <p><b>If you are going to show this to someone else, show this box with it.</b> A table of numbers invites conclusions the measurement does not support. Here is the line, stated before the numbers rather than in a footnote after them.</p>
 <div class="scroll">
@@ -111,7 +113,17 @@
 <h2>What the numbers actually say</h2>
 <p><b>1. The inbound-link rule is the one almost nobody passes.</b> Of the four sites where a real page set could be audited, every single one has more than 90 pages with <b>zero</b> in-body inbound links — 166, 236, 297, 94. Not "a bit low". Zero. The orphan gate this whole method opens with is failed by figma, linear, vercel and next.js alike.</p>
 <p><b>2. But look closely at what those pages are, because the first version of this page got this wrong.</b> The zero-inbound URLs are <code>/fonts/…</code> and eight language prefixes on figma, <code>/changelog/…</code> and <code>/integrations/…</code> on linear, <code>/academy/…</code> and <code>/docs/…</code> on vercel, <code>/blog/…</code> and <code>/docs/…</code> on next.js. We first wrote that these were "generated pages nobody needs". That was an overreach. A tutorial chapter and a release note are real content with real readers. The honest statement is narrower: <b>they are pages no other page's body text points to.</b></p>
-<p><b>3. And here is the limit of the measurement, stated plainly.</b> This number counts links <b>only between the pages we fetched</b>. On vercel we fetched 300 of 9937. A page sitting at position 4000 could link to a page in our sample, and we would never see it. Worse: a page can link to its own series siblings — <code>/academy/nextjs-foundations/data-fetching</code> does link to <code>/academy/nextjs-foundations/cache-components</code> — but if both are outside the sample, the link contributes nothing to our count.</p>
+<p id="linkgraph"><b>3. We then rebuilt the measurement to check this, and the sampled number turned out to be mostly an artifact.</b> Sampling from a sitemap breaks the link graph: page A links to page B, but if A is not in the sample, that link does not exist as far as the count is concerned. So we wrote a second tool that walks <b>every</b> URL in the sitemap and builds the full link graph — links only, no content. On nextjs.org, against all 1164 pages:</p>
+<div class="scroll">
+<table class="wide">
+<tr><th></th><th>Sampled (300 pages)</th><th>Full link graph (1162 pages)</th></tr>
+<tr><td>Pages with zero inbound links</td><td><b>94</b></td><td><b>14</b></td></tr>
+</table>
+</div>
+<p><b>Of the 94 pages the sampled audit called orphans, 86 have inbound links on the full graph.</b> That is a 91% false-positive rate — a measurement error, not a finding. The pages were never orphans. Our sample just could not see the links that pointed at them.</p>
+<p>This is what the <a href="/audit-six-sites/">table above</a> cannot tell you, and it is why every count in it is labelled with its scope. <b>If you take one thing from this page: a link-graph number computed on a sample is not a link-graph number.</b></p>
+
+<p><b>4. And here is the remaining limit, stated plainly.</b> This number counts links <b>only between the pages we fetched</b>. On vercel we fetched 300 of 9937. A page sitting at position 4000 could link to a page in our sample, and we would never see it. Worse: a page can link to its own series siblings — <code>/academy/nextjs-foundations/data-fetching</code> does link to <code>/academy/nextjs-foundations/cache-components</code> — but if both are outside the sample, the link contributes nothing to our count.</p>
 <p><b>So what does the number actually mean?</b> One defensible reading: <b>in the sampled set, these pages are not reachable by body links from each other.</b> That is a real observation about a real weakness — a generated page set where every page only points forward to its own children tends to have no lateral entry points. It is <b>not</b> the same as "this page is an orphan on the live site", and we should not have implied it was.</p>
 
 <h2>Three bugs in our own checker, found by doing this</h2>
