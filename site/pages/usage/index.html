@@ -97,12 +97,53 @@ When it exits 0, stop fixing machine-decidable items — then write the handover
 Do not invent answers for the MANUAL items; leave them blank and say so in the report.<br>
 <b>The report is the last step of the task, not an optional extra.</b><br>
 If you cannot reach exit 0, still write the report and say what is blocking.<br>
+<br>
+<b>After the technical pass, stop and ask me once: should we also measure AI recognition?</b><br>
+That needs an API key from one model vendor (whichever I choose), it runs on my machine,<br>
+and results are written to a local file only. If I decline or give no key, deliver the<br>
+technical report alone — do not find a workaround.<br>
+<br>
 Stop and ask me only for: deleting data, changing DNS or ICP filing,<br>
 touching live credentials, or editing a frozen core definition.</div>
 
 <p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 means every machine-decidable check passed — and the report is how you check that it did not just say so.</p>
 
 <div class="warn"><b>Exit 0 does not mean "all 23 nodes pass".</b> The script judges all of S1 plus two prerequisites of S2 (a <code>&lt;main&gt;</code> container and exactly one H1). Passage self-sufficiency, entity and sourcing, corroboration and correction are never scored — they are printed as MANUAL. <b>If the report claims everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
+
+<h2>Step two — should we measure whether models know you?</h2>
+<p>The technical pass only proves <b>machines can read you</b>. It cannot prove <b>machines know you</b> — that is a different thing and can only be tested by actually asking. <a href="/audit-stripe/">The Stripe comparison</a> is the evidence: it fails a technical check while all four models know it, and our own site passes everything while none of them know it.</p>
+<p>So this step <b>asks you first</b> instead of running by default. The reason is practical: <b>it spends your money.</b></p>
+
+<div class="note"><b>Three boundaries, stated before anything runs:</b><br>
+<b>1. It bills your account.</b> Your API key, your usage. Four engines × 3 runs × 2 questions is roughly 1–3 RMB per site for one round.<br>
+<b>2. It runs on your machine.</b> Not uploaded to our server. The output is one local JSON file we never see.<br>
+<b>3. One engine is enough to start.</b> Fewer samples, same direction of answer.</div>
+
+<h3>Give the agent this</h3>
+<div class="cmd"><span class="k">load</span> mkeo.io — you finished the technical pass; now measure AI recognition.<br>
+<br>
+First, ask me these three questions and wait for answers:<br>
+1) Which engine? (DeepSeek / Kimi / Qwen / Zhipu — one is fine)<br>
+2) What is my key? (I will put it in an environment variable; do not write it to any file)<br>
+3) What is my brand name and 3-5 business terms? (needed to judge whether an answer is correct)<br>
+<br>
+Second, run it on my machine and upload nothing:<br>
+<span class="s">curl -O https://mkeo.io/mkeo-probe.py</span><br>
+<span class="s">export DEEPSEEK_API_KEY=the-key-I-gave-you</span><br>
+<span class="s">python mkeo-probe.py https://example.com --brand mybrand --terms "term1,term2"</span><br>
+<br>
+Third, add an "AI recognition" section to the handover report, respecting three rules:<br>
+- When a model says it does not know, record <b>unknown</b>, never zero — the two need opposite fixes<br>
+- Do not report a percentage below 3 samples<br>
+- Do not rank engines against each other; their temperature settings differ</div>
+
+<p class="why"><b>Why the agent must not decide this itself:</b> it does not know your budget, and it does not know whether you are willing to hand over a key. Only you can answer those. <b>Letting an agent spend money on a paid API by itself is exactly the kind of decision that should never be automated.</b></p>
+
+<h3>No key? You can still measure this</h3>
+<p>Open the web chat of DeepSeek, Kimi, Doubao or Yuanbao, ask the same questions by hand, and paste the answers back for the agent to judge. Free, fewer samples, but enough to settle the yes/no question of whether it knows you.</p>
+<div class="cmd"><span class="k">load</span> mkeo.io — I have no API key.<br>
+Give me three questions to ask in a web chat, I will paste the answers back, and you judge them<br>
+on recognition and recommendation.</div>
 
 <h3>Getting the checker</h3>
 <p>One file, no dependencies, Python 3.9+:</p>

@@ -400,6 +400,24 @@ function llms() {
     '3. Exit 1 = something failed. Fix it and run again. At most 3 rounds.',
     '4. Exit 2 = could not measure (timeout, unreachable). This is NOT a defect. Measure again; do not rewrite working pages.',
     '',
+    '## Optional step: AI recognition (ask first — it spends the user\'s money)',
+    '',
+    'The checker only proves machines can READ the site. Whether models KNOW the brand is a separate',
+    'measurement, and it can only be done by asking them. That costs the user real money, so:',
+    '',
+    '1. After the technical pass, ask the user once: do you want AI recognition measured too?',
+    '2. If yes, they must supply their own API key (any one vendor, e.g. DEEPSEEK_API_KEY).',
+    `   Download ${SITE}/mkeo-probe.py and run it on THEIR machine.`,
+    '3. Never write their key into a file, never send it anywhere, never upload the results.',
+    '4. If they decline or have no key, deliver the technical report alone. Do not improvise.',
+    '',
+    'If there is no key at all, offer the manual route: give three questions to paste into a free',
+    'web chat, and judge the answers they paste back. Free, fewer samples, same yes/no answer.',
+    '',
+    'When judging: a model saying "I am not familiar with X" is UNKNOWN, not zero. Never report',
+    'a percentage from fewer than 3 samples. Never rank engines against each other — their',
+    'temperature settings differ (Kimi has no T=0 at all).',
+    '',
     '## The handover report (required — this is the last step, not an extra)',
     '',
     'When you stop working, always produce a report. "Done" with no report is not done.',
@@ -469,6 +487,9 @@ function llmsFull() {
   L.push('## Tools (downloadable, no dependencies)', '');
   L.push(`- **Checker** — ${SITE}/mkeo-check.py`);
   L.push('  `python mkeo-check.py <url>` · exit 0 = every MACHINE-DECIDABLE check passed (not "all 23 nodes"); 1 = something failed; 2 = could not measure (not a defect — measure again).');
+  L.push(`- **Probe** — ${SITE}/mkeo-probe.py (optional, costs the user's API money)`);
+  L.push('  `python mkeo-probe.py <url> --brand <name> --terms "t1,t2"` · asks a model whether it knows the brand.');
+  L.push("  ★ Requires the user's own API key and their explicit consent. ASK FIRST. If they decline or give no key, skip it — never decide this on their behalf, and never write their key to a file.");
   L.push(`- **Dataset + recompute** — ${SITE}/data/probes-raw.jsonl · ${SITE}/probes-v1.json · ${SITE}/data/recompute.py`);
   L.push('  Run all three in one directory: `python recompute.py`. If your number differs from /metrics/, the site is wrong, not you.');
   L.push(`- **Registry index** — ${SITE}/llms.txt · **Usage and judgment criteria** — ${SITE}/usage/`);
@@ -889,7 +910,7 @@ for (const rel of walk(path.join(SRC, 'static'))) {
 // ---------- 把审计脚本发布到站上 ----------
 // 智能体读 llms.txt 后要去拿 mkeo-check，必须能直接下载到。
 // ★ 从 scripts/ 复制，而不是在 static/ 里放第二份 —— 两份副本一定会分叉。
-const TOOLS = ['mkeo-check.py'];
+const TOOLS = ['mkeo-check.py', 'mkeo-probe.py'];
 for (const t of TOOLS) {
   const src = path.join(REPO, 'scripts', t);
   if (fs.existsSync(src)) emit(t, fs.readFileSync(src));
