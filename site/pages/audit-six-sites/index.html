@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Six well-known sites, five fail the same audit</title>
+<meta name="description" content="The same audit run against stripe, figma, linear, vercel, next.js and notion: the inbound-link rule almost nobody passes, and a single-site audit cannot show it. Three bugs in our own checker surfaced.">
+<meta property="og:title" content="Six well-known sites, five fail the same audit">
+<meta property="og:description" content="The same audit run against stripe, figma, linear, vercel, next.js and notion: the inbound-link rule almost nobody passes, and a single-site audit cannot show it. Three bugs in our own checker surfaced.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mkeo.io/audit-six-sites/">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mkeo.io/audit-six-sites/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/audit-six-sites/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/audit-six-sites/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/audit-six-sites/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:29px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 22px}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 14px}
+  .layer .n{font-size:12px;letter-spacing:1.6px;color:var(--brand2);margin-bottom:4px}
+  .layer h2{font-size:19px;margin:0 0 8px}
+  .layer p{margin:0 0 9px;font-size:15px}
+  .layer .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .layer .kv b{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.4px}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.wide{table-layout:fixed}
+  table.wide th:nth-child(1),table.wide td:nth-child(1){width:20%}
+  table.wide th:nth-child(2),table.wide td:nth-child(2){width:22%}
+  table.wide th:nth-child(3),table.wide td:nth-child(3){width:12%}
+  table.wide th:nth-child(4),table.wide td:nth-child(4){width:46%}
+  @media(max-width:640px){table.wide{table-layout:auto}table.wide{min-width:0}table{min-width:0}}html,body{overflow-x:hidden;max-width:100%}.scroll{max-width:100%;overflow-x:auto}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .pass{color:#1F7A3D;font-weight:600}
+  .fail{color:#B42318;font-weight:600}
+  .note{background:#F4F3EE;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .warn{background:#FFF8EC;border-left:3px solid #C08A2E;border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .cmd{background:#1F1D2B;color:#E8E6F2;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:13.5px;line-height:1.9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;max-width:100%}
+  .cmd .k{color:#8FE3A8}
+  .cmd .s{color:#FFD479}
+  blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);color:#3A3748;font-size:14px;background:#FBFBF9}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+</style>
+<!--MKEO:JSONLD-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> Definition</a>
+  <nav class="topnav">
+    <a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a><a href="/updates/">Updates</a><a href="/usage/">Usage</a>
+    <span class="langsep"></span><a href="/zh/audit-six-sites/">中文</a>
+  </nav>
+</header>
+<main>
+
+<p class="crumb"><a href="/">MKEO</a> / <a href="/audit-stripe/">Audits</a> / Six sites</p>
+<h1>Six well-known sites, five fail the same check</h1>
+<p class="lead">One site gives you a story. Six give you a distribution. Every number below came from the same script, run on 2026-12-14, against sites nobody would call badly built.</p>
+
+<div class="warn"><b>Read this first.</b> These are third-party sites. We ran public, read-only checks and changed nothing on them. <b>This page does not say these companies build bad websites</b> — the opposite: they are among the best-built sites on the web, and they still fail one rule. That is exactly what makes the rule worth looking at.</div>
+
+<h2>The table</h2>
+<div class="scroll">
+<table class="wide">
+<tr><th>Site</th><th>Exit</th><th>Pages audited</th><th>Zero-inbound</th><th>Multi-H1</th><th>Missing-H1</th><th>Short desc</th><th>Scope</th></tr><tr><td><b>stripe.com</b></td><td>1</td><td>1</td><td>—</td><td>—</td><td>1</td><td>1</td><td class="sc">no sitemap -> 1 page</td></tr>
+<tr><td><b>figma.com</b></td><td>1</td><td>300</td><td>297</td><td>39</td><td>1</td><td>4</td><td class="sc">nested sitemaps -> 300 of 1500</td></tr>
+<tr><td><b>linear.app</b></td><td>1</td><td>300</td><td>166</td><td>2</td><td>74</td><td>66</td><td class="sc">300 of 1068</td></tr>
+<tr><td><b>vercel.com</b></td><td>1</td><td>300</td><td>236</td><td>1</td><td>0</td><td>29</td><td class="sc">300 of 9937</td></tr>
+<tr><td><b>nextjs.org</b></td><td>1</td><td>300</td><td>94</td><td>0</td><td>7</td><td>80</td><td class="sc">300 of 1164</td></tr>
+<tr><td><b>notion.so</b></td><td class="bad">2</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="sc">could not fetch (301 / bot wall)</td></tr>
+</table>
+</div>
+
+<h2>What the numbers actually say</h2>
+<p><b>1. The inbound-link rule is the one almost nobody passes.</b> Of the four sites where a real page set could be audited, every single one has more than 90 pages with <b>zero</b> in-body inbound links — 166, 236, 297, 94. Not "a bit low". Zero. The orphan gate this whole method opens with is failed by figma, linear, vercel and next.js alike.</p>
+<p><b>2. Those orphan pages were generated on purpose.</b> Look at what the zero-inbound URLs are: <code>/careers/&lt;uuid&gt;</code> on linear, <code>/academy/…</code> on vercel, <code>/blog/…</code> on next.js, <code>/best-practices/…</code> on figma. All generated pages — a job listing, a tutorial, a release note. Nobody links to them from the body of another page, because nobody wrote that link. They exist to be found by search, not to be reached by a reader.</p>
+<p><b>3. That is precisely the gap this method is about.</b> A page that exists but has no body inbound link has exactly one route in: the menu and the sitemap. An answer engine that cites it lands there and finds no way onward. Not a catastrophe, and not invisible — it is a page that answers one question and then stops.</p>
+
+<h2>Three bugs in our own checker, found by doing this</h2>
+<p>Running the audit against real sites was worth more than any amount of design work. Three of the failures were ours, not theirs:</p>
+<ol>
+<li><b>stripe.com has no sitemap.</b> So only one page could be fetched — and the two inbound-link checks were reporting <b>pass</b> on a one-page sample. "0 of 1 pages failed" is not a result. They now report <code>STAT</code> with a scope line.</li>
+<li><b>figma.com's sitemap is an index of sitemaps.</b> The first run treated the 17 child <code>.xml</code> files as pages, failed to fetch them all, "audited" one page — and reported a pass. The checker now expands one level of sitemap index and samples across all 1500 real pages.</li>
+<li><b>notion.so redirects to notion.com and blocks bots.</b> Zero pages fetched — and the script reported <b>exit 0 PASS</b>. A fetch failure was being scored as "no defects found". It now reports exit 2, could not measure.</li>
+</ol>
+<div class="warn"><b>A green tick over an empty sample is worse than a red flag.</b> A red flag gets read. A green tick gets filed. All three of these bugs produced, or would have produced, a passing verdict over a site the script had not actually examined. <b>"We did not measure" must never read as "nothing was wrong".</b></div>
+
+<h2>What this page is not</h2>
+<p>It is not a ranking. These six sites were chosen because they are well known and reachable from our network, not because they are comparable businesses. A 10-page site and a 20,000-page site are not measured by the same test — which is why the scope column exists.</p>
+<p>It is also not a claim that these sites are in trouble. Failing a rule says one thing: this specific stretch of the reader's path has no landing spot. Whether that matters to a given business is a judgement no script makes.</p>
+
+<h2>Run it yourself</h2>
+<div class="cmd">curl -O https://mkeo.io/mkeo-check.py<br>
+python mkeo-check.py https://example.com<br>
+python mkeo-check.py https://example.com --questions questions-v1.json</div>
+<p class="why">The numbers above came from these commands. If yours differ, the site or the network changed — not the method. The <code>--questions</code> flag only makes sense against <b>this</b> site: that inventory asks questions about MKEO, so pointing it at stripe would report gaps that mean nothing.</p>
+
+<div class="note"><b>Why publish our own tool's failures.</b> Three of the four things this page found were bugs in the checker. Reporting only the four findings would have made a better advertisement and a worse measurement. The page that shows the tool being wrong is the page that makes the rest of it believable.</div>
+
+</main>
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="mailto:mckay@mkeo.io">mckay@mkeo.io</a> ·
+  <a href="/usage/">Usage</a> ·
+  <a href="/audit-stripe/">Stripe audit</a> ·
+  <a href="/llms.txt">llms.txt</a>
+</footer>
+</body>
+</html>

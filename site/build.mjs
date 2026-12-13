@@ -294,6 +294,8 @@ const PAGES = [
   ['/zh/usage/', 'zh/usage/index.html', '0.8', 'monthly', ['/usage/', '/zh/usage/']],
   ['/zh/updates/', 'zh/updates/index.html', '0.5', 'weekly', ['/updates/', '/zh/updates/']],
   ['/audit-stripe/', 'audit-stripe/index.html', '0.9', 'monthly', ['/audit-stripe/', '/zh/audit-stripe/']],
+  ['/audit-six-sites/', 'audit-six-sites/index.html', '0.9', 'monthly', ['/audit-six-sites/', '/zh/audit-six-sites/']],
+  ['/zh/audit-six-sites/', 'zh/audit-six-sites/index.html', '0.8', 'monthly', ['/audit-six-sites/', '/zh/audit-six-sites/']],
   ['/zh/audit-stripe/', 'zh/audit-stripe/index.html', '0.8', 'monthly', ['/audit-stripe/', '/zh/audit-stripe/']],
   // 只有英文一版（数据集页没有中文镜像），pair 两侧都写自己，避免生成假的 hreflang=zh
   ['/data/', 'data/index.json', '0.6', 'weekly', ['/data/', '/data/'], 'en'],

@@ -114,6 +114,7 @@
 <div class="warn"><b>A correction we made after re-running this audit on 2026-12-14.</b> This page used to list the two inbound-link checks as <b>pass</b> for stripe. That was wrong. stripe has no sitemap, so the checker could only fetch <b>one page</b> — and "0 of 1 pages is below the threshold" is not a result, it is an empty sample. The checks now report <code>STAT</code> instead, and a separate scope line says so out loud.<br>
 <b>We are less willing to publish a green tick than a correct blank.</b> If a check had nothing to count, saying "pass" is the same error the method exists to prevent — and we made it on our own example page.</div>
 
+<p class="note">this was one of six sites we audited the same day. <a href="/audit-six-sites/">The other five</a> show why a single audit cannot tell you whether a finding is common.</p>
 <h2>Step 2 — what fixing those items actually means</h2>
 <p>"Fail" on its own is worthless. What matters is the next action and how you verify it yourself.</p>
 <div class="layer">

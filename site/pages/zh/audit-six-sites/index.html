@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六个知名站，五个没过同一项检查</title>
+<meta name="description" content="同一套检查跑 stripe / figma / linear / vercel / next.js / notion：内链这一项几乎没人过得去，而单看一个站完全看不出来。顺带暴露了我们自己检查器的三个错。">
+<meta property="og:title" content="六个知名站，五个没过同一项检查">
+<meta property="og:description" content="同一套检查跑 stripe / figma / linear / vercel / next.js / notion：内链这一项几乎没人过得去，而单看一个站完全看不出来。顺带暴露了我们自己检查器的三个错。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mkeo.io/zh/audit-six-sites/">
+<meta property="og:image" content="https://mkeo.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mkeo.io/zh/audit-six-sites/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/audit-six-sites/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/zh/audit-six-sites/">
+<link rel="alternate" hreflang="x-default" href="https://mkeo.io/audit-six-sites/">
+<style>
+  :root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:840px;margin:0 auto;padding:0 20px 40px;color:var(--ink);line-height:1.85;background:var(--paper)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;line-height:1.35}
+  a{color:var(--brand)}
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .brand em{font-style:normal;color:var(--brand)}
+  .brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+  .topnav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+  .topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+  .topnav a:hover{background:#ECEAF6;color:var(--ink)}
+  .topnav a.on{background:var(--brand);color:#fff}
+  .langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+  .crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+  h1{font-size:29px;margin:6px 0 8px}
+  .lead{color:var(--mut);font-size:15.5px;margin:0 0 22px}
+  .layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 14px}
+  .layer .n{font-size:12px;letter-spacing:1.6px;color:var(--brand2);margin-bottom:4px}
+  .layer h2{font-size:19px;margin:0 0 8px}
+  .layer p{margin:0 0 9px;font-size:15px}
+  .layer .kv{margin:0;font-size:13.5px;color:var(--mut)}
+  .layer .kv b{color:var(--ink);font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.4px}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.wide{table-layout:fixed}
+  table.wide th:nth-child(1),table.wide td:nth-child(1){width:20%}
+  table.wide th:nth-child(2),table.wide td:nth-child(2){width:22%}
+  table.wide th:nth-child(3),table.wide td:nth-child(3){width:12%}
+  table.wide th:nth-child(4),table.wide td:nth-child(4){width:46%}
+  @media(max-width:640px){table.wide{table-layout:auto}table.wide{min-width:0}table{min-width:0}}html,body{overflow-x:hidden;max-width:100%}.scroll{max-width:100%;overflow-x:auto}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .pass{color:#1F7A3D;font-weight:600}
+  .fail{color:#B42318;font-weight:600}
+  .note{background:#F4F3EE;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .warn{background:#FFF8EC;border-left:3px solid #C08A2E;border-radius:0 10px 10px 0;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .cmd{background:#1F1D2B;color:#E8E6F2;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:13.5px;line-height:1.9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;max-width:100%}
+  .cmd .k{color:#8FE3A8}
+  .cmd .s{color:#FFD479}
+  blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);color:#3A3748;font-size:14px;background:#FBFBF9}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+</style>
+<!--MKEO:JSONLD-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> Definition</a>
+  <nav class="topnav">
+    <a href="/">Definition</a><a href="/framework/">Framework</a><a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a><a href="/updates/">Updates</a><a href="/usage/">Usage</a>
+    <span class="langsep"></span><a href="/audit-six-sites/">English</a>
+  </nav>
+</header>
+<main>
+
+<p class="crumb"><a href="/zh/">MKEO</a> / <a href="/zh/audit-stripe/">审计实例</a> / 六个站</p>
+<h1>六个知名站，五个没过同一项检查</h1>
+<p class="lead">单看一个站，你只会得到一个故事；六个站放在一起，才会看到一个分布。下面每个数字都出自同一个脚本、同一天（2026-12-14）跑出，对象是没人会称之为「做得差」的站。</p>
+
+<div class="warn"><b>先读这一句。</b>这些都是第三方站点，我们只做了公开、只读的检查，一个字节都没改。<b>本页不是说这些公司网站做得差</b>——恰恰相反，它们是这个网络上工程质量最高的站点之一，而它们仍然没过其中一条规则。正因为如此，这条规则才值得看一眼。</div>
+
+<h2>总表</h2>
+<div class="scroll">
+<table class="wide">
+<tr><th>站点</th><th>退出码</th><th>实审页数</th><th>零入链页</th><th>多 H1</th><th>缺 H1</th><th>描述过短</th><th>审计范围</th></tr><tr><td><b>stripe.com</b></td><td>1</td><td>1</td><td>—</td><td>—</td><td>1</td><td>1</td><td class="sc">没有 sitemap -> 只能审 1 页</td></tr>
+<tr><td><b>figma.com</b></td><td>1</td><td>300</td><td>297</td><td>39</td><td>1</td><td>4</td><td class="sc">sitemap 是索引 -> 从 1500 条抽 300</td></tr>
+<tr><td><b>linear.app</b></td><td>1</td><td>300</td><td>166</td><td>2</td><td>74</td><td>66</td><td class="sc">1068 条中抽 300</td></tr>
+<tr><td><b>vercel.com</b></td><td>1</td><td>300</td><td>236</td><td>1</td><td>0</td><td>29</td><td class="sc">9937 条中抽 300</td></tr>
+<tr><td><b>nextjs.org</b></td><td>1</td><td>300</td><td>94</td><td>0</td><td>7</td><td>80</td><td class="sc">1164 条中抽 300</td></tr>
+<tr><td><b>notion.so</b></td><td class="bad">2</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="sc">抓不到（301 / 反爬）</td></tr>
+</table>
+</div>
+
+<h2>这些数字其实说了什么</h2>
+<p><b>一、内链是几乎没人过得去的那一条。</b>在四个能审到真实页面集合的站里，每一个站都有超过 90 个页面的正文入链是<b>零</b>——166、236、297、94。不是「偏低」，是零。这套方法开篇那道孤岛闸，figma、linear、vercel、next.js 一起没过。</p>
+<p><b>二、那些孤岛页是被有意批量生成的。</b>看看零入链的地址：linear 的 <code>/careers/&lt;uuid&gt;</code>、vercel 的 <code>/academy/…</code>、next.js 的 <code>/blog/…</code>、figma 的 <code>/best-practices/…</code>。全是生成页——一条招聘、一篇教程、一版发布说明。没有任何人从别的页面正文里链过它们，因为没有人写过那条链接。它们的存在意义是被搜索找到，不是被读者走到。</p>
+<p><b>三、这正是这套方法要说的缺口。</b>一个存在、但没有任何正文入链的页面，唯一进路是菜单和 sitemap。引用它的答案引擎落到那里，会发现无路可走。这不是灾难，也谈不上隐形——它就是那种「答完一个问题就断掉」的页面。</p>
+
+<h2>跑这六个站，暴露了我们自己检查器的三个错</h2>
+<p>拿真实站点跑一遍，比设计阶段的任何推演都有用。三个错都是我们的，不是他们的：</p>
+<ol>
+<li><b>stripe.com 没有 sitemap。</b>所以只能抓到一页——而两条入链检查在单页样本上竟然报<b>通过</b>。「1 页里有 0 页不达标」不是结果。现在它们报 <code>STAT</code>，并单列一行审计范围。</li>
+<li><b>figma.com 的 sitemap 是「sitemap 的索引」。</b>第一轮把 17 个子 <code>.xml</code> 当网页去抓，全部失败，于是只「审」了一页，同时还报了通过。现在检查器会展开一层索引，并在 1500 个真实页面里抽样。</li>
+<li><b>notion.so 跳到 notion.com，并且封爬虫。</b>抓到 0 页——而脚本报的是 <b>exit 0 PASS</b>。抓取失败被算成了「没发现缺陷」。现在报 exit 2「没测成」。</li>
+</ol>
+<div class="warn"><b>一个绿勾盖在空样本上，比一个红叉更坏。</b>红叉会被人读，绿勾会被人归档。上面三个错，每一个都产出过（或本来会产出）一个「通过」——而那个站，脚本其实没真正看过。<b>「没测」永远不能读成「没问题」。</b></div>
+
+<h2>这一页不是什么</h2>
+<p>不是排名。这六个站被选中的理由只是「知名、且从我们这条网络能访问」，不是因为它们是可以互比的生意。一个 10 页的站和一个两万页的站，不该用同一把尺子——「审计范围」那一列存在的理由就是这个。</p>
+<p>更不是在说这些站有麻烦。一条规则没过，只说明一件事：读者路径上的这一小段没有落点。这件事对某门生意要不要紧，是脚本不下判断的。</p>
+
+<h2>你可以自己跑</h2>
+<div class="cmd">curl -O https://mkeo.io/mkeo-check.py<br>
+python mkeo-check.py https://example.com<br>
+python mkeo-check.py https://example.com --questions questions-v1.json</div>
+<p class="why">上面的数字就是这几条命令跑出来的。如果你跑出来的不一样，是站点变了或网络变了，不是方法变了。<code>--questions</code> 只对<b>本站</b>有意义：那份清单问的是 MKEO 是什么，拿它套 stripe 只会得出一堆没有意义的缝隙。</p>
+
+<div class="note"><b>为什么要把自己工具的失败登出来。</b>这一页找到的四件事里，有三件是检查器的 bug。只报四个发现，会是一份更好的广告、和一次更差的测量。让工具出错这件事被看见，才让其余部分显得可信。</div>
+
+</main>
+<footer>
+  由 <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> 维护 · <a href="mailto:mckay@mkeo.io">mckay@mkeo.io</a> ·
+  <a href="/zh/usage/">使用方式</a> ·
+  <a href="/zh/audit-stripe/">stripe 审计</a> ·
+  <a href="/llms.txt">llms.txt</a>
+</footer>
+</body>
+</html>

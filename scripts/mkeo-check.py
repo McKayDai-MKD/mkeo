@@ -56,6 +56,11 @@ UA = ("Mozilla/5.0 (compatible; mkeo-check/1.0; "
       "+https://mkeo.io/usage/)")
 TIMEOUT = 25
 MAX_PAGES = 300
+# ★ 大站怎么办：vercel.com 的 sitemap 有 9937 条，gitlab.com 有 20590 条。
+#   「取前 300 条」是最坏的选择——sitemap 通常按目录/时间排，前 300 条几乎
+#   全是同一类页面，审出来的结论是在说那 300 页，而不是那个站。
+#   改成等距抽样：整张 sitemap 从头到尾均匀取 300 条，覆盖各类页面。
+#   2026-12-14 审计 5 个知名站时踩到：vercel 直接跑到超时。
 
 
 # ---------------------------------------------------------------- 抓取
@@ -297,10 +302,35 @@ def check_site(base, questions=None):
         rec("MKEO-S1-N1", "抓取可达", "fail",
             f"首页抓取失败（{b} 无响应）", "curl -sI " + b)
         return log, {}
+    # ★ 301/302 要跟随，而不是判失败。
+    #   绝大多数站有 www↔裸域、域迁移（notion.so → notion.com）这类跳转，
+    #   把跳转判成"抓不到"会误伤一大批正常的站。跟随之后要看最终落在哪 —
+    #   如果换了域名，审的其实是新域名，这件事必须在范围说明里写清楚。
+    redirect_note = None
+    if st in (301, 302, 303, 307, 308):
+        loc = (_[0] if False else "").strip()
+        from urllib.parse import urljoin
+        # 重新取一次拿 Location
+        try:
+            req = urllib.request.Request(b, headers={"User-Agent": UA})
+            with _OPENER.open(req, timeout=TIMEOUT) as r2:
+                final_url = r2.geturl()
+                raw = r2.read()
+                home = raw.decode(r2.headers.get_content_charset() or "utf-8", "replace")
+                st = r2.status
+                if final_url.rstrip("/") != b.rstrip("/"):
+                    redirect_note = final_url
+        except Exception:
+            pass
     if st != 200:
         rec("MKEO-S1-N1", "抓取可达", "fail",
-            f"首页返回 {st}", "curl -sI " + b)
+            f"首页返回 {st}" + (f"（跳转到 {redirect_note}）" if redirect_note else ""),
+            "curl -sIL " + b + " 看最终落在哪")
         return log, {}
+    if redirect_note:
+        rec("MKEO-S1-N3-scope", "审计范围", "stat",
+            f"{b} 跳转到 {redirect_note} —— 本报告审的是跳转后的站",
+            "确认跳转是否为本意；域迁移要在 sitemap / canonical 里同步")
 
     hd = parse(home)
     body_text = re.sub(r"<[^>]+>", " ", home)
@@ -319,12 +349,35 @@ def check_site(base, questions=None):
     # --- S1-N3 sitemap
     sm_st, sm, sm_h = fetch(b + "sitemap.xml")
     urls = []
+    nested = 0
     if sm_st == 200:
         urls = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sm)
+        # ★ sitemap 里又列着 sitemap（<sitemapindex>，或 .xml 结尾的 loc）时，
+        #   要去展开一层，否则那些 .xml 会被当网页抓，全部失败。
+        #   2026-12-14 审 figma.com 踩到：它的 sitemap.xml 是索引，
+        #   17 条 loc 全是 */sitemaps/index.xml —— 结果只"审"了 1 页还报 pass。
+        subs = [u for u in urls if u.lower().split("?")[0].endswith(".xml")]
+        if subs:
+            nested = len(subs)
+            expanded = []
+            for sub in subs[:20]:
+                st5, body5, _ = fetch(sub)
+                if st5 == 200:
+                    expanded.extend(re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", body5))
+            pages_only = [u for u in expanded if not u.lower().split("?")[0].endswith(".xml")]
+            if pages_only:
+                urls = sorted(set(pages_only))
+                # 展开后可能上万条（figma 是多语言站），抽样前先截断到 5 倍上限，
+                # 这样等距抽样仍然覆盖整站，但不会因为集太大而超时。
+                if len(urls) > MAX_PAGES * 5:
+                    step5 = len(urls) / float(MAX_PAGES * 5)
+                    urls = [urls[int(i * step5)] for i in range(MAX_PAGES * 5)]
         has_flag = re.findall(r"<lastmod>(\d{4}-\d{2}-\d{2})</lastmod>", sm)
         same = len(has_flag) > 3 and len(set(has_flag)) == 1
         rec("MKEO-S1-N3", "URL 与 sitemap 卫生", "fail" if same else "pass",
-            f"sitemap {len(urls)} 条" + ("，但所有 lastmod 是同一天（爬虫会忽略 lastmod）" if same else ""),
+            f"sitemap {len(urls)} 条"
+            + (f"（原文件是索引，展开 {nested} 个子 sitemap）" if nested else "")
+            + ("，但所有 lastmod 是同一天（爬虫会忽略 lastmod）" if same else ""),
             "看 sitemap 里 lastmod 是否每页不同")
     else:
         # 404 是真问题（根本没 sitemap）；超时/5xx 是没测成，不能算站点有问题
@@ -341,7 +394,14 @@ def check_site(base, questions=None):
         o = urllib.parse.urlparse(urls[0])
         origin = f"{o.scheme}://{o.netloc}"
     urls = [urllib.parse.urljoin(b, urllib.parse.urlparse(u).path or "/") for u in urls]
-    targets = urls[:MAX_PAGES] or [b]
+    # 等距抽样而不是取前 N 条：见 MAX_PAGES 处的说明
+    if len(urls) > MAX_PAGES:
+        step = len(urls) / float(MAX_PAGES)
+        targets = [urls[int(i * step)] for i in range(MAX_PAGES)]
+    else:
+        targets = urls[:] or [b]
+    if not targets:
+        targets = [b]
     # ★ 审计范围必须说清。没有 sitemap 时这里只有首页一页，
     #   于是"入链 0/1 页为 0"看起来像通过，其实是"只测了一页"。
     #   把样本数带上，并单独报一条范围说明。
@@ -359,11 +419,23 @@ def check_site(base, questions=None):
         return p, st2, h2
 
     pages = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         for p, st2, h2 in ex.map(one, targets):
             pages[p] = {"status": st2, "html": h2}
 
     ok = {p: v for p, v in pages.items() if v["status"] == 200}
+
+    # ★★ 一页都没抓到，绝不能继续往下判定。
+    #   2026-12-14 审计 notion.so 时踩到：站点 301 到 notion.com（抓取不跟随），
+    #   抓取结果是 0 页，而脚本把这当成"没有页面有缺陷"，最后 exit 0 PASS。
+    #   这是全套里最坏的一种假通过：**没测到被当成了没问题**。
+    #   抓取失败必须报 error（没测成），而不是 pass。
+    if not ok:
+        rec("MKEO-S1-N1", "抓取可达", "error",
+            f"一个页面也没抓到（sitemap 里 {len(targets)} 条目标全部抓取失败）。"
+            f"常见原因：站点改了域名但返回 301，或整站反爬。这不是站点没缺陷，是没测成",
+            "curl -sI 目标页看是否 301；若已迁域，直接审新域名")
+        return log, {"total": 0, "unreachable": [t for t in targets[:5]]}
 
     # canonical
     no_canon = [p for p, v in ok.items() if not parse(v["html"]).canonical]
