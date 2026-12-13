@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 47,
+ "total": 49,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "663fc03",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "1a64f85",
+     "kind": "doc",
+     "label": "Docs",
+     "scope": "usage",
+     "text": "show how to get the support-gap count instead of an opinion",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "18a9f76",
