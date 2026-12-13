@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 51,
+ "total": 53,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "b032dd4",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "01fdfb2",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "check",
+     "text": "no sitemap means no page set -- stop printing a pass over an empty sample",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "3b0c295",
