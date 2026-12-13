@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 36,
+ "total": 38,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "d918f39",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "a78bd66",
+     "kind": "doc",
+     "label": "Docs",
+     "scope": "updates",
+     "text": "add the zh line for the prompt-scope fix",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "10174bd",
