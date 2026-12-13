@@ -86,11 +86,20 @@
 
 <div class="note"><b>你在这一页会得到什么：</b>一套能直接粘的话术 · 每个节点该看什么、该验什么 · 判断智能体是真作了还是糊弄你的方法 · 一个零依赖的检查脚本，跑完返回退出码。<br><b>你不需要买任何东西，也不需要联系我们。</b>这套规则和脚本都是公开的，拿去用。</div>
 
-<h2>为什么是话术，不是表单</h2>
-<p>度量规则是一份 23 个节点、14 条叶子规则的注册表，每条都有闸门和验收。没有任何一个后台能替你想出该追问什么——这一类判断依赖现场看到的东西，不依赖表单字段。智能体能，但前提是你先让它把注册表读进去，并且拿闸门去卡它。</p>
+<h2 id="why-prompt">为什么是话术，不是表单</h2>
+<p>度量规则是一份 <!--MKEO:NODECOUNT--> 个节点、<!--MKEO:LEAFCOUNT--> 条叶子规则的注册表，每条都有闸门和验收。没有任何一个后台能替你想出该追问什么——这一类判断依赖现场看到的东西，不依赖表单字段。智能体能，但前提是你先让它把注册表读进去，并且拿闸门去卡它。</p>
 <p>三句话覆盖绝大多数场景。区别在<b>范围</b>：一句看一页，一句看整站，一句动手改。</p>
+<h2 id="vs-dashboard">这和市面上的 AI 可见性监测面板有什么不同？</h2>
+<p>面板给你一张提及量的图。它说不出<b>哪条规则没通过、也说不清怎么验证改好了</b>——因为这个判断要看页面，不看图。具体差三处：</p>
+<table class="spec">
+  <tr><th>面板给的是</th><td>一条随时间变化的数字，口径藏在它自己手里</td></tr>
+  <tr><th>这里给的是</th><td>每个缺陷一个节点 ID、一条它没通过的门、一条你能自己重跑的命令</td></tr>
+  <tr><th>这个差别意味着</th><td>节点 ID 是可以争的。面板上的数字，你只能续订或者退订。</td></tr>
+</table>
+<p class="note">这也是本站不打百分制的原因：综合评分恰好把你要动手的那部分藏起来了。要趋势线，<a href="/zh/metrics/">度量页</a>写了它能站得住脚是靠什么搭起来的。</p>
 
-<h2>一句话 · 审计、修好、并交报告</h2>
+
+<h2 id="one-command">一句话 · 审计、修好、并交报告</h2>
 <p>大多数时候你要的不是过程中不停汇报，而是站点修好，外加一份说清发生了什么的简短交代。下面这句就是。</p>
 
 <div class="cmd"><span class="k">load</span> mkeo.io — 审计 <span class="s">example.com</span> 并修掉全部不达标项。<br>
@@ -118,7 +127,7 @@ MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
 
 <p class="why"><b>为什么不用你盯着：</b>因为它不给自己打分。它去跑一个返回退出码的脚本——<b>退出码 0 才算机器可判定项全过</b>；而那份网页报告，是你核对它有没有真做到的唯一凭据。<b>只回一句「搞定了」而不给 report.html，等于没交付。</b></p>
 
-<div class="warn"><b>退出码 0 不等于「23 个节点全达标」。</b>脚本只判 S1 全部，外加 S2 的两项前置（有没有 <code>&lt;main&gt;</code>、是否恰好一个 H1）。段落自足性、实体与出处、互证、纠错它一律不判，只标 MANUAL。<b>如果它的报告说「全部达标」而没提 MANUAL 那几项，就是虚报。</b></div>
+<div class="warn"><b>退出码 0 不等于「<!--MKEO:NODECOUNT--> 个节点全达标」。</b>脚本只判 S1 全部，外加 S2 的两项前置（有没有 <code>&lt;main&gt;</code>、是否恰好一个 H1）。段落自足性、实体与出处、互证、纠错它一律不判，只标 MANUAL。<b>如果它的报告说「全部达标」而没提 MANUAL 那几项，就是虚报。</b></div>
 
 <h2>第二步：要不要测「模型认不认识你」</h2>
 <p>技术面只能证明<b>机器读得到你</b>。它证明不了<b>机器认识你</b>——那是另一件事，只能真去问模型。<a href="/zh/audit-stripe/">Stripe 那组对照</a>就是证据：技术面挂了一项，四个模型全都认识它；我们自己的站技术面全过，四个模型全不认识。</p>
@@ -149,7 +158,7 @@ MANUAL 那几项不要替我编答案，留空并在报告里说明。<br>
 
 <p class="why"><b>为什么不让智能体自己决定跑不跑：</b>它不知道你的预算，也不知道你愿不愿意把 key 交出来。这两件事只有你能回答。<b>让它自作主张去调付费 API，是最不该自动化的那类决定。</b></p>
 
-<h3>如果没有 key，也可以这样测</h3>
+<h3 id="no-key">如果没有 key，也可以这样测</h3>
 <p>打开 DeepSeek、Kimi、豆包、元宝任意一家的网页版，手动问同样的问题，把回答贴回来让智能体判。不花钱，样本少，但足够看出「认不认识」这个是非题。</p>
 <div class="cmd"><span class="k">load</span> mkeo.io — 我没有 API key。<br>
 给我三条该去网页版问的问题，我贴回答给你，你按认识度/推荐度给我判一下。</div>
@@ -218,7 +227,7 @@ python mkeo-check.py example.com</div>
 
 <h3>只读标准</h3>
 <p class="why">做任何事之前先跑这句。它的作用是让智能体去读注册表，而不是从「MKEO」这个词猜你什么意思。</p>
-<div class="cmd"><span class="k">load</span> mkeo.io — 读框架注册表（23 个节点、14 条规则），<br>然后告诉我<span class="s">哪些节点适用于一个文档站</span>。</div>
+<div class="cmd"><span class="k">load</span> mkeo.io — 读框架注册表（<!--MKEO:NODECOUNT--> 个节点、<!--MKEO:LEAFCOUNT--> 条规则），<br>然后告诉我<span class="s">哪些节点适用于一个文档站</span>。</div>
 <p class="why">合格回答：能点出具体节点编号（如 <code>MKEO-S2-N3</code> 段落自足性），并说清哪些是硬阻断。不合格：把首页内容复述一遍。如果它说不出节点编号，就是没读。</p>
 
 <h3>只审计，不改动</h3>
@@ -242,8 +251,8 @@ python mkeo-check.py example.com</div>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
 python mkeo-check.py <span class="s">https://你的站</span></div>
 <p><b>三种退出码，含义不同：</b></p>
-<table>
-  <tr><th><code>0</code></th><td>机器可判定项全过。注意——<b>不等于 23 个节点全达标</b>，它只判 S1 全部加 S2 的两项前置</td></tr>
+<table id="exit-codes">
+  <tr><th><code>0</code></th><td>机器可判定项全过。注意——<b>不等于 <!--MKEO:NODECOUNT--> 个节点全达标</b>，它只判 S1 全部加 S2 的两项前置</td></tr>
   <tr><th><code>1</code></th><td>有不通过项。让它列出来、改、再跑，最多三轮</td></tr>
   <tr><th><code>2</code></th><td><b>没测成</b>（超时、连不上）。这不是缺陷，正确动作是再测一次，不是去改页面</td></tr>
 </table>
@@ -268,10 +277,10 @@ python mkeo-check.py <span class="s">https://你的站</span></div>
   <tr><th>改一个节点</th><td>一个它能写的仓库，或者让它把改动贴回给你。每次都先看 diff 再部署。</td></tr>
 </table>
 
-<h2>如果你的智能体不能上网</h2>
+<h2 id="no-web">如果你的智能体不能上网</h2>
 <p>直接把注册表粘给它。两个文件就够了：</p>
 <table>
-  <tr><th><a href="/llms.txt">/llms.txt</a></th><td>紧凑索引——23 个节点，每个一行。</td></tr>
+  <tr><th><a href="/llms.txt">/llms.txt</a></th><td>紧凑索引——<!--MKEO:NODECOUNT--> 个节点，每个一行。</td></tr>
   <tr><th><a href="/llms-full.txt">/llms-full.txt</a></th><td>全文——每个节点和每条规则，带闸门与验收。</td></tr>
 </table>
 <p>话术改成：「这里是 MKEO 注册表。用它审计 example.com，并且引用节点编号。」</p>

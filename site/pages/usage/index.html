@@ -86,11 +86,20 @@
 
 <div class="note"><b>What you get on this page:</b> prompts you can paste as-is · what to check and how to verify it, per node · how to tell whether the agent did the work or just said so · a zero-dependency checker that returns an exit code.<br><b>Nothing to buy, no need to contact us.</b> The registry and the scripts are public. Take them.</div>
 
-<h2>Why a prompt, not a form</h2>
-<p>The measurement rules are a registry of 23 nodes and 14 leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions — this kind of judgement depends on what you see on the page, not on form fields. An agent can, but only if you tell it to load the registry first and then hold it to the gates.</p>
+<h2 id="why-prompt">Why a prompt, not a form</h2>
+<p>The measurement rules are a registry of <!--MKEO:NODECOUNT--> nodes and <!--MKEO:LEAFCOUNT--> leaf rules, each with a gate and a verification. No dashboard can ask you the right follow-up questions — this kind of judgement depends on what you see on the page, not on form fields. An agent can, but only if you tell it to load the registry first and then hold it to the gates.</p>
 <p>Three sentences cover most jobs. They differ in <b>scope</b>: one inspects a page, one inspects a site, one changes something.</p>
+<h2 id="vs-dashboard">How is this different from an AI visibility dashboard?</h2>
+<p>A dashboard shows you a chart of mentions. It cannot tell you <b>which rule failed, or how to check that the fix worked</b> — because that judgement needs the page, not the graph. Concretely, three differences that matter:</p>
+<table class="spec">
+  <tr><th>A dashboard gives you</th><td>A number over time, chosen by its own hidden methodology</td></tr>
+  <tr><th>This gives you</th><td>A node ID per failure, a gate it failed, and a command you can re-run to check it yourself</td></tr>
+  <tr><th>What that changes</th><td>You can argue with a node ID. You can only accept or cancel a subscription against a dashboard number.</td></tr>
+</table>
+<p class="note">This is also why nothing here is scored out of 100: a composite score hides exactly the part you need to act on. If you want a trend line, <a href="/metrics/">the metrics page</a> shows what a defensible one is built from.</p>
 
-<h2>One command · Audit, fix, and report</h2>
+
+<h2 id="one-command">One command · Audit, fix, and report</h2>
 <p>Most of the time you do not want a running commentary — you want the site fixed and a short account of what happened. This is that command.</p>
 
 <div class="cmd"><span class="k">load</span> mkeo.io — audit <span class="s">example.com</span> and fix every failing item.<br>
@@ -118,7 +127,7 @@ touching live credentials, or editing a frozen core definition.</div>
 
 <p class="why"><b>Why this works without you watching:</b> the agent does not grade its own work. It runs a script that returns an exit code. Exit 0 means every machine-decidable check passed — and that HTML report is how you check that it did not just say so. <b>"Done" with no report.html attached is not a delivery.</b></p>
 
-<div class="warn"><b>Exit 0 does not mean "all 23 nodes pass".</b> The script judges all of S1 plus two prerequisites of S2 (a <code>&lt;main&gt;</code> container and exactly one H1). Passage self-sufficiency, entity and sourcing, corroboration and correction are never scored — they are printed as MANUAL. <b>If the report claims everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
+<div class="warn"><b>Exit 0 does not mean "all <!--MKEO:NODECOUNT--> nodes pass".</b> The script judges all of S1 plus two prerequisites of S2 (a <code>&lt;main&gt;</code> container and exactly one H1). Passage self-sufficiency, entity and sourcing, corroboration and correction are never scored — they are printed as MANUAL. <b>If the report claims everything passed and never mentions the MANUAL lines, it is overclaiming.</b></div>
 
 <h2>Step two — should we measure whether models know you?</h2>
 <p>The technical pass only proves <b>machines can read you</b>. It cannot prove <b>machines know you</b> — that is a different thing and can only be tested by actually asking. <a href="/audit-stripe/">The Stripe comparison</a> is the evidence: it fails a technical check while all four models know it, and our own site passes everything while none of them know it.</p>
@@ -149,7 +158,7 @@ Third, add an "AI recognition" section to the handover report, respecting three 
 
 <p class="why"><b>Why the agent must not decide this itself:</b> it does not know your budget, and it does not know whether you are willing to hand over a key. Only you can answer those. <b>Letting an agent spend money on a paid API by itself is exactly the kind of decision that should never be automated.</b></p>
 
-<h3>No key? You can still measure this</h3>
+<h3 id="no-key">No key? You can still measure this</h3>
 <p>Open the web chat of DeepSeek, Kimi, Doubao or Yuanbao, ask the same questions by hand, and paste the answers back for the agent to judge. Free, fewer samples, but enough to settle the yes/no question of whether it knows you.</p>
 <div class="cmd"><span class="k">load</span> mkeo.io — I have no API key.<br>
 Give me three questions to ask in a web chat, I will paste the answers back, and you judge them<br>
@@ -218,7 +227,7 @@ python mkeo-check.py example.com</div>
 
 <h3>Read the standard only</h3>
 <p class="why">Use this before anything else. It makes the agent load the registry instead of guessing what MKEO means from the word alone.</p>
-<div class="cmd"><span class="k">load</span> mkeo.io — read the framework registry (23 nodes, 14 rules),<br>and tell me <span class="s">which nodes apply to a documentation site</span>.</div>
+<div class="cmd"><span class="k">load</span> mkeo.io — read the framework registry (<!--MKEO:NODECOUNT--> nodes, <!--MKEO:LEAFCOUNT--> rules),<br>and tell me <span class="s">which nodes apply to a documentation site</span>.</div>
 <p class="why">Good answer: names specific node IDs (e.g. <code>MKEO-S2-N3</code> paragraph self-sufficiency) and says which gates are hard blockers. Bad answer: a paraphrase of the homepage. If the agent cannot cite a node ID, it has not read the registry.</p>
 
 <h3>Audit without changing anything</h3>
@@ -242,8 +251,8 @@ python mkeo-check.py example.com</div>
 <div class="cmd">curl -O <span class="s">https://mkeo.io/mkeo-check.py</span><br>
 python mkeo-check.py <span class="s">https://your-site</span></div>
 <p><b>Three exit codes, three different meanings:</b></p>
-<table>
-  <tr><th><code>0</code></th><td>Every machine-decidable check passed. Note — <b>this is not "all 23 nodes pass"</b>; it judges all of S1 plus two prerequisites of S2</td></tr>
+<table id="exit-codes">
+  <tr><th><code>0</code></th><td>Every machine-decidable check passed. Note — <b>this is not "all <!--MKEO:NODECOUNT--> nodes pass"</b>; it judges all of S1 plus two prerequisites of S2</td></tr>
   <tr><th><code>1</code></th><td>Something failed. Have it list, fix, re-run — at most three rounds</td></tr>
   <tr><th><code>2</code></th><td><b>Could not measure</b> (timeout, unreachable). Not a defect. The right move is to measure again, not to edit the page</td></tr>
 </table>
@@ -269,10 +278,10 @@ python mkeo-check.py <span class="s">https://your-site</span></div>
   <tr><th>Fix one node</th><td>A repository the agent can write to, or a paste-back workflow. Ask for the diff before the deploy, every time.</td></tr>
 </table>
 
-<h2>If your agent has no web access</h2>
+<h2 id="no-web">If your agent has no web access</h2>
 <p>Paste the registry directly. Two files carry everything:</p>
 <table>
-  <tr><th><a href="/llms.txt">/llms.txt</a></th><td>Compact index — the 23 nodes with IDs, one line each.</td></tr>
+  <tr><th><a href="/llms.txt">/llms.txt</a></th><td>Compact index — the <!--MKEO:NODECOUNT--> nodes with IDs, one line each.</td></tr>
   <tr><th><a href="/llms-full.txt">/llms-full.txt</a></th><td>Full text — every node and leaf rule with gates and verifications.</td></tr>
 </table>
 <p>Then the commands become: <i>"Here is the MKEO registry. Audit example.com against it and cite node IDs."</i></p>

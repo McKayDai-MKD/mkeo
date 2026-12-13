@@ -276,7 +276,7 @@ def norm_path(href, base, origin=None):
 
 
 # ---------------------------------------------------------------- 检查
-def check_site(base):
+def check_site(base, questions=None):
     """返回 (results, pages_meta)。results 每项：id/name/status/detail/verify"""
     log, fail = [], []
 
@@ -392,9 +392,13 @@ def check_site(base):
 
     orphan = sorted(p for p, n in inbound.items() if n == 0 and p != "/")
     thin = sorted(p for p, n in inbound.items() if n < 2 and p != "/")
+    # ★ 抓取不全时不能判 fail：sitemap 有 63 页，只抓到 40 页就去判"入链不足"，
+    #   报出来的是抓取失败，不是站点缺陷。这种情况报 error（没测成），不报 fail。
+    incomplete = len(ok) < max(1, int(len(targets) * 0.9))
     rec("MKEO-S1-N1-L01", "两条入链（只算正文）",
-        "fail" if thin else "pass",
+        "error" if (thin and incomplete) else ("fail" if thin else "pass"),
         f"正文入链 <2 的页 {len(thin)} 个；其中为 0 的 {len(orphan)} 个"
+        + (f"｜但只抓到 {len(ok)}/{len(targets)} 页，这次判定不作数" if incomplete else "")
         + (f"｜示例：{', '.join(orphan[:3])}" if orphan else ""),
         "抓页面，只数 <main> 内的 <a href>；整页计数会把导航算进去，永远通过")
 
@@ -498,6 +502,64 @@ def check_site(base):
         + (f"：{ext_dead[0][0]} ({ext_dead[0][1]})" if ext_dead else ""),
         "每条统计/外部事实链到一手来源；不引二手聚合，不为自己域名凑数")
 
+    # ★ S2-N5 支持缝隙：只有给了问题清单才判，没给一律报"无法测量"。
+    #   ★★ 这是全套规则里最容易被造假的一道门：
+    #      分母是人写的清单，所以「缝隙=0」可以是真做到，也可以是把清单写小。
+    #      故此：① 清单必须带版本号与冻结日期；② 没给清单时报 error 不报 pass；
+    #      ③ 每条问题的 source 必须能在站上找到（否则是编的题）。
+    if not questions:
+        rec("MKEO-S2-N5", "答案路径覆盖（支持缝隙）", "manual",
+            "未提供问题清单 —— 无法测量。传 --questions <文件> 才算这道门",
+            "没有分母的门不判；报 pass 等于用「没查」冒充「通过」")
+    else:
+        qs, qerr = _load_questions(questions)
+        if qerr:
+            rec("MKEO-S2-N5", "答案路径覆盖（支持缝隙）", "error",
+                f"问题清单读不了：{qerr}", "检查文件是否为合法 JSON 且含 version/questions")
+        else:
+            gaps, fake = [], []
+            for q in qs:
+                if q.get("kind") != "support":
+                    continue
+                land = q.get("landing")
+                if not land:
+                    gaps.append((q.get("id"), q.get("q", {}).get("zh", "?")[:28],
+                                 q.get("support_type", "?")))
+                    continue
+                # 落点必须真的存在于站上，**锚点也要真的存在**。
+                # ★ 只校验页面存在是不够的：2026-12-13 实测有 8 条问题的锚点
+                #   是编出来的（#exit-codes / #org 都不存在），页面能打开、
+                #   跳过去却没有位置。这种"看起来补齐了"的清单最危险，
+                #   因为它让缝隙数归零，而读者仍然落空。
+                bad_land = None
+                for lang_key, target in land.items():
+                    page, _, frag = target.partition("#")
+                    if page not in ok:
+                        bad_land = f"{target} 页面不存在"
+                        break
+                    if frag and f'id="{frag}"' not in ok[page]["html"]:
+                        bad_land = f"{target} 锚点不存在"
+                        break
+                if bad_land:
+                    gaps.append((q.get("id"), f"{q.get('id')} 落点无效：{bad_land}",
+                                 q.get("support_type", "?")))
+                    continue
+                # source 必须站上能找到，否则这条题是编的
+                src = (q.get("source") or "").split("#")[0]
+                if src and src not in ok:
+                    fake.append((q.get("id"), src))
+            by_type = {}
+            for _, _, t in gaps:
+                by_type[t] = by_type.get(t, 0) + 1
+            tmap = {"S-A": "怎么开始", "S-B": "出问题", "S-C": "和谁比", "S-D": "凭什么信"}
+            detail = (f"支持类问题 {sum(1 for q in qs if q.get('kind') == 'support')} 条，缝隙 {len(gaps)} 条"
+                      + (("：" + "、".join(f"{k}({tmap.get(k, k)})×{v}" for k, v in sorted(by_type.items())))
+                         if gaps else "")
+                      + (f"；清单里有 {len(fake)} 条 source 在站上找不到（疑似编题）：{fake[:2]}" if fake else "")
+                      + f"；清单版本 {qs[0].get('version', '?') if isinstance(qs, list) and qs else '?'}")
+            rec("MKEO-S2-N5", "答案路径覆盖（支持缝隙）", "stat", detail,
+                "逐条把支持类问题的落点打开；落点可以是锚点，不要求独立页")
+
     # --- 需人工的项（不判，只列出）
     for nid, nm, why in [
 
@@ -513,6 +575,31 @@ def check_site(base):
                  "effective_zero": eff_zero,
                  "cluster_skewed": skewed,
                  "external_dead": [u for u, _ in ext_dead]}
+
+
+def _load_questions(path):
+    """读问题清单，返回 (questions 列表, 错误信息)。
+
+    ★ 接受两种形状：{"version":..., "questions":[...]} 或直接一个列表。
+      version 缺失也报错——S2-N2 的门就是「带版本号、公开、不许事后悄悄加题」，
+      一份没版本号的清单，下个月改了什么没人说得清。
+    """
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except Exception as e:
+        return None, str(e)
+    if isinstance(d, list):
+        return None, "缺 version 字段 —— 没有版本号的清单无法比较两期"
+    qs = d.get("questions")
+    if not isinstance(qs, list) or not qs:
+        return None, "没有 questions 数组或为空"
+    if not d.get("version"):
+        return None, "缺 version 字段"
+    # 把 version 打进每条，供 detail 显示
+    for q in qs:
+        q.setdefault("version", d["version"])
+    return qs, None
 
 
 ANCHOR_PATHS = ("/", "/zh/", "/en/")
@@ -643,10 +730,12 @@ def main():
     ap.add_argument("url")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--quiet", action="store_true", help="verdict line only")
+    ap.add_argument("--questions", metavar="FILE",
+                    help="问题清单 questions-v<n>.json；给了才算「支持缝隙」（S2-N5 的门）")
     a = ap.parse_args()
 
     base = a.url if a.url.startswith(("http://", "https://")) else "https://" + a.url
-    log, meta = check_site(base)
+    log, meta = check_site(base, questions=a.questions)
 
     fails = [r for r in log if r["status"] == "fail"]
     errs = [r for r in log if r["status"] == "error"]

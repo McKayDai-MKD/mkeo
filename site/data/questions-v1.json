@@ -1,0 +1,277 @@
+{
+ "version": "questions-v1",
+ "product_line": "mkeo.io — MKEO 方法与工具",
+ "frozen_at": "2026-12-13",
+ "frozen_by": "MKD Studio",
+ "note": "S2-N2 要求：带版本号、公开、不允许事后悄悄加题。加题 = 升版本 + 写清哪条度量口径变了。每条问题的 source 必须指向站上真实出现过的位置，不允许凭想象补题——那是给自己凑分母。",
+ "rules": {
+  "freeze": "本站变更只在报告周期之间加题；周中加题会让覆盖率、答案份额两个分母在中途变化。",
+  "kinds": {
+   "recognition": "认不认识：X 是什么",
+   "comparison": "选哪个：和别的方案比",
+   "howto": "怎么做：给出可执行步骤",
+   "support": "支持类：开始 / 出问题 / 对比 / 出处——这四类决定支持缝隙数（S2-N5）",
+   "trust": "凭什么信：来源与核验"
+  },
+  "support_types": {
+   "S-A": "怎么开始（get-started）",
+   "S-B": "出问题怎么办（troubleshooting）",
+   "S-C": "和什么比 / 选哪个（compare）",
+   "S-D": "凭什么信（evidence）"
+  }
+ },
+ "questions": [
+  {
+   "id": "Q-001",
+   "kind": "recognition",
+   "lang": "both",
+   "q": {
+    "en": "What is MKEO?",
+    "zh": "MKEO 是什么？"
+   },
+   "source": "/",
+   "landing": {
+    "en": "/",
+    "zh": "/zh/"
+   },
+   "state": "covered",
+   "note": "定义句四处一致：首页 .def / meta / DefinedTerm / llms.txt。"
+  },
+  {
+   "id": "Q-002",
+   "kind": "recognition",
+   "lang": "both",
+   "q": {
+    "en": "How is MKEO different from SEO, GEO and AEO?",
+    "zh": "MKEO 和 SEO、GEO、AEO 有什么区别？"
+   },
+   "source": "/framework/",
+   "landing": {
+    "en": "/framework/",
+    "zh": "/zh/framework/"
+   },
+   "state": "partial",
+   "note": "框架页说明面划分，但没有一段正面对照。探针 PROBE-RECO-01 就在问这个，而全站没有能直接引用的答案单元。"
+  },
+  {
+   "id": "Q-003",
+   "kind": "howto",
+   "lang": "both",
+   "q": {
+    "en": "How do I run an audit on my own site?",
+    "zh": "怎么给自己的站做一次审计？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/",
+    "zh": "/zh/usage/"
+   },
+   "state": "covered",
+   "note": "usage 页给了完整命令与退出码语义。"
+  },
+  {
+   "id": "Q-004",
+   "kind": "trust",
+   "lang": "both",
+   "q": {
+    "en": "How do I recompute a number the tool reported?",
+    "zh": "工具报出来的数字我怎么自己复算？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/data/",
+    "zh": "/data/"
+   },
+   "state": "covered",
+   "note": "/data/ 只有英文版，中文读者仍可用（代码与数据不翻译）。这是有意为之，不是缺口。"
+  },
+  {
+   "id": "Q-005",
+   "kind": "support",
+   "support_type": "S-A",
+   "lang": "both",
+   "q": {
+    "en": "I have no API key — can I still measure whether models know my brand?",
+    "zh": "我没有 API key，还能测模型认不认识我吗？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/#no-key",
+    "zh": "/zh/usage/#no-key"
+   },
+   "state": "covered",
+   "note": "usage 页「No key? You can still measure this」一节给了人工路线。"
+  },
+  {
+   "id": "Q-006",
+   "kind": "support",
+   "support_type": "S-A",
+   "lang": "both",
+   "q": {
+    "en": "Where do I start — what is the first command?",
+    "zh": "从哪开始，第一条命令是什么？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/#one-command",
+    "zh": "/zh/usage/#one-command"
+   },
+   "state": "covered",
+   "note": "「One command · Audit, fix, and report」一节。"
+  },
+  {
+   "id": "Q-007",
+   "kind": "support",
+   "support_type": "S-B",
+   "lang": "both",
+   "q": {
+    "en": "The checker exits 2 — is my site broken?",
+    "zh": "检查器退出码是 2，是不是我的站坏了？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/#exit-codes",
+    "zh": "/zh/usage/#exit-codes"
+   },
+   "state": "covered",
+   "answer_unit": "exit 2 = 没测成，不是测出问题。超时、连不上都算这一类；修它之前先重测一次。",
+   "note": "这是最容易被误读成故障的状态，usage 页有专条。"
+  },
+  {
+   "id": "Q-008",
+   "kind": "support",
+   "support_type": "S-B",
+   "lang": "both",
+   "q": {
+    "en": "The checker exited 0 — does that mean all nodes pass?",
+    "zh": "退出码是 0，是不是所有节点都达标了？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/#exit-codes",
+    "zh": "/zh/usage/#exit-codes"
+   },
+   "state": "covered",
+   "answer_unit": "不是。0 只代表机器可判定项通过；段落自足性、实体、互证、纠错都不判。",
+   "note": "2026-12-13 之前 llms.txt 自己就在这个点上说错话，已修。"
+  },
+  {
+   "id": "Q-009",
+   "kind": "support",
+   "support_type": "S-B",
+   "lang": "both",
+   "q": {
+    "en": "My agent is stuck or produced nothing — what do I do?",
+    "zh": "智能体卡住了或什么都没产出，怎么办？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/#no-web",
+    "zh": "/zh/usage/#no-web"
+   },
+   "state": "covered",
+   "note": "「If your agent has no web access」一节给了贴注册表的兜底路线。"
+  },
+  {
+   "id": "Q-010",
+   "kind": "support",
+   "support_type": "S-C",
+   "lang": "both",
+   "q": {
+    "en": "Should I use MKEO or just keep doing normal SEO?",
+    "zh": "我该用 MKEO，还是继续做常规 SEO 就行？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/framework/",
+    "zh": "/zh/framework/"
+   },
+   "state": "covered",
+   "answer_unit": "C5 适用边界写了三种不该用这套方法的情况；含「这个季度就要结果」这一条。",
+   "note": "这是真正的 S-C（和什么比），不是「我们比竞品强」。 落点用 framework 页的 C5 段；页面无锚点时按页面级校验。"
+  },
+  {
+   "id": "Q-011",
+   "kind": "support",
+   "support_type": "S-C",
+   "lang": "both",
+   "q": {
+    "en": "How is this different from an off-the-shelf AI visibility dashboard?",
+    "zh": "这和市面上的 AI 可见性监测面板有什么不同？"
+   },
+   "source": "/usage/",
+   "landing": {
+    "en": "/usage/#vs-dashboard",
+    "zh": "/zh/usage/#vs-dashboard"
+   },
+   "state": "covered",
+   "note": "2026-12-13 补：usage 页新增「和面板有什么不同」一节并给锚点。这条缝隙是这道门第一次真正判出东西——它抓到的不是缺页，而是一个从没正面回答过的问题。"
+  },
+  {
+   "id": "Q-012",
+   "kind": "support",
+   "support_type": "S-D",
+   "lang": "both",
+   "q": {
+    "en": "Who maintains MKEO, and can I check that person exists?",
+    "zh": "MKEO 是谁在维护，我能核到这个人吗？"
+   },
+   "source": "/",
+   "landing": {
+    "en": "/",
+    "zh": "/zh/"
+   },
+   "state": "covered",
+   "note": "sameAs 四条活档案写在首页 JSON-LD 里，页面本身没有对应可见区块；落点按页面级，不假装有锚点。"
+  },
+  {
+   "id": "Q-013",
+   "kind": "support",
+   "support_type": "S-D",
+   "lang": "both",
+   "q": {
+    "en": "Where does the probe data come from, and how was it judged?",
+    "zh": "探针数据哪来的，判定标准是什么？"
+   },
+   "source": "/metrics/",
+   "landing": {
+    "en": "/data/",
+    "zh": "/data/"
+   },
+   "state": "covered",
+   "note": "原始 jsonl + 复算脚本 + 判定规则三件齐全。"
+  },
+  {
+   "id": "Q-014",
+   "kind": "comparison",
+   "lang": "both",
+   "q": {
+    "en": "How do I measure whether AI engines mention my brand?",
+    "zh": "怎么测 AI 引擎有没有提到我的品牌？"
+   },
+   "source": "/metrics/",
+   "landing": {
+    "en": "/framework/recognition/",
+    "zh": "/zh/framework/recognition/"
+   },
+   "state": "covered",
+   "note": "对应探针 PROBE-RECO-02，也对应 O-N1 认知的四个字段。"
+  },
+  {
+   "id": "Q-015",
+   "kind": "comparison",
+   "lang": "both",
+   "q": {
+    "en": "What is a realistic timeline before any of this shows results?",
+    "zh": "这套东西多久能看到结果？"
+   },
+   "source": "/framework/#c5",
+   "landing": {
+    "en": "/framework/",
+    "zh": "/zh/framework/"
+   },
+   "state": "partial",
+   "note": "C5 只说「最短反馈周期是几个月」，没给可核对的区间。这是诚实留白，不补成数字——因为补了也没有来源。"
+  }
+ ]
+}

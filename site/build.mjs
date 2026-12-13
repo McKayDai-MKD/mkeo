@@ -468,6 +468,7 @@ function llms() {
   L.push('Everything you need to reproduce every number on /metrics/ — no repo, no dependencies, no API key:');
   L.push('- [probes-raw.jsonl](' + SITE + '/data/probes-raw.jsonl) — raw probe records, one call per line. `answer` is verbatim; `synthetic:true` records are excluded from all metrics.');
   L.push('- [probes-v1.json](' + SITE + '/probes-v1.json) — the fixed probe set and its sampling rule (n>=5 per probe, T=0, logged out, no system prompt).');
+  L.push('- [data/questions-v1.json](' + SITE + '/data/questions-v1.json) — the reader question inventory, versioned. It is the denominator for support-gap checking (MKEO-S2-N5): pass it to the checker with --questions to get a number instead of an opinion. Do not add questions to it mid-period; a list that grows quietly makes every coverage figure a moving target (MKEO-S2-N2).');
   L.push('- [recompute.py](' + SITE + '/data/recompute.py) — the recompute script. Run it in the same directory as the two files above.');
   L.push('- [data/index.json](' + SITE + '/data/index.json) — record counts and sha256 per file; `real_runs` is computed at build time, not hand-written.');
   L.push('');
@@ -915,6 +916,13 @@ for (const rel of walk(path.join(SRC, 'pages'))) {
   if (html.includes('<!--MKEO:NODEINDEX-->')) {
     const lang = rel.startsWith('zh/') ? 'zh' : 'en';
     html = html.replace('<!--MKEO:NODEINDEX-->', nodeIndex(lang));
+  }
+  // ★ 节点数与叶子数由构建注入，不在页面里写死。
+  //   2026-12-13 的教训：llms.txt 里写死「23 nodes」，加一个节点它就假了，
+  //   而它骗的是读者对这套方法规模的判断。页面正文里当时还有 14 处同样的写死。
+  if (html.includes('<!--MKEO:NODECOUNT-->') || html.includes('<!--MKEO:LEAFCOUNT-->')) {
+    html = html.replace(/<!--MKEO:NODECOUNT-->/g, String(nodes.length))
+               .replace(/<!--MKEO:LEAFCOUNT-->/g, String((reg.leaves || []).length));
   }
   if (html.includes('${COUNT_LINE}') || html.includes('${GROUPS}')) {
     const lang = rel.startsWith('zh/') ? 'zh' : 'en';
