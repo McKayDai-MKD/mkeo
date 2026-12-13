@@ -51,6 +51,18 @@ TEXT_ZH = {
         "首轮真实探针 —— 25 条记录，认识度记为未知、推荐度 0%",
     "probe judgement, dataset index, and gate count":
         "修正探针判定与数据集索引 —— 「不认识」不再被误判成「说不准」；索引改为构建时现算",
+    "add a real end-to-end audit page using stripe.com":
+        "新增一次真实审计页 —— 拿 stripe.com 跑完整套：技术面挂一项，四个模型却全都认识它",
+    "optional AI probe step - ask the client first, run on their machine with their key":
+        "AI 探针改为可选步骤 —— 先问客户同不同意，在客户本机跑、用客户自己的 key",
+    "match business terms by word, not exact phrase":
+        "修正业务词判定 —— 模型换个措辞就判不认识，是判定过窄；改成按词匹配",
+    "reframe for practitioners, not clients reviewing an agent":
+        "使用方式页改为「同行工具箱」—— 读者是做站/SEO/GEO 的人，不是验收乙方的甲方",
+    "separate collection from recompute - users were conflating them":
+        "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
+    "generate from git at build time - history had stopped at 12-09":
+        "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
 }
 
 

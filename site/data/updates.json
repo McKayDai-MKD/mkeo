@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 28,
+ "total": 30,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "0c1b34c",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "probe",
+     "text": "match business terms by word, not exact phrase",
+     "text_zh": "修正业务词判定 —— 模型换个措辞就判不认识，是判定过窄；改成按词匹配"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "4dbd2bc",
+     "kind": "new",
+     "label": "New",
+     "scope": "",
+     "text": "optional AI probe step - ask the client first, run on their machine with their key",
+     "text_zh": "AI 探针改为可选步骤 —— 先问客户同不同意，在客户本机跑、用客户自己的 key"
+    },
     {
      "date": "2026-12-13",
      "sha": "828e1f8",
@@ -12,7 +30,7 @@
      "label": "New",
      "scope": "audit",
      "text": "add a real end-to-end audit page using stripe.com",
-     "text_zh": ""
+     "text_zh": "新增一次真实审计页 —— 拿 stripe.com 跑完整套：技术面挂一项，四个模型却全都认识它"
     },
     {
      "date": "2026-12-13",
@@ -21,7 +39,7 @@
      "label": "Docs",
      "scope": "usage",
      "text": "reframe for practitioners, not clients reviewing an agent",
-     "text_zh": ""
+     "text_zh": "使用方式页改为「同行工具箱」—— 读者是做站/SEO/GEO 的人，不是验收乙方的甲方"
     },
     {
      "date": "2026-12-13",
@@ -30,7 +48,7 @@
      "label": "Docs",
      "scope": "usage",
      "text": "separate collection from recompute - users were conflating them",
-     "text_zh": ""
+     "text_zh": "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）"
     },
     {
      "date": "2026-12-13",
@@ -39,7 +57,7 @@
      "label": "Fix",
      "scope": "updates",
      "text": "generate from git at build time - history had stopped at 12-09",
-     "text_zh": ""
+     "text_zh": "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过"
     },
     {
      "date": "2026-12-13",

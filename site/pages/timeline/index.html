@@ -87,7 +87,7 @@
 <div class="scroller">
 <svg viewBox="0 0 800 250" role="img" aria-labelledby="tlT tlD">
   <title id="tlT">Four conditions for a coined term to become a term, and how many are met</title>
-  <desc id="tlD">One of four conditions is met: a definition page was published on 2026-09-27. Not yet met: an independent third-party citation, measurable search demand at roughly ten searches per month, and AI-engine recognition, which is defined and measurable but has not been run yet.</desc>
+  <desc id="tlD">One of four conditions is met: a definition page was published on 2026-09-27. Not yet met: an independent third-party citation, measurable search demand at roughly ten searches per month, and AI-engine recognition, where a first four-engine probe round has run and no model knows the term.</desc>
   <defs>
     <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#4A43B8"/><stop offset="1" stop-color="#7B74E0"/>
@@ -151,9 +151,11 @@
   <p class="m">These numbers nail down what the <a href="/">homepage</a> claims: a model can answer brilliantly inside your field while knowing nothing about who you are. All four behave this way, so it is not one vendor's quirk.</p>
   </div></div>
 
-<div class="ev"><div class="d">pending</div><div class="b">
-  <h3>Open-source reference implementation released</h3>
-  <p>The <em>mkeo</em> toolkit — AI visibility probes, tri-engine rank monitoring, site audit — is published so every number on this page can be reproduced independently.</p>
+<div class="ev"><div class="d">2026-12-13</div><div class="b">
+  <h3>Open-source reference implementation released · the checker goes to practitioners</h3>
+  <p>The <em>mkeo</em> toolkit is public on GitHub (<code>McKayDai-MKD/mkeo</code>): AI visibility probes, rank monitoring, site audit — all reproducible. <b>The claim now has an object behind it</b> — not "we have a method" but "run it yourself and see".</p>
+  <p>Two single-file tools ship with it: <code>mkeo-check.py</code> (technical audit, zero dependencies, returns an exit code) and <code>mkeo-probe.py</code> (AI recognition, run on your own machine with your own key, results written locally). The second one is deliberately an optional step the client must approve — it spends the client's money.</p>
+  <p><b>First outside evidence</b>: the whole pipeline was run against stripe.com (<a href="/audit-stripe/">a real audit</a>). It fails one technical check — its sitemap returns 404 — while all four models describe it accurately. This site is the mirror image: every technical check passes, and no model knows it. <b>That contrast is the first demonstration that being readable and being known are two separate paths</b> — and that fixing only the technical side is the most common way to finish without results.</p>
 </div></div>
 
 <div class="ev"><div class="d">pending</div><div class="b">
@@ -163,7 +165,7 @@
 
 <div class="ev"><div class="d">pending</div><div class="b">
   <h3>First AI-engine recognition</h3>
-  <p>The first answer engine answers "What is MKEO?" correctly, citing a source. Recognition is probed across engines on a schedule from this point.</p>
+  <p>The first answer engine answers "What is MKEO?" correctly, citing a source. <b>Probing is already running</b> (four engines, 99 records, see above), but no engine has answered correctly yet — so this remains unmet. Re-runs on a schedule are possible from 2026-12-13.</p>
 </div></div>
 
 <div class="ev"><div class="d">pending</div><div class="b">
@@ -172,6 +174,8 @@
 </div></div>
 
 <div class="note">Why publish the empty state: recognition of a term is a measurable process, and a measurement that only shows wins is marketing, not measurement. Entries are added as probes and audits produce them; dates are never backfilled.</div>
+
+<div class="note"><b>When each number was taken.</b> "≈10 searches / month" comes from a keyword-tool estimate made when the site launched on 2026-09-27 and has never been re-measured monthly — it is a starting point, not a current value. The AI recognition figures come from the four-engine round on 2026-12-13; to re-check them, recompute from the <a href="/metrics/">metrics</a> page. This page carries no live data and never presents an estimate as a measurement.</div>
 
 </main>
 <footer>
