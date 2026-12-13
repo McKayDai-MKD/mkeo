@@ -1,10 +1,37 @@
 {
  "generated_from": "git log",
- "total": 33,
+ "total": 36,
  "groups": [
   {
    "date": "2026-12-13",
    "items": [
+    {
+     "date": "2026-12-13",
+     "sha": "10174bd",
+     "kind": "doc",
+     "label": "Docs",
+     "scope": "timeline+updates+prompts",
+     "text": "record S2-N5, and stop the prompts from lying about scope",
+     "text_zh": "记下 S2-N5 这次改动，并修掉提示词里对自身作用域的错误陈述"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "776641d",
+     "kind": "new",
+     "label": "New",
+     "scope": "framework",
+     "text": "add S2-N5 answer-path coverage - internal links by reader path, not by count",
+     "text_zh": "新增 S2-N5 答案路径覆盖 —— 内链改成按读者路径判，不再按链接条数判；顺带收紧两条入链口径"
+    },
+    {
+     "date": "2026-12-13",
+     "sha": "e847003",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "usage",
+     "text": "the prompt never asked for the HTML report - that is why users got none",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-13",
      "sha": "484d867",
