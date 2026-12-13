@@ -14,7 +14,7 @@
 
 meta:
   term: MKEO
-  registry_version: "1.1"
+  registry_version: "1.2"
   frozen_since: 2026-09-27
   maintainer: MKD Studio
   node_cap: 25
@@ -716,6 +716,37 @@ nodes:
     updated: 2026-11-29
     where: []
 
+  - id: MKEO-S2-N5
+    layer: node
+    parent: MKEO-S2
+    slug: answer-path-coverage
+    state: target
+    version: 1
+    title: { en: "Answer-path coverage", zh: "答案路径覆盖" }
+    answer_unit:
+      en: "A question is rarely answered by one page. It usually needs a main answer plus three supports — how to start, what to do when it breaks, how it compares — and one source. Internal linking is not wiring those pages together; it is checking that no step in the reader's path has zero landing spot. A landing spot may be its own page or an anchor on an existing one, which is why this gate never forces a page per phrasing."
+      zh: "一个问题很少靠一页答清。它通常需要一个主答案，加三个支持答案——怎么开始、坏了怎么办、和谁比——再加一处出处。写内链不是把这些页面连起来，而是确认读者的问题链上，没有任何一跳是零落点。落点可以是独立页，也可以是既有页上的一个锚点，所以这道门永远逼不出「一种问法造一页」。"
+    gate:
+      en: "support gaps = 0: every support-type question in the inventory has a page or an anchor; a declared not-applicable with a reason also counts"
+      zh: "支持缝隙 = 0：问题清单里每一条支持类问题都有页或锚点落点；写明理由的「不适用」也算"
+    metric: answer_gap_count
+    verify:
+      en: "Take the support-type questions from the inventory, find a page or anchor for each; every miss is one gap, grouped by which support type is missing"
+      zh: "从问题清单里挑出支持类问题，逐条在站上找页或锚点；找不到的记一个缝隙，并按缺哪一类归组"
+    body:
+      en:
+      - "Most advice on internal links stops at count and depth: at least two inbound links, no page more than three clicks from the home page. Both are easy to satisfy without helping anyone. A site where every page is linked from the menu passes any depth rule and still answers nothing, because a menu link is navigation, not a recommendation."
+      - "The test that survives contact with a real reader is narrower: does the reader's path have a dead end? A reader arrives with a task, the main answer handles the first half, and then three specific questions follow — how do I start, what if it breaks, how does it compare. If any of those has no landing spot, the reader leaves, and an answer engine citing you hits the same wall one hop later."
+      - "Landing spot is deliberately not the same as page. A product page with a troubleshooting section and an anchor answers the question as well as a separate page would, and costs less to maintain. This is what keeps the rule from mutating into one page per phrasing, which Google's own guidance names as scaled content abuse."
+      - "Role decides which links count. A support page that nobody links to from the thing it supports is not reachable at the moment it is needed; a terminal page whose only inbound links come from the menu and its own siblings has never been recommended by anyone. Count links by who wrote them and why, not by how many there are."
+      zh:
+      - "关于内链的建议大多停在数量和深度上：至少两条入链、任何页面离首页不超过三次点击。这两条都能在完全不帮助任何人的前提下被满足。一个每页都挂在菜单里的站，任何深度规则都过，却依然什么也没答——因为菜单链接是导航，不是推荐。"
+      - "真正经得起读者检验的标准窄得多：读者这条路有没有死胡同。读者带着任务来，主答案处理了前半段，接着是三个具体问题——怎么开始、坏了怎么办、和谁比。其中任何一条没有落点，读者就走了；而引用你的答案引擎，会在下一跳撞上同一面墙。"
+      - "落点被有意设计成不等于页面。一个商品页里带安装故障章节和锚点，和单独开一页同样能回答问题，维护成本却更低。正是这一点，让这条规则不会退化成「一种问法造一页」——而那件事，Google 自己的指南明说是滥发内容。"
+      - "角色决定哪些链接算数。一个支持页，如果没有人从它所服务的对象链过去，它在被需要的那一刻就不可达；一个终点页，如果入链只来自菜单和自己的兄弟页，那它从来没有被任何人推荐过。数链接要看是谁写的、为什么写，不看有几条。"
+    updated: 2026-12-13
+    where: []
+
 # ============================================================
 leaves:
 
@@ -742,18 +773,18 @@ leaves:
     parent: MKEO-S1-N1
     title: { en: "Two inbound links, counting only the body", zh: "两条入链，只算正文" }
     body:
-      en: "New pages need at least two inbound internal links, counted **only inside the page body**. Site navigation — sidebar, top bar, footer — does not count. A 100-page site with a full nav on every page gives every page roughly 100 inbound links under a whole-page count, so 'at least two' passes unconditionally and the orphan check stops detecting anything. The link count that matters is the one a human author typed on purpose. This is a binary gate, not a score."
-      zh: "新页至少两条站内入链，**只算页面正文区内**的链接。侧栏、顶栏、页脚这类全站导航不计。一个 100 页的站若每页都挂全量导航，按整页统计会给每页抬出约 100 条入链，「至少两条」就无条件通过，孤岛检测也就失效了。真正有意义的链接数，是作者有意写下的那几条。这是二元闸，不是打分。"
-    updated: 2026-12-08
+      en: "New pages need at least two inbound internal links, counted **only inside the page body**. Site navigation — sidebar, top bar, footer — does not count. A 100-page site with a full nav on every page gives every page roughly 100 inbound links under a whole-page count, so 'at least two' passes unconditionally and the orphan check stops detecting anything. The link count that matters is the one a human author typed on purpose. This is a binary gate, not a score. **Two is the floor, not the target.** Meeting it from the home page and a list page is possible on any site and proves nothing: measured on this site on 2026-12-13, all forty-six node pages had exactly two, both from those two generic sources, and none had a single link written for a reader. Effective inbound links — excluding the anchor page, routing lists and same-cluster siblings — are reported as a separate number; see MKEO-S2-N5-L01."
+      zh: "新页至少两条站内入链，**只算页面正文区内**的链接。侧栏、顶栏、页脚这类全站导航不计。一个 100 页的站若每页都挂全量导航，按整页统计会给每页抬出约 100 条入链，「至少两条」就无条件通过，孤岛检测也就失效了。真正有意义的链接数，是作者有意写下的那几条。这是二元闸，不是打分。**两条是地板，不是目标。** 靠首页加一个列表页凑够两条，任何站都做得到，什么也证明不了：2026-12-13 在本站实测，四十六个节点页全部恰好两条，两个来源都是这两处通用页，没有一条是为读者写的。剔除锚定页、路标列表和同簇兄弟后的「有效入链」单独报数，见 MKEO-S2-N5-L01。"
+    updated: 2026-12-13
 
   - id: MKEO-S1-N1-L02
     layer: leaf
     parent: MKEO-S1-N1
     title: { en: "Zero body links is an orphan, sitemap is no excuse", zh: "零正文内链就是孤岛，sitemap 不算豁免" }
     body:
-      en: "A page that appears in sitemap.xml and is reachable from every sidebar but has zero body inbound links is still an orphan for practical purposes. Sitemap is a notification; an inbound body link is a recommendation, and engines weigh the two differently. Measure both numbers separately and report the body one as the real state. Real case: a 105-page site showed a perfect inbound count on every new page, while nine of them had zero body links."
-      zh: "一个页面在 sitemap.xml 里、从每个侧栏都能点进去，但正文入链为零——在实用意义上它仍是孤岛。sitemap 是通知，正文入链是推荐，引擎对这两者的权重不同。两个数要分开测，以正文那个数为真实状态。真实案例：一个 105 页的站，每页的入链数看起来都很漂亮，而其中九页的正文内链是 0。"
-    updated: 2026-12-08
+      en: "A page that appears in sitemap.xml and is reachable from every sidebar but has zero body inbound links is still an orphan for practical purposes. Sitemap is a notification; an inbound body link is a recommendation, and engines weigh the two differently. Measure both numbers separately and report the body one as the real state. Real case: a 105-page site showed a perfect inbound count on every new page, while nine of them had zero body links. **Inbound links also carry a role.** A link from the home page or from a category list is the same kind of structural link as a menu item, just written in the body; it tells you the page exists, not that anyone needed it. Count it, but do not read it as a recommendation."
+      zh: "一个页面在 sitemap.xml 里、从每个侧栏都能点进去，但正文入链为零——在实用意义上它仍是孤岛。sitemap 是通知，正文入链是推荐，引擎对这两者的权重不同。两个数要分开测，以正文那个数为真实状态。真实案例：一个 105 页的站，每页的入链数看起来都很漂亮，而其中九页的正文内链是 0。**正文入链也分角色。** 从首页或从分类列表页来的链接，与菜单项是同一种结构链接，只是写在了正文里；它说明这页存在，不说明有人需要它。可以计入，但不要读成推荐。"
+    updated: 2026-12-13
 
   - id: MKEO-S1-N1-L03
     layer: leaf
@@ -845,6 +876,42 @@ leaves:
       zh: "AI 答案是对话，不是一次查询。真正撑住引用的是第二、第三轮追问——「那具体怎么做」「还有别的选择吗」「哪个更适合小团队」。只在第一问上站得住的内容，下一轮就被换掉了，而单轮探针永远看不出这件事。"
     updated: 2026-11-29
 
+  - id: MKEO-S2-N5-L01
+    layer: leaf
+    parent: MKEO-S2-N5
+    title: { en: "Five page roles, five linking rules", zh: "五类页面角色，五种链接规则" }
+    body:
+      en: "Give every page exactly one role, defined by what the reader came to finish: anchored (what is this), routing (which of these), terminal (does this solve my problem), support (help me do one thing), evidence (can I check this number). The role decides both directions. Anchored and routing pages receive structural links and are exempt from inbound counting. Terminal pages need at least two inbound links that are not from the anchor, a routing list, or their own siblings. Support pages need one inbound link from the terminal page they serve, and must link back to it. Evidence pages need one inbound link from every page that uses the number. A page whose role you cannot name in one sentence does not have a role — and any link to it is a guess."
+      zh: "每页只给一个角色，按读者来这页要完成什么来定：锚定（这是什么）、路标（这几个里选哪个）、终点（这能解决我的问题吗）、支持（帮我做成一件具体的事）、证据（这个数我能核吗）。角色同时决定收和发。锚定页与路标页收结构链接，不计入入链数。终点页至少要两条入链，且不能来自锚定页、路标列表、自己的兄弟页。支持页要有一条来自它所服务的终点页的入链，并且必须链回去。证据页要被每一个用到这个数字的页面链到。一句话说不清角色是什么的页面，就是没有角色——链向它的每一条链接都只是猜。"
+    updated: 2026-12-13
+
+  - id: MKEO-S2-N5-L02
+    layer: leaf
+    parent: MKEO-S2-N5
+    title: { en: "Link budget: 3 to 7 out, 2 per cluster", zh: "链接预算：出链 3 到 7 条，同簇最多 2 条" }
+    body:
+      en: "A page body should carry three to seven internal links. Fewer than three means the reader who is not satisfied has nowhere to go; more than seven dilutes every anchor and turns the page into a directory. Two of those at most may point inside the page's own cluster — the rest must cross to a different surface or a different product. Crossing 7 is allowed on long pages, but the page must say why; the reason becomes the review note, and a page that always needs a reason is usually two pages."
+      zh: "正文应带三到七条内链。少于三条，读者不满意时无处可去；多于七条，每条锚文本都被稀释，页面变成导流目录。其中最多两条可以指向本页所属的簇内，其余必须跨到别的面或别的产品。长文超过 7 条是允许的，但页面必须写明理由；理由就是复核备注，而一个总需要写理由的页面，通常本来就是两页。"
+    updated: 2026-12-13
+
+  - id: MKEO-S2-N5-L03
+    layer: leaf
+    parent: MKEO-S2-N5
+    title: { en: "Anchor text states the reader's need, not the page's name", zh: "锚文本写读者的需求，不写页面的名字" }
+    body:
+      en: "Write the anchor in the words the reader would use: \"what to do when the firmware update fails\", not \"firmware section\" and never \"click here\". A reader scanning links reads only the link text, and an engine extracting a passage reads the same words to decide whether the target answers the question. One target gets at most one anchor per page — a second link to the same destination in the same body is repetition, not emphasis."
+      zh: "锚文本要用读者会说出口的话：「固件升级失败怎么办」，而不是「固件章节」，更不是「点击这里」。扫读的读者只看链接文字，抽取段落的引擎也只看同一串字来决定目标页答不答这个问题。同一个目标在同一页最多一条锚——正文里指向同一目的地的第二条链接是重复，不是强调。"
+    updated: 2026-12-13
+
+  - id: MKEO-S2-N5-L04
+    layer: leaf
+    parent: MKEO-S2-N5
+    title: { en: "Outbound citation is credibility, not leaked traffic", zh: "对外引用是可信度，不是漏流量" }
+    body:
+      en: "Every statistic, external fact, or borrowed conclusion carries a link to the primary source, and the link opens. A claim with no reachable source cannot be corroborated, and an answer engine grounds its citations on pages that can be checked against something else. The exceptions matter: do not link to a secondary aggregator when the primary document exists, and do not add outbound links to look well-sourced — a citation of a citation is a weaker trust signal than no citation, because it looks like evidence where there is none."
+      zh: "每条统计数据、外部事实、借用来的结论，都要链到一手来源，而且链接要能打开。没有可达出处的论断无法被互证，而答案引擎会把引用建立在能与别处对得上的页面上。例外同样重要：原文存在时不要链二手聚合站；也不要为了显得有出处而凑外链——引用一个引用，是比不引更弱的可信信号，因为它看起来像证据，实际没有。"
+    updated: 2026-12-13
+
 # ============================================================
 page_map:
   - path: /
@@ -857,6 +924,9 @@ page_map:
     carries: [MKEO-S4-N1]
 
 changelog:
+  - date: 2026-12-13
+    registry_version: "1.2"
+    note: "新增节点 S2-N5 答案路径覆盖（名额 23 → 24）与 4 条叶子 S2-N5-L01 五类页面角色、L02 链接预算 3–7 同簇≤2、L03 锚文本写读者需求、L04 对外引用是可信度。同时收紧 S1-N1-L01 与 L02 的口径（两条是地板不是目标；正文入链要分角色），不升主干版本——C1–C5 一字未动，引用失效范围为零。为什么要把内链单独开一个节点：本站 2026-12-13 实测，46 个节点页的正文入链全部恰好两条、来源全部是首页与框架列表，孤岛闸全绿却一条推荐都没有——这说明「≥2 条」这个门对本站是恒真式，它测的是模板不是页面。新节点验的不是有没有被链到，而是读者路径上有没有零落点。S2-N5 暂标 state: target。"
   - date: 2026-11-29
     registry_version: "1.1"
     note: "主干 C2 升 v2：四个工作面 → 五个（新增 Corrective 纠错面）。引用失效范围：任何引用「四个工作面」的表述从即日起失效，改为五个；前四个的含义未变。名额 20 → 25，理由见下。新增节点 S5-N1 权威源修正、S5-N2 纠错复测闭环、O-N7 引擎入口。新增叶子 S2-N1-L03 答案单元会过期、S2-N2-L02 同一句话四种意图、S2-N1-L02 追问链才决定引用。"
