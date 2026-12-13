@@ -79,6 +79,23 @@
 
 <div class="warn"><b>Read this first.</b> These are third-party sites. We ran public, read-only checks and changed nothing on them. <b>This page does not say these companies build bad websites</b> — the opposite: they are among the best-built sites on the web, and they still fail one rule. That is exactly what makes the rule worth looking at.</div>
 
+<h2>What this data can and cannot show</h2>
+<p><b>If you are going to show this to someone else, show this box with it.</b> A table of numbers invites conclusions the measurement does not support. Here is the line, stated before the numbers rather than in a footnote after them.</p>
+<div class="scroll">
+<table class="wide">
+<tr><th>It does support</th><th>It does not support</th></tr>
+<tr><td>The inbound-link rule is not something only small sites fail. Four large, well-built sites fail it at the same time.</td>
+<td>"These sites are badly built." Three of the four have a real page set with industry-leading engineering. One failed rule does not overturn that.</td></tr>
+<tr><td>Batch-generated page sets (changelogs, tutorials, docs, per-language copies) tend to have no lateral entry points: each page points down to its children and nowhere sideways.</td>
+<td>"N pages on this site are orphans." We only measured inside the sample. On vercel that was 300 of 9937 pages.</td></tr>
+<tr><td>The <b>scope</b> of an audit changes the answer, and an audit that does not state its scope is not usable. A 1-page audit and a 300-page audit of the same rule disagree.</td>
+<td>"Site A is worse than site B." Different page counts, different sample sizes, different site structures. The table columns are not a scoreboard.</td></tr>
+<tr><td>Whether a checker can tell "no defects" from "did not measure" is the difference between a tool and a random number generator. We found that our own tool could not, three times.</td>
+<td>"This is a complete audit of these sites." We scored a subset of one surface (S1) plus two prerequisites of S2. Passage quality, entity signals, corroboration and correction were never examined.</td></tr>
+</table>
+</div>
+<div class="warn"><b>The one number that is fully trustworthy is the exit code.</b> Exit 1 means at least one check failed, on the pages the script actually fetched. Everything else in the table is a count, and every count here is scoped to a sample. If someone quotes a count from this page without the scope, they are quoting something this page did not say.</div>
+
 <h2>The table</h2>
 <div class="scroll">
 <table class="wide">
@@ -93,8 +110,9 @@
 
 <h2>What the numbers actually say</h2>
 <p><b>1. The inbound-link rule is the one almost nobody passes.</b> Of the four sites where a real page set could be audited, every single one has more than 90 pages with <b>zero</b> in-body inbound links — 166, 236, 297, 94. Not "a bit low". Zero. The orphan gate this whole method opens with is failed by figma, linear, vercel and next.js alike.</p>
-<p><b>2. Those orphan pages were generated on purpose.</b> Look at what the zero-inbound URLs are: <code>/careers/&lt;uuid&gt;</code> on linear, <code>/academy/…</code> on vercel, <code>/blog/…</code> on next.js, <code>/best-practices/…</code> on figma. All generated pages — a job listing, a tutorial, a release note. Nobody links to them from the body of another page, because nobody wrote that link. They exist to be found by search, not to be reached by a reader.</p>
-<p><b>3. That is precisely the gap this method is about.</b> A page that exists but has no body inbound link has exactly one route in: the menu and the sitemap. An answer engine that cites it lands there and finds no way onward. Not a catastrophe, and not invisible — it is a page that answers one question and then stops.</p>
+<p><b>2. But look closely at what those pages are, because the first version of this page got this wrong.</b> The zero-inbound URLs are <code>/fonts/…</code> and eight language prefixes on figma, <code>/changelog/…</code> and <code>/integrations/…</code> on linear, <code>/academy/…</code> and <code>/docs/…</code> on vercel, <code>/blog/…</code> and <code>/docs/…</code> on next.js. We first wrote that these were "generated pages nobody needs". That was an overreach. A tutorial chapter and a release note are real content with real readers. The honest statement is narrower: <b>they are pages no other page's body text points to.</b></p>
+<p><b>3. And here is the limit of the measurement, stated plainly.</b> This number counts links <b>only between the pages we fetched</b>. On vercel we fetched 300 of 9937. A page sitting at position 4000 could link to a page in our sample, and we would never see it. Worse: a page can link to its own series siblings — <code>/academy/nextjs-foundations/data-fetching</code> does link to <code>/academy/nextjs-foundations/cache-components</code> — but if both are outside the sample, the link contributes nothing to our count.</p>
+<p><b>So what does the number actually mean?</b> One defensible reading: <b>in the sampled set, these pages are not reachable by body links from each other.</b> That is a real observation about a real weakness — a generated page set where every page only points forward to its own children tends to have no lateral entry points. It is <b>not</b> the same as "this page is an orphan on the live site", and we should not have implied it was.</p>
 
 <h2>Three bugs in our own checker, found by doing this</h2>
 <p>Running the audit against real sites was worth more than any amount of design work. Three of the failures were ours, not theirs:</p>
