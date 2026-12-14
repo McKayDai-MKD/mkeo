@@ -1,10 +1,19 @@
 {
  "generated_from": "git log",
- "total": 62,
+ "total": 63,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "e22f300",
+     "kind": "other",
+     "label": "Other",
+     "scope": "nav",
+     "text": "one definition, injected at the only exit; plus three stale pages",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "20f36a6",

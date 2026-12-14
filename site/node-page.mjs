@@ -334,16 +334,8 @@ ${myPaths.map((x) => `  <li>${inline(x[lang] || x.en || '')}
 <body>
 <header class="top">
   <a class="brand" href="${zh ? '/zh/' : '/'}"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> ${zh ? '定义' : 'definition'}</a>
-  <nav class="topnav">
-    ${nav(zh ? '/zh/' : '/', t.def, false)}
-    ${nav(fwHref, t.fw, true)}
-    ${nav(zh ? '/zh/metrics/' : '/metrics/', t.metrics, false)}
-    ${nav(zh ? '/zh/timeline/' : '/timeline/', t.timeline, false)}
-    ${nav(zh ? '/zh/updates/' : '/updates/', zh ? '更新' : 'Updates', false)}
-    ${nav(zh ? '/zh/usage/' : '/usage/', zh ? '使用方式' : 'Usage', false)}
-    <span class="langsep"></span>
-    ${nav(zh ? `/framework/${node.slug}/` : `/zh/framework/${node.slug}/`, zh ? 'EN' : '中文', false)}
-  </nav>
+  <!-- NAV: 由 site/nav.mjs 在构建时注入，不要手改 -->
+  <nav class="topnav"></nav>
 </header>
 <main>
 

@@ -743,17 +743,8 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-si
 <body>
 <header class="top">
   <a class="brand" href="/" style="display:inline-flex;align-items:center;gap:8px;font-family:Georgia,serif;font-weight:700;text-decoration:none;color:#1F1D2B"><img src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true" style="border-radius:6px;display:block">MKEO</a>
-  <nav class="topnav">
-    <a href="/">Definition</a>
-    <a href="/framework/">Framework</a>
-    <a href="/metrics/">Metrics</a>
-    <a href="/timeline/">Timeline</a>
-    <a href="/updates/">Updates</a>
-    <a href="/usage/">Usage</a>
-    <a href="/checklist/en/">Checklist</a>
-    <span class="langsep"></span>
-    <a href="/zh/">中文</a>
-  </nav>
+  <!-- NAV: 由 site/nav.mjs 在构建时注入，不要手改 -->
+  <nav class="topnav"></nav>
 </header>
 <main>
 <h1>Probe dataset</h1>
