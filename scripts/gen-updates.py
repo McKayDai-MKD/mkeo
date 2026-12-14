@@ -65,6 +65,8 @@ TEXT_ZH = {
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
     "llms.txt lists the checklist, and the tools section names the two new scripts":
         "llms.txt / llms-full.txt 补上清单入口与 profiles、linkgraph 两个工具（含「抓不到不等于不存在」的口径）",
+    "the checklist page now wears the site's own header and nav, and has an English twin":
+        "清单页套用站内顶栏/导航/页脚（原来是个外挂单页），并补了英文版 /checklist/en/",
     "an interactive version of the checklist: tick as you go, filter by industry":
         "新增网页版清单 /checklist/：可点勾、进度自己存、按行业只显示相关的那几类",
     "name the platforms, and map each industry to the ones that matter":

@@ -1,0 +1,216 @@
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> checklist</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a href="/framework/">Framework</a>
+    <a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <a href="/updates/">Updates</a>
+    <a href="/usage/">Usage</a>
+    <a class="on" href="/checklist/en/">Checklist</a>
+    <span class="langsep"></span>
+    <a href="/checklist/">中文</a>
+  </nav>
+</header>
+
+<main>
+<p class="crumb"><a href="/">MKEO</a> / <a href="/framework/">Framework</a> / <a href="/framework/corroboration/">Corroboration</a> / Third-party checklist</p>
+
+<h1>Third-party checklist</h1>
+<p class="lead">The action list for stage 1 of corroboration: <b>where else to put what</b>, besides your own site. Tick as you go — progress is saved in your own browser and never uploaded.</p>
+
+<div class="note">
+<b>Hold on to one idea:</b> none of these items is "create an account". Each one is <b>putting the same sentence in the right place on that surface</b>.<br>
+Copy it verbatim everywhere. Rewriting it at every stop is how one thing becomes six.
+</div>
+
+<div class="bar-wrap">
+  <div class="bar-top"><b>Done <span id="done">0</span> / <span id="total">0</span></b><span id="pct"></span><span id="hintbar"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+</div>
+
+<h2>Step 0 · Freeze the definition first</h2>
+<p>Before touching any platform you need <b>one sentence, settled, never to be revised</b>. Every platform copies that sentence.</p>
+<div class="formula">[Full term] ([English name], [short form]) is the [practice / method / tool]<br>that lets [whom] [do what].</div>
+<div class="section" data-sec="core">
+  <label class="item"><input type="checkbox" data-k="s0-a"><span class="t">It has a full term and an English name</span></label>
+  <label class="item"><input type="checkbox" data-k="s0-b"><span class="t">A verb says what it <i>is</i><span class="sub">Not "is committed to" or "focuses on"</span></span></label>
+  <label class="item"><input type="checkbox" data-k="s0-c"><span class="t">One sentence, understood on first read, no second sentence needed</span></label>
+</div>
+<p style="margin-top:16px"><b>The settled sentence, written here</b> (use it when copying):</p>
+<input type="text" data-k="s0-def" placeholder="e.g. MKEO (Machine-ready Knowledge Engine Optimization) is the practice of making a company's knowledge readable, trustworthy, visible, and measurable to search engines and AI answer engines…">
+
+<h2>Step 1 · Which surfaces matter for your industry</h2>
+<p>You do not need all of them. <b>Pick your industry</b> and only the relevant kinds stay visible.</p>
+<div class="picker" id="picker">
+  <button type="button" data-ind="software">Software / SaaS</button>
+  <button type="button" data-ind="service">Service firm</button>
+  <button type="button" data-ind="industry">Industrial / export</button>
+  <button type="button" data-ind="local">Local / storefront</button>
+  <button type="button" data-ind="b2b">B2B knowledge</button>
+  <button type="button" data-ind="oss">Open source / dev tools</button>
+</div>
+<p id="indhint" class="fine" style="margin-top:10px">Pick one to start; leave it blank and everything shows.</p>
+
+<h3>① Code host</h3>
+<p>The repository description line is read first, and is usually not behind a bot wall.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>GitHub</b></td><td>Description = full term + one clause of definition + URL of the definition. Repeat it on your other repositories under the same organisation</td></tr>
+<tr><td><b>Gitee</b></td><td>Same. Fast in China, and often picked up by Chinese-language corpora</td></tr>
+</table>
+<div class="section" data-sec="code">
+  <label class="item"><input type="checkbox" data-k="s1-a"><span class="t">Description line is right: full term + definition + URL</span></label>
+  <label class="item"><input type="checkbox" data-k="s1-b"><span class="t">The repository homepage field points at the definition</span></label>
+  <label class="item"><input type="checkbox" data-k="s1-c"><span class="t">The README's first paragraph is the definition<span class="sub">Not install instructions</span></span></label>
+</div>
+<p style="margin-top:12px"><b>Repository URL</b></p>
+<input type="text" data-k="s1-url" placeholder="https://github.com/you/repo">
+
+<h3>② Professional profile</h3>
+<p>What gets filed is the <b>first paragraph</b> of the summary, not the job title. Write "senior practitioner" there and the model only learns that you are an employee.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>LinkedIn</b></td><td>First paragraph of the summary = the definition. The company page needs it too, with the industry field set correctly</td></tr>
+<tr><td><b>Maimai</b></td><td>Optional in China, same principle</td></tr>
+</table>
+<div class="section" data-sec="profile">
+  <label class="item"><input type="checkbox" data-k="s2-a"><span class="t">First paragraph is the definition, not a job title</span></label>
+  <label class="item"><input type="checkbox" data-k="s2-b"><span class="t">The company page has the definition and the right industry field</span></label>
+</div>
+<p style="margin-top:12px"><b>Profile URL</b></p>
+<input type="text" data-k="s2-url" placeholder="https://www.linkedin.com/in/you">
+
+<h3>③ Q&amp;A platforms</h3>
+<p>The only place that produces a <b>third party using the term in their own words</b>, and the easiest to get wrong: <b>asking your own question does not count</b>.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>Stack Overflow</b></td><td>The technical default. Answer with something runnable</td></tr>
+<tr><td><b>Reddit</b> / <b>Quora</b></td><td>English markets</td></tr>
+<tr><td><b>Zhihu</b></td><td>Chinese market. Find an existing question; do not post your own</td></tr>
+</table>
+<div class="section" data-sec="qa">
+  <label class="item"><input type="checkbox" data-k="s3-a"><span class="t">At least one answer explains the term in your own words and links the definition</span></label>
+  <label class="item"><input type="checkbox" data-k="s3-b"><span class="t">It is not your own question, self-answered</span></label>
+</div>
+<p style="margin-top:12px"><b>Answer URL</b></p>
+<input type="text" data-k="s3-url" placeholder="https://stackoverflow.com/a/...">
+
+<h3>④ Industry directories and review sites</h3>
+<p>Choose by what you sell. <b>Do not scatter.</b> The cheapest trace there is — and <b>never buy it</b>.</p>
+<div class="scroll">
+<table>
+<tr><th style="width:24%">Directory</th><th>Best for</th><th>Key threshold</th></tr>
+<tr><td><b>G2</b></td><td>B2B software, SaaS</td><td>Free profile; <b>roughly 10 real reviews</b> before you appear on a category grid</td></tr>
+<tr><td><b>Capterra</b></td><td>SMB software</td><td>Owned by G2 since Feb 2026 — <b>one submission covers G2 / Capterra / GetApp / Software Advice</b></td></tr>
+<tr><td><b>Clutch</b></td><td>Service firms, agencies, outsourcing</td><td>Free profile, 350K+ providers</td></tr>
+<tr><td><b>Crunchbase</b></td><td>Any company with a legal entity</td><td>Founding year, location, categories. Models pull company facts from here</td></tr>
+<tr><td><b>Product Hunt</b></td><td>New products and tools</td><td>One-off exposure; the lasting value is the record</td></tr>
+<tr><td><b>Thomasnet</b> / <b>Kompass</b></td><td>Industrial, manufacturing, export suppliers</td><td>Industry libraries that buyers actually search</td></tr>
+</table>
+</div>
+<div class="section" data-sec="dir">
+  <label class="item"><input type="checkbox" data-k="s4-a"><span class="t">Picked one or two directories (not all of them)</span></label>
+  <label class="item"><input type="checkbox" data-k="s4-b"><span class="t">The category word used is yours, not a synonym</span></label>
+  <label class="item"><input type="checkbox" data-k="s4-c"><span class="t">There is a definition, not just a company name and a service list</span></label>
+</div>
+<p style="margin-top:12px"><b>Directory URL</b></p>
+<input type="text" data-k="s4-url" placeholder="https://www.g2.com/products/...">
+
+<h3>⑤ Knowledge bases and graphs <span style="font-weight:400;color:var(--mut);font-size:13px">(highest bar, optional)</span></h3>
+<div class="warn">
+<b>Do not misread the bar.</b> Articles claim "Wikidata has no notability requirement, any business can enter". That is <b>wrong</b>. It requires an identifiable entity plus at least one public reference, and <b>creating an item about your own company is explicitly discouraged</b>.
+</div>
+<table>
+<tr><th style="width:24%">Platform</th><th>Bar and correct route</th></tr>
+<tr><td><b>Wikidata</b></td><td>Needs independent public sources. Do not self-create — file at <code>Requests for new items</code>. Put the Q-ID into <code>sameAs</code></td></tr>
+<tr><td><b>Wikipedia</b></td><td>Needs significant coverage in independent reliable sources. If you do not clear it, do not force it — <b>a deletion log follows you</b></td></tr>
+<tr><td><b>Baidu Baike</b></td><td>Has a free <b>enterprise fast track</b>. Needs a business licence; the entry name must match the registered name exactly; review takes about 24 hours</td></tr>
+</table>
+<p class="fine">For Chinese-language queries, <b>Baidu Baike carries more weight than Wikipedia</b>.</p>
+<div class="section" data-sec="kb">
+  <label class="item"><input type="checkbox" data-k="s5-a"><span class="t">Confirmed you clear one platform's bar</span></label>
+  <label class="item"><input type="checkbox" data-k="s5-b"><span class="t">Where you do not, recorded "not met" instead of forcing it</span></label>
+  <label class="item"><input type="checkbox" data-k="s5-c"><span class="t">The Q-ID, if you have one, is in <code>sameAs</code></span></label>
+</div>
+
+<h3>⑥ Content platforms</h3>
+<p>Chinese-language entity resolution actually happens here, and it <b>outweighs your own site</b>.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>Xiaohongshu</b></td><td>Bio line + one full definition inside at least one post</td></tr>
+<tr><td><b>WeChat official account</b></td><td>Account intro + a full definition in one article</td></tr>
+<tr><td><b>Zhihu</b></td><td>Both content and Q&amp;A (see ③)</td></tr>
+<tr><td><b>Bilibili</b> / <b>YouTube</b></td><td>Definition on the first line of the description, and say it in the video</td></tr>
+</table>
+<div class="section" data-sec="content">
+  <label class="item"><input type="checkbox" data-k="s6-a"><span class="t">The bio or intro mentions the term</span></label>
+  <label class="item"><input type="checkbox" data-k="s6-b"><span class="t">At least one piece contains the full definition, not just the name</span></label>
+</div>
+<p style="margin-top:12px"><b>Account URL</b></p>
+<input type="text" data-k="s6-url" placeholder="https://www.xiaohongshu.com/user/profile/...">
+
+<h3>⑦ Your own sales site</h3>
+<p>The page selling the term must be machine-linkable back to the definition, or engines file it as <b>another company</b> selling something unrelated.</p>
+<div class="section" data-sec="own">
+  <label class="item"><input type="checkbox" data-k="s7-a"><span class="t">The page selling the term carries an <code>@id</code></span></label>
+  <label class="item"><input type="checkbox" data-k="s7-b"><span class="t">It carries <code>sameAs</code> back to the definition site</span></label>
+  <label class="item"><input type="checkbox" data-k="s7-c"><span class="t">The definition in the page text matches the settled sentence verbatim</span></label>
+</div>
+
+<h2>Step 2 · What is worse than doing nothing</h2>
+<div class="warn">
+Every shortcut here ends the same way: <b>the number goes up, the evidence goes to zero</b>. An engine that resolves entities sees one source wearing six hats, not six sources agreeing. And that collapses the moment somebody asks who those six sources are.
+</div>
+<div class="section" data-sec="core">
+  <label class="item"><input type="checkbox" data-k="s8-a"><span class="t">No directory listings were bought</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-b"><span class="t">No mentions or paid placements were bought</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-c"><span class="t">Nothing is self-asked and self-answered</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-d"><span class="t">No batch of accounts registered in one week with the same boilerplate</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-e"><span class="t">The definition is <b>verbatim</b> everywhere, not rewritten per platform</span></label>
+</div>
+
+<h2>Step 3 · Assets have to sit on somebody else's surface</h2>
+<p>Your own page is stage 0 and <b>does not count as evidence</b>. A copy somewhere else is what corroboration means.</p>
+<div class="section" data-sec="asset">
+  <label class="item"><input type="checkbox" data-k="s9-a"><span class="t">The definition page has a one-click copyable block</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-b"><span class="t">A BibTeX entry (where technical or academic)</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-c"><span class="t">A dataset (where applicable)</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-d"><span class="t">Placed on <b>at least one third-party surface</b> (list / glossary / paper / README)</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-e"><span class="t">Every copy carries the canonical URL</span></label>
+</div>
+
+<h2>Step 4 · Report it honestly</h2>
+<p>Answer these three when you are done. <b>If a row cannot be filled, write "not done" — do not leave it blank and do not invent one.</b></p>
+
+<h3>1. How many real traces did you earn?</h3>
+<p class="fine">Count only what you do not control, and did not buy.</p>
+<input type="text" data-k="r1" placeholder="e.g. 2 (one Stack Overflow answer + a Clutch listing)">
+
+<h3>2. How many profiles came back unreadable rather than missing?</h3>
+<p class="fine">Say which ones and what the status code was. These two need opposite fixes.</p>
+<input type="text" data-k="r2" placeholder="e.g. 1 (LinkedIn returned 451 — blocked, not absent)">
+
+<h3>3. How many did you read by hand and confirm?</h3>
+<p class="fine">Write down the date.</p>
+<input type="text" data-k="r3" placeholder="e.g. 3, checked 2026-12-14">
+
+<div class="note" style="margin-top:26px">
+<b>The last point, and the important one:</b> a count of zero is an <b>honest state you can report</b>. A manufactured count is not — it is not "slightly off", it is the thing that collapses the first time somebody checks.
+</div>
+
+<div class="tools">
+  <button type="button" id="export">Export what I filled in</button>
+  <button type="button" id="reset">Clear everything</button>
+</div>
+<p class="fine">Progress is stored only in this browser. Nothing is uploaded. Clearing the cache or switching devices loses it.</p>
+
+<p class="fine" style="margin-top:20px">
+Rules: <code>MKEO-S4-N1-L01</code> six kinds of surface · <code>MKEO-S4-N1-L02</code> a bought trace is not a trace · <code>MKEO-S4-N3-L01</code> an asset nobody can reach is not an asset<br>
+Plain text: <a href="/third-party-checklist.md">/third-party-checklist.md</a> · 中文版: <a href="/checklist/">/checklist/</a>
+</p>
+</main>
+
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="mailto:mckay@mkeo.io">mckay@mkeo.io</a> · <a href="/framework/">Framework</a> · <a href="/updates/">Update history</a> · <a href="/llms.txt">llms.txt</a>
+</footer>

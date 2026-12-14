@@ -60,6 +60,19 @@ input[type=text]:focus{outline:2px solid rgba(74,67,184,.25);border-color:var(--
 .tools{display:flex;gap:10px;margin:16px 0 0;flex-wrap:wrap}
 .tools button{font:inherit;font-size:13px;padding:7px 14px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;color:var(--ink)}
 .tools button:hover{border-color:var(--brand);color:var(--brand)}
+/* ---- 与站内其他页一致的顶栏 / 页脚 ---- */
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+.brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand em{font-style:normal;color:var(--brand)}
+.brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+.topnav{display:flex;gap:2px;flex-wrap:wrap}
+.topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+.topnav a:hover{background:#ECEAF6;color:var(--ink)}
+.topnav a.on{background:var(--brand);color:#fff}
+.langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+.crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);line-height:1.9}
+
 @media(max-width:520px){
   h1{font-size:25px}body{padding:0 14px 60px}
   .bar-top{flex-wrap:wrap}.bar-top #hintbar{display:none}
@@ -72,6 +85,24 @@ input[type=text]:focus{outline:2px solid rgba(74,67,184,.25);border-color:var(--
 </style>
 </head>
 <body>
+
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> 清单</a>
+  <nav class="topnav">
+    <a href="/">定义</a>
+    <a href="/framework/">框架</a>
+    <a href="/metrics/">度量</a>
+    <a href="/timeline/">时间线</a>
+    <a href="/updates/">更新</a>
+    <a href="/usage/">使用方式</a>
+    <a class="on" href="/checklist/">清单</a>
+    <span class="langsep"></span>
+    <a href="/checklist/en/">EN</a>
+  </nav>
+</header>
+
+<main>
+<p class="crumb"><a href="/">MKEO</a> / <a href="/framework/">框架</a> / <a href="/zh/framework/corroboration/">互证</a> / 第三方阵地清单</p>
 
 <h1>第三方阵地清单</h1>
 <p class="lede">这是 MKEO「互证」一节第 1 段的动作清单：<b>除了你自己的网站，还该在哪些地方、放什么</b>。点方框就能勾，进度自动存在你自己的浏览器里，不上传。</p>
@@ -265,7 +296,13 @@ input[type=text]:focus{outline:2px solid rgba(74,67,184,.25);border-color:var(--
 </div>
 <p class="lede" style="font-size:12.5px;margin-top:10px">进度只存在这台设备的浏览器里，不会上传到任何地方。换设备或清缓存会丢失。</p>
 
-<div class="foot">
+</main>
+
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="mailto:mckay@mkeo.io">mckay@mkeo.io</a> · <a href="/framework/">Framework</a> · <a href="/updates/">Update history</a> · <a href="/llms.txt">llms.txt</a>
+</footer>
+
+<div class="foot" style="margin-top:20px">
 对应规则：<code>MKEO-S4-N1-L01</code> 六类第三方阵地 · <code>MKEO-S4-N1-L02</code> 买来的痕迹不算痕迹 · <code>MKEO-S4-N3-L01</code> 别人拿不到的资产不叫资产<br>
 纯文本版：<a href="/third-party-checklist.md">/third-party-checklist.md</a> · 框架：<a href="/framework/corroboration/">互证</a> · <a href="/zh/framework/corroboration/">中文</a>
 </div>

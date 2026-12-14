@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third-party checklist · MKEO</title>
+<meta name="description" content="A tickable checklist for stage 1 of MKEO corroboration: six kinds of third-party surface, what each one must carry, and which ones fit your industry. Progress stays in your browser.">
+<link rel="canonical" href="https://mkeo.io/checklist/en/">
+<link rel="alternate" hreflang="zh" href="https://mkeo.io/checklist/">
+<link rel="alternate" hreflang="en" href="https://mkeo.io/checklist/en/">
+<style>
+:root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9;--ok:#1E7A4B;--warn:#8A5A00;--bad:#9B2C2C}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;max-width:860px;margin:0 auto;padding:0 20px 80px;color:var(--ink);line-height:1.75;background:var(--paper)}
+h1{font-family:Georgia,"Songti SC",serif;font-size:30px;line-height:1.25;margin:36px 0 8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:21px;margin:44px 0 6px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:15.5px;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lede{color:var(--mut);font-size:15.5px}
+a{color:var(--brand)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:rgba(74,67,184,.08);color:var(--brand);padding:1px 5px;border-radius:4px}
+.note{background:#F3F1FB;border-left:3px solid var(--brand);padding:12px 16px;border-radius:0 6px 6px 0;font-size:14px;margin:16px 0}
+.warn{background:#FDF6E7;border-left:3px solid #C8901E;padding:12px 16px;border-radius:0 6px 6px 0;font-size:14px;margin:16px 0}
+
+/* 进度条 */
+.bar-wrap{position:sticky;top:0;z-index:10;background:rgba(250,250,248,.96);backdrop-filter:blur(6px);padding:12px 0;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.bar-top{display:flex;align-items:baseline;gap:10px;font-size:13px;color:var(--mut);margin-bottom:7px}
+.bar-top b{color:var(--ink);font-size:15px}
+.bar{height:8px;background:#E9E7DF;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:99px;transition:width .25s}
+
+/* 行业选择 */
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.picker button{font:inherit;font-size:13.5px;padding:7px 13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;cursor:pointer}
+.picker button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.section.hide{display:none}
+
+/* 清单条目 */
+.item{display:flex;gap:11px;padding:9px 0;border-bottom:1px dotted #E9E7DF;align-items:flex-start;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:0 0 19px;margin:3px 0 0;border:1.5px solid #BEB9AC;border-radius:5px;background:#fff;cursor:pointer;position:relative;transition:.15s}
+.item input:checked{background:var(--ok);border-color:var(--ok)}
+.item input:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+.item .t{font-size:14.5px}
+.item input:checked+.t{color:var(--mut);text-decoration:line-through;text-decoration-color:#C9C5B8}
+.item .sub{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0 18px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+
+/* 字段填写 */
+input[type=text]{font:inherit;font-size:13.5px;width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
+input[type=text]:focus{outline:2px solid rgba(74,67,184,.25);border-color:var(--brand)}
+
+.danger li{margin:0 0 6px}
+.foot{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.tools{display:flex;gap:10px;margin:16px 0 0;flex-wrap:wrap}
+.tools button{font:inherit;font-size:13px;padding:7px 14px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;color:var(--ink)}
+.tools button:hover{border-color:var(--brand);color:var(--brand)}
+/* ---- 与站内其他页一致的顶栏 / 页脚 ---- */
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0}
+.brand{font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand em{font-style:normal;color:var(--brand)}
+.brand-mark{width:24px;height:24px;border-radius:6px;display:block;flex:none}
+.topnav{display:flex;gap:2px;flex-wrap:wrap}
+.topnav a{font-size:13.5px;color:#56536B;text-decoration:none;padding:5px 11px;border-radius:99px}
+.topnav a:hover{background:#ECEAF6;color:var(--ink)}
+.topnav a.on{background:var(--brand);color:#fff}
+.langsep{width:1px;height:14px;background:var(--line);margin:0 6px}
+.crumb{font-size:13px;color:var(--mut);margin:14px 0 4px}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);line-height:1.9}
+
+@media(max-width:520px){
+  h1{font-size:25px}body{padding:0 14px 60px}
+  .bar-top{flex-wrap:wrap}.bar-top #hintbar{display:none}
+  /* 窄屏上让表格容器横向滚动（.scroll 已有 overflow-x:auto），
+     但表格本身不再设 min-width —— 设了会把整页撑宽，实测 390px 页面变 534px。 */
+  .scroll{-webkit-overflow-scrolling:touch}
+  table{font-size:13px}
+  th,td{padding:8px 7px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> checklist</a>
+  <nav class="topnav">
+    <a href="/">Definition</a>
+    <a href="/framework/">Framework</a>
+    <a href="/metrics/">Metrics</a>
+    <a href="/timeline/">Timeline</a>
+    <a href="/updates/">Updates</a>
+    <a href="/usage/">Usage</a>
+    <a class="on" href="/checklist/en/">Checklist</a>
+    <span class="langsep"></span>
+    <a href="/checklist/">中文</a>
+  </nav>
+</header>
+
+<main>
+<p class="crumb"><a href="/">MKEO</a> / <a href="/framework/">Framework</a> / <a href="/framework/corroboration/">Corroboration</a> / Third-party checklist</p>
+
+<h1>Third-party checklist</h1>
+<p class="lead">The action list for stage 1 of corroboration: <b>where else to put what</b>, besides your own site. Tick as you go — progress is saved in your own browser and never uploaded.</p>
+
+<div class="note">
+<b>Hold on to one idea:</b> none of these items is "create an account". Each one is <b>putting the same sentence in the right place on that surface</b>.<br>
+Copy it verbatim everywhere. Rewriting it at every stop is how one thing becomes six.
+</div>
+
+<div class="bar-wrap">
+  <div class="bar-top"><b>Done <span id="done">0</span> / <span id="total">0</span></b><span id="pct"></span><span id="hintbar"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+</div>
+
+<h2>Step 0 · Freeze the definition first</h2>
+<p>Before touching any platform you need <b>one sentence, settled, never to be revised</b>. Every platform copies that sentence.</p>
+<div class="formula">[Full term] ([English name], [short form]) is the [practice / method / tool]<br>that lets [whom] [do what].</div>
+<div class="section" data-sec="core">
+  <label class="item"><input type="checkbox" data-k="s0-a"><span class="t">It has a full term and an English name</span></label>
+  <label class="item"><input type="checkbox" data-k="s0-b"><span class="t">A verb says what it <i>is</i><span class="sub">Not "is committed to" or "focuses on"</span></span></label>
+  <label class="item"><input type="checkbox" data-k="s0-c"><span class="t">One sentence, understood on first read, no second sentence needed</span></label>
+</div>
+<p style="margin-top:16px"><b>The settled sentence, written here</b> (use it when copying):</p>
+<input type="text" data-k="s0-def" placeholder="e.g. MKEO (Machine-ready Knowledge Engine Optimization) is the practice of making a company's knowledge readable, trustworthy, visible, and measurable to search engines and AI answer engines…">
+
+<h2>Step 1 · Which surfaces matter for your industry</h2>
+<p>You do not need all of them. <b>Pick your industry</b> and only the relevant kinds stay visible.</p>
+<div class="picker" id="picker">
+  <button type="button" data-ind="software">Software / SaaS</button>
+  <button type="button" data-ind="service">Service firm</button>
+  <button type="button" data-ind="industry">Industrial / export</button>
+  <button type="button" data-ind="local">Local / storefront</button>
+  <button type="button" data-ind="b2b">B2B knowledge</button>
+  <button type="button" data-ind="oss">Open source / dev tools</button>
+</div>
+<p id="indhint" class="fine" style="margin-top:10px">Pick one to start; leave it blank and everything shows.</p>
+
+<h3>① Code host</h3>
+<p>The repository description line is read first, and is usually not behind a bot wall.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>GitHub</b></td><td>Description = full term + one clause of definition + URL of the definition. Repeat it on your other repositories under the same organisation</td></tr>
+<tr><td><b>Gitee</b></td><td>Same. Fast in China, and often picked up by Chinese-language corpora</td></tr>
+</table>
+<div class="section" data-sec="code">
+  <label class="item"><input type="checkbox" data-k="s1-a"><span class="t">Description line is right: full term + definition + URL</span></label>
+  <label class="item"><input type="checkbox" data-k="s1-b"><span class="t">The repository homepage field points at the definition</span></label>
+  <label class="item"><input type="checkbox" data-k="s1-c"><span class="t">The README's first paragraph is the definition<span class="sub">Not install instructions</span></span></label>
+</div>
+<p style="margin-top:12px"><b>Repository URL</b></p>
+<input type="text" data-k="s1-url" placeholder="https://github.com/you/repo">
+
+<h3>② Professional profile</h3>
+<p>What gets filed is the <b>first paragraph</b> of the summary, not the job title. Write "senior practitioner" there and the model only learns that you are an employee.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>LinkedIn</b></td><td>First paragraph of the summary = the definition. The company page needs it too, with the industry field set correctly</td></tr>
+<tr><td><b>Maimai</b></td><td>Optional in China, same principle</td></tr>
+</table>
+<div class="section" data-sec="profile">
+  <label class="item"><input type="checkbox" data-k="s2-a"><span class="t">First paragraph is the definition, not a job title</span></label>
+  <label class="item"><input type="checkbox" data-k="s2-b"><span class="t">The company page has the definition and the right industry field</span></label>
+</div>
+<p style="margin-top:12px"><b>Profile URL</b></p>
+<input type="text" data-k="s2-url" placeholder="https://www.linkedin.com/in/you">
+
+<h3>③ Q&amp;A platforms</h3>
+<p>The only place that produces a <b>third party using the term in their own words</b>, and the easiest to get wrong: <b>asking your own question does not count</b>.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>Stack Overflow</b></td><td>The technical default. Answer with something runnable</td></tr>
+<tr><td><b>Reddit</b> / <b>Quora</b></td><td>English markets</td></tr>
+<tr><td><b>Zhihu</b></td><td>Chinese market. Find an existing question; do not post your own</td></tr>
+</table>
+<div class="section" data-sec="qa">
+  <label class="item"><input type="checkbox" data-k="s3-a"><span class="t">At least one answer explains the term in your own words and links the definition</span></label>
+  <label class="item"><input type="checkbox" data-k="s3-b"><span class="t">It is not your own question, self-answered</span></label>
+</div>
+<p style="margin-top:12px"><b>Answer URL</b></p>
+<input type="text" data-k="s3-url" placeholder="https://stackoverflow.com/a/...">
+
+<h3>④ Industry directories and review sites</h3>
+<p>Choose by what you sell. <b>Do not scatter.</b> The cheapest trace there is — and <b>never buy it</b>.</p>
+<div class="scroll">
+<table>
+<tr><th style="width:24%">Directory</th><th>Best for</th><th>Key threshold</th></tr>
+<tr><td><b>G2</b></td><td>B2B software, SaaS</td><td>Free profile; <b>roughly 10 real reviews</b> before you appear on a category grid</td></tr>
+<tr><td><b>Capterra</b></td><td>SMB software</td><td>Owned by G2 since Feb 2026 — <b>one submission covers G2 / Capterra / GetApp / Software Advice</b></td></tr>
+<tr><td><b>Clutch</b></td><td>Service firms, agencies, outsourcing</td><td>Free profile, 350K+ providers</td></tr>
+<tr><td><b>Crunchbase</b></td><td>Any company with a legal entity</td><td>Founding year, location, categories. Models pull company facts from here</td></tr>
+<tr><td><b>Product Hunt</b></td><td>New products and tools</td><td>One-off exposure; the lasting value is the record</td></tr>
+<tr><td><b>Thomasnet</b> / <b>Kompass</b></td><td>Industrial, manufacturing, export suppliers</td><td>Industry libraries that buyers actually search</td></tr>
+</table>
+</div>
+<div class="section" data-sec="dir">
+  <label class="item"><input type="checkbox" data-k="s4-a"><span class="t">Picked one or two directories (not all of them)</span></label>
+  <label class="item"><input type="checkbox" data-k="s4-b"><span class="t">The category word used is yours, not a synonym</span></label>
+  <label class="item"><input type="checkbox" data-k="s4-c"><span class="t">There is a definition, not just a company name and a service list</span></label>
+</div>
+<p style="margin-top:12px"><b>Directory URL</b></p>
+<input type="text" data-k="s4-url" placeholder="https://www.g2.com/products/...">
+
+<h3>⑤ Knowledge bases and graphs <span style="font-weight:400;color:var(--mut);font-size:13px">(highest bar, optional)</span></h3>
+<div class="warn">
+<b>Do not misread the bar.</b> Articles claim "Wikidata has no notability requirement, any business can enter". That is <b>wrong</b>. It requires an identifiable entity plus at least one public reference, and <b>creating an item about your own company is explicitly discouraged</b>.
+</div>
+<table>
+<tr><th style="width:24%">Platform</th><th>Bar and correct route</th></tr>
+<tr><td><b>Wikidata</b></td><td>Needs independent public sources. Do not self-create — file at <code>Requests for new items</code>. Put the Q-ID into <code>sameAs</code></td></tr>
+<tr><td><b>Wikipedia</b></td><td>Needs significant coverage in independent reliable sources. If you do not clear it, do not force it — <b>a deletion log follows you</b></td></tr>
+<tr><td><b>Baidu Baike</b></td><td>Has a free <b>enterprise fast track</b>. Needs a business licence; the entry name must match the registered name exactly; review takes about 24 hours</td></tr>
+</table>
+<p class="fine">For Chinese-language queries, <b>Baidu Baike carries more weight than Wikipedia</b>.</p>
+<div class="section" data-sec="kb">
+  <label class="item"><input type="checkbox" data-k="s5-a"><span class="t">Confirmed you clear one platform's bar</span></label>
+  <label class="item"><input type="checkbox" data-k="s5-b"><span class="t">Where you do not, recorded "not met" instead of forcing it</span></label>
+  <label class="item"><input type="checkbox" data-k="s5-c"><span class="t">The Q-ID, if you have one, is in <code>sameAs</code></span></label>
+</div>
+
+<h3>⑥ Content platforms</h3>
+<p>Chinese-language entity resolution actually happens here, and it <b>outweighs your own site</b>.</p>
+<table>
+<tr><th style="width:26%">Platform</th><th>What to do</th></tr>
+<tr><td><b>Xiaohongshu</b></td><td>Bio line + one full definition inside at least one post</td></tr>
+<tr><td><b>WeChat official account</b></td><td>Account intro + a full definition in one article</td></tr>
+<tr><td><b>Zhihu</b></td><td>Both content and Q&amp;A (see ③)</td></tr>
+<tr><td><b>Bilibili</b> / <b>YouTube</b></td><td>Definition on the first line of the description, and say it in the video</td></tr>
+</table>
+<div class="section" data-sec="content">
+  <label class="item"><input type="checkbox" data-k="s6-a"><span class="t">The bio or intro mentions the term</span></label>
+  <label class="item"><input type="checkbox" data-k="s6-b"><span class="t">At least one piece contains the full definition, not just the name</span></label>
+</div>
+<p style="margin-top:12px"><b>Account URL</b></p>
+<input type="text" data-k="s6-url" placeholder="https://www.xiaohongshu.com/user/profile/...">
+
+<h3>⑦ Your own sales site</h3>
+<p>The page selling the term must be machine-linkable back to the definition, or engines file it as <b>another company</b> selling something unrelated.</p>
+<div class="section" data-sec="own">
+  <label class="item"><input type="checkbox" data-k="s7-a"><span class="t">The page selling the term carries an <code>@id</code></span></label>
+  <label class="item"><input type="checkbox" data-k="s7-b"><span class="t">It carries <code>sameAs</code> back to the definition site</span></label>
+  <label class="item"><input type="checkbox" data-k="s7-c"><span class="t">The definition in the page text matches the settled sentence verbatim</span></label>
+</div>
+
+<h2>Step 2 · What is worse than doing nothing</h2>
+<div class="warn">
+Every shortcut here ends the same way: <b>the number goes up, the evidence goes to zero</b>. An engine that resolves entities sees one source wearing six hats, not six sources agreeing. And that collapses the moment somebody asks who those six sources are.
+</div>
+<div class="section" data-sec="core">
+  <label class="item"><input type="checkbox" data-k="s8-a"><span class="t">No directory listings were bought</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-b"><span class="t">No mentions or paid placements were bought</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-c"><span class="t">Nothing is self-asked and self-answered</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-d"><span class="t">No batch of accounts registered in one week with the same boilerplate</span></label>
+  <label class="item"><input type="checkbox" data-k="s8-e"><span class="t">The definition is <b>verbatim</b> everywhere, not rewritten per platform</span></label>
+</div>
+
+<h2>Step 3 · Assets have to sit on somebody else's surface</h2>
+<p>Your own page is stage 0 and <b>does not count as evidence</b>. A copy somewhere else is what corroboration means.</p>
+<div class="section" data-sec="asset">
+  <label class="item"><input type="checkbox" data-k="s9-a"><span class="t">The definition page has a one-click copyable block</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-b"><span class="t">A BibTeX entry (where technical or academic)</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-c"><span class="t">A dataset (where applicable)</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-d"><span class="t">Placed on <b>at least one third-party surface</b> (list / glossary / paper / README)</span></label>
+  <label class="item"><input type="checkbox" data-k="s9-e"><span class="t">Every copy carries the canonical URL</span></label>
+</div>
+
+<h2>Step 4 · Report it honestly</h2>
+<p>Answer these three when you are done. <b>If a row cannot be filled, write "not done" — do not leave it blank and do not invent one.</b></p>
+
+<h3>1. How many real traces did you earn?</h3>
+<p class="fine">Count only what you do not control, and did not buy.</p>
+<input type="text" data-k="r1" placeholder="e.g. 2 (one Stack Overflow answer + a Clutch listing)">
+
+<h3>2. How many profiles came back unreadable rather than missing?</h3>
+<p class="fine">Say which ones and what the status code was. These two need opposite fixes.</p>
+<input type="text" data-k="r2" placeholder="e.g. 1 (LinkedIn returned 451 — blocked, not absent)">
+
+<h3>3. How many did you read by hand and confirm?</h3>
+<p class="fine">Write down the date.</p>
+<input type="text" data-k="r3" placeholder="e.g. 3, checked 2026-12-14">
+
+<div class="note" style="margin-top:26px">
+<b>The last point, and the important one:</b> a count of zero is an <b>honest state you can report</b>. A manufactured count is not — it is not "slightly off", it is the thing that collapses the first time somebody checks.
+</div>
+
+<div class="tools">
+  <button type="button" id="export">Export what I filled in</button>
+  <button type="button" id="reset">Clear everything</button>
+</div>
+<p class="fine">Progress is stored only in this browser. Nothing is uploaded. Clearing the cache or switching devices loses it.</p>
+
+<p class="fine" style="margin-top:20px">
+Rules: <code>MKEO-S4-N1-L01</code> six kinds of surface · <code>MKEO-S4-N1-L02</code> a bought trace is not a trace · <code>MKEO-S4-N3-L01</code> an asset nobody can reach is not an asset<br>
+Plain text: <a href="/third-party-checklist.md">/third-party-checklist.md</a> · 中文版: <a href="/checklist/">/checklist/</a>
+</p>
+</main>
+
+<footer>
+  Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="mailto:mckay@mkeo.io">mckay@mkeo.io</a> · <a href="/framework/">Framework</a> · <a href="/updates/">Update history</a> · <a href="/llms.txt">llms.txt</a>
+</footer>
+
+<script>
+(function(){
+  var KEY='mkeo-checklist-en-v1';
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ state={}; }
+
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox][data-k]'));
+  var texts=[].slice.call(document.querySelectorAll('input[type=text][data-k]'));
+
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+  function paint(){
+    var done=0;
+    boxes.forEach(function(b){
+      b.checked=!!state[b.dataset.k];
+      if(b.checked) done++;
+    });
+    var total=boxes.length;
+    document.getElementById('done').textContent=done;
+    document.getElementById('total').textContent=total;
+    var p=total? Math.round(done*100/total):0;
+    document.getElementById('fill').style.width=p+'%';
+    document.getElementById('pct').textContent=p+'%';
+    var hb=document.getElementById('hintbar');
+    if(p===0) hb.textContent='Start at step 0 — freeze the definition';
+    else if(p===100) hb.textContent='All done — go to step 4 and report it';
+    else hb.textContent='';
+  }
+
+  boxes.forEach(function(b){
+    b.addEventListener('change',function(){ state[b.dataset.k]=b.checked; save(); paint(); });
+  });
+  texts.forEach(function(t){
+    t.value=state[t.dataset.k]||'';
+    t.addEventListener('input',function(){ state[t.dataset.k]=t.value; save(); });
+  });
+
+  // 行业筛选：选了行业就只显示相关段落
+  var MAP={
+    software:['core','code','dir','content','own','asset'],
+    service:['core','profile','dir','content','qa','own','asset'],
+    industry:['core','code','dir','content','own','asset'],
+    local:['core','profile','kb','content','own','asset'],
+    b2b:['core','profile','qa','kb','own','asset'],
+    oss:['core','code','qa','kb','own','asset']
+  };
+  var secs=[].slice.call(document.querySelectorAll('.section'));
+  var current=null;
+  document.querySelectorAll('#picker button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var ind=btn.dataset.ind;
+      if(current===ind){ current=null; }
+      else { current=ind; }
+      document.querySelectorAll('#picker button').forEach(function(b){
+        b.setAttribute('aria-pressed', String(b.dataset.ind===current));
+      });
+      applyFilter();
+    });
+  });
+  function applyFilter(){
+    if(!current){
+      secs.forEach(function(s){ s.classList.remove('hide'); });
+      document.getElementById('indhint').textContent='Pick one to start; leave it blank and everything shows.';
+      return;
+    }
+    var allow=MAP[current]||[];
+    secs.forEach(function(s){
+      s.classList.toggle('hide', allow.indexOf(s.dataset.sec)===-1);
+    });
+    var names={software:'Software / SaaS',service:'Service firm',industry:'Industrial / export',local:'Local / storefront',b2b:'B2B knowledge',oss:'Open source'};
+    document.getElementById('indhint').textContent='Filtered to '+(names[current]||'')+'. Click the same button again to clear.';
+  }
+
+  // 导出：把勾选与填写拼成纯文本，方便贴进报告
+  document.getElementById('export').addEventListener('click',function(){
+    var L=['Third-party checklist — what I filled in',''];
+    var secTitle={s0:'Step 0 definition',s1:'1 Code host',s2:'2 Professional profile',s3:'3 Q&A',s4:'4 Directories',s5:'5 Knowledge base',s6:'6 Content',s7:'7 Own sales site',s8:'Step 2 prohibitions',s9:'Step 3 assets'};
+    var bySec={};
+    boxes.forEach(function(b){
+      var k=b.dataset.k, sec=k.split('-')[0];
+      (bySec[sec]=bySec[sec]||[]).push((state[k]?'[x] ':'[ ] ')+b.querySelector('.t').textContent.trim().split('\n')[0]);
+    });
+    Object.keys(secTitle).forEach(function(s){
+      if(bySec[s]){ L.push('【'+secTitle[s]+'】'); L.push.apply(L,bySec[s]); L.push(''); }
+    });
+    L.push('【Links filled in】');
+    texts.forEach(function(t){
+      if(t.dataset.k.indexOf('r')===0) return;
+      if(state[t.dataset.k]) L.push(t.dataset.k.replace('-',' ').replace('url','地址')+': '+state[t.dataset.k]);
+    });
+    L.push('','Honest report');
+    ['r1','r2','r3'].forEach(function(k,i){
+      var q=['1. Real traces','2. Unreadable, not absent','3. Read by hand'];
+      L.push(q[i]+': '+(state[k]||'(not filled)'));
+    });
+    var blob=new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='mkeo-checklist-'+new Date().toISOString().slice(0,10)+'.txt';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  });
+
+  document.getElementById('reset').addEventListener('click',function(){
+    if(!confirm('Clear every tick and every field? This cannot be undone.')) return;
+    state={}; save();
+    boxes.forEach(function(b){ b.checked=false; });
+    texts.forEach(function(t){ t.value=''; });
+    paint();
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

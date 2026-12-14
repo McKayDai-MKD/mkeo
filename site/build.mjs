@@ -301,7 +301,8 @@ const PAGES = [
   ['/data/', 'data/index.json', '0.6', 'weekly', ['/data/', '/data/'], 'en'],
   // 清单页只有中文：读者是中文用户，做英文版没有意义，也没人维护。
   // pair 两侧写自己，避免生成一个不存在的 /checklist/ 英文镜像。
-  ['/checklist/', 'checklist/index.html', '0.7', 'monthly', ['/checklist/', '/checklist/'], 'zh'],
+  ['/checklist/', 'checklist/index.html', '0.7', 'monthly', ['/checklist/', '/checklist/en/']],
+  ['/checklist/en/', 'checklist/en/index.html', '0.7', 'monthly', ['/checklist/', '/checklist/en/']],
 ];
 
 function sitemap() {
