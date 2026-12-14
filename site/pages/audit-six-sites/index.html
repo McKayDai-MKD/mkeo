@@ -101,7 +101,7 @@
 <h2>The table</h2>
 <div class="scroll">
 <table class="wide">
-<tr><th>Site</th><th>Exit</th><th>Pages audited</th><th>Zero-inbound</th><th>Multi-H1</th><th>Missing-H1</th><th>Short desc</th><th>Scope</th></tr><tr><td><b>stripe.com</b></td><td>1</td><td>1</td><td>—</td><td>—</td><td>1</td><td>1</td><td class="sc">no sitemap -> 1 page</td></tr>
+<tr><th>Site</th><th>Exit</th><th>Pages audited</th><th>Zero-inbound <span style="font-weight:400">(sampled — see correction)</span></th><th>Multi-H1</th><th>Missing-H1</th><th>Short desc</th><th>Scope</th></tr><tr><td><b>stripe.com</b></td><td>1</td><td>1</td><td>—</td><td>—</td><td>1</td><td>1</td><td class="sc">no sitemap -> 1 page</td></tr>
 <tr><td><b>figma.com</b></td><td>1</td><td>300</td><td>297</td><td>39</td><td>1</td><td>4</td><td class="sc">nested sitemaps -> 300 of 1500</td></tr>
 <tr><td><b>linear.app</b></td><td>1</td><td>300</td><td>166</td><td>2</td><td>74</td><td>66</td><td class="sc">300 of 1068</td></tr>
 <tr><td><b>vercel.com</b></td><td>1</td><td>300</td><td>236</td><td>1</td><td>0</td><td>29</td><td class="sc">300 of 9937</td></tr>
@@ -121,6 +121,16 @@
 </table>
 </div>
 <p><b>Of the 94 pages the sampled audit called orphans, 86 have inbound links on the full graph.</b> That is a 91% false-positive rate — a measurement error, not a finding. The pages were never orphans. Our sample just could not see the links that pointed at them.</p>
+<p>We then ran the same comparison on two more sites. The error goes <b>both ways</b>, and the undercount is worse:</p>
+<div class="scroll">
+<table class="wide">
+<tr><th>Site</th><th>Pages on the site</th><th>True zero-inbound</th><th>Sampled audit said</th><th>False positives</th><th>Missed</th></tr>
+<tr><td>nextjs.org</td><td>1164</td><td><b>14</b></td><td>94</td><td>86</td><td>7</td></tr>
+<tr><td>linear.app</td><td>1068</td><td><b>242</b></td><td>166</td><td>93</td><td>169</td></tr>
+<tr><td>vercel.com</td><td>9937</td><td><b>1211</b></td><td>236</td><td>197</td><td>1172</td></tr>
+</table>
+</div>
+<p>On vercel the sampled audit reported 236 orphans and only <b>39</b> of them were real — while <b>1172 real ones were never seen</b>. On nextjs the opposite: almost all of its 94 were false alarms, and the site is nearly clean at 14. <b>The sampled number is not a slightly noisy version of the true number; it is unrelated to it.</b> Which direction it errs in depends on how the sitemap happens to be ordered.</p>
 <p>This is what the <a href="/audit-six-sites/">table above</a> cannot tell you, and it is why every count in it is labelled with its scope. <b>If you take one thing from this page: a link-graph number computed on a sample is not a link-graph number.</b></p>
 
 <p><b>4. And here is the remaining limit, stated plainly.</b> This number counts links <b>only between the pages we fetched</b>. On vercel we fetched 300 of 9937. A page sitting at position 4000 could link to a page in our sample, and we would never see it. Worse: a page can link to its own series siblings — <code>/academy/nextjs-foundations/data-fetching</code> does link to <code>/academy/nextjs-foundations/cache-components</code> — but if both are outside the sample, the link contributes nothing to our count.</p>

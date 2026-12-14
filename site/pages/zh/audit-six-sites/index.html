@@ -101,7 +101,7 @@
 <h2>总表</h2>
 <div class="scroll">
 <table class="wide">
-<tr><th>站点</th><th>退出码</th><th>实审页数</th><th>零入链页</th><th>多 H1</th><th>缺 H1</th><th>描述过短</th><th>审计范围</th></tr><tr><td><b>stripe.com</b></td><td>1</td><td>1</td><td>—</td><td>—</td><td>1</td><td>1</td><td class="sc">没有 sitemap -> 只能审 1 页</td></tr>
+<tr><th>站点</th><th>退出码</th><th>实审页数</th><th>零入链页<span style="font-weight:400">（抽样数，见下方更正）</span></th><th>多 H1</th><th>缺 H1</th><th>描述过短</th><th>审计范围</th></tr><tr><td><b>stripe.com</b></td><td>1</td><td>1</td><td>—</td><td>—</td><td>1</td><td>1</td><td class="sc">没有 sitemap -> 只能审 1 页</td></tr>
 <tr><td><b>figma.com</b></td><td>1</td><td>300</td><td>297</td><td>39</td><td>1</td><td>4</td><td class="sc">sitemap 是索引 -> 从 1500 条抽 300</td></tr>
 <tr><td><b>linear.app</b></td><td>1</td><td>300</td><td>166</td><td>2</td><td>74</td><td>66</td><td class="sc">1068 条中抽 300</td></tr>
 <tr><td><b>vercel.com</b></td><td>1</td><td>300</td><td>236</td><td>1</td><td>0</td><td>29</td><td class="sc">9937 条中抽 300</td></tr>
@@ -122,6 +122,16 @@
 </table>
 </div>
 <p><b>抽样审计判成孤岛的 94 个里，有 86 个在全站图上有入链。</b>误报率 91%——这是测量误差，不是发现。那些页面从来就不是孤岛，是我们的样本看不见指向它们的链接。</p>
+<p>同样的对比我们在另外两个站上也做了。误差是<b>双向</b>的，而且漏报比误报更严重：</p>
+<div class="scroll">
+<table class="wide">
+<tr><th>站点</th><th>全站页数</th><th>真实零入链</th><th>抽样审计报的</th><th>误报</th><th>漏报</th></tr>
+<tr><td>nextjs.org</td><td>1164</td><td><b>14</b></td><td>94</td><td>86</td><td>7</td></tr>
+<tr><td>linear.app</td><td>1068</td><td><b>242</b></td><td>166</td><td>93</td><td>169</td></tr>
+<tr><td>vercel.com</td><td>9937</td><td><b>1211</b></td><td>236</td><td>197</td><td>1172</td></tr>
+</table>
+</div>
+<p>vercel 上抽样报了 236 个孤岛，其中只有 <b>39</b> 个是真的，同时有 <b>1172 个真孤岛根本没被抓到</b>。nextjs 恰好相反：94 个里几乎全是误报，而它其实只有 14 个。<b>抽样的数不是真值的"轻微噪声版"，它和真值没有关系。</b>偏向哪个方向，取决于 sitemap 恰好怎么排序。</p>
 <p><b>如果这一页只让你记住一件事：在样本上算出来的链接图数字，不是链接图数字。</b></p>
 
 <p><b>那这个数字到底算什么？</b>一个站得住的读法是：<b>在抽样的这批页面里，它们彼此之间无法通过正文链接走到。</b>这是对一种真实弱点的真实观察——一套生成页面，如果每一页只往前指向自己的子页，整体就会缺横向入口。但它<b>不等于</b>「这个页面在线上是孤岛」，我们不该暗示成那个意思。</p>
