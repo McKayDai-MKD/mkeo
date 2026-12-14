@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "two leaves on profile consistency, after checking our own four profiles":
+        "查了自己的四个 sameAs 档案，四个里只有一个与 C1 一致；据此加了 S4-N2 下两条叶子",
     "linkgraph refuses to print numbers when the crawl came back empty":
         "链接图加空壳检测：抓到页但边为 0 时报「无法测量」而不是「零入链很多」",
     "three sites measured both ways: the sampled orphan count is unrelated to the truth":

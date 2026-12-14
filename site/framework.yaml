@@ -1360,6 +1360,24 @@ leaves:
       zh: "每条统计数据、外部事实、借用来的结论，都要链到一手来源，而且链接要能打开。没有可达出处的论断无法被互证，而答案引擎会把引用建立在能与别处对得上的页面上。例外同样重要：原文存在时不要链二手聚合站；也不要为了显得有出处而凑外链——引用一个引用，是比不引更弱的可信信号，因为它看起来像证据，实际没有。"
     updated: 2026-12-13
 
+  - id: MKEO-S4-N2-L01
+    layer: leaf
+    parent: MKEO-S4-N2
+    title: { en: "A profile that says something else is worse than none", zh: "档案在说别的话，比没有档案更糟" }
+    body:
+      en: "sameAs proves the profile opens; it says nothing about what the profile says. If the GitHub description and the Gitee description describe two different products, a model that reads both learns neither. Read the first paragraph of each live profile and compare it against the C1 definition sentence: a profile that only lists tools when you sell a practice is a category error, not a wording preference."
+      zh: "sameAs 只证明档案点得开，没说档案里写了什么。如果 GitHub 的描述和 Gitee 的描述在讲两个不同的产品，同时读到两者的模型，两个都学不会。把每个活档案的第一段抄下来，与 C1 定义句对照：你卖的是一门实践、而档案只列了一堆工具，那是品类错误，不是措辞偏好。"
+    updated: 2026-12-14
+
+  - id: MKEO-S4-N2-L02
+    layer: leaf
+    parent: MKEO-S4-N2
+    title: { en: "Blocked is not the same as gone", zh: "抓不到不等于不存在" }
+    body:
+      en: "A profile that answers 403 or 999 is behind a bot wall; a profile that answers 404 is gone. S3-N2's 200-only check counts both as failing, which is defensible for the gate and wrong for the report: 'this profile refuses crawlers' and 'this profile no longer exists' need opposite fixes, and only one of them is urgent. Record the status code, say which of the two it is, and do not let a bot wall be reported as a missing profile."
+      zh: "返回 403 或 999 的档案是被爬虫墙挡住了；返回 404 的档案是真的没了。S3-N2 只认 200，这两类都被判不合格——对闸门说得过去，对报告是错的：「这个档案拒绝爬虫」和「这个档案已经不存在」需要相反的处理，而只有一件紧急。要记下状态码，说清是哪一种，不要把爬虫墙报成档案缺失。"
+    updated: 2026-12-14
+
 # ============================================================
 page_map:
   - path: /
