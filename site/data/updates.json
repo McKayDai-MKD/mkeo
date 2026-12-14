@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 65,
+ "total": 67,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "760365d",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "5c9c8db",
+     "kind": "fix",
+     "label": "Fix",
+     "scope": "linkgraph",
+     "text": "refuse to report numbers when the crawl came back empty",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "b1d5620",
