@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 63,
+ "total": 65,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "b1d5620",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "d8c677a",
+     "kind": "data",
+     "label": "Data",
+     "scope": "audit",
+     "text": "three sites measured both ways — the sampled orphan count is unrelated to the truth",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "fcaaaf7",
