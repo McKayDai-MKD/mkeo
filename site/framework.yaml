@@ -1364,27 +1364,87 @@ leaves:
     layer: leaf
     parent: MKEO-S4-N1
     title:
-      en: Six kinds of third-party surface, and what each one has to say
-      zh: 六类第三方阵地，每一类该放什么
+      en: Six kinds of third-party surface, with the actual names
+      zh: 六类第三方阵地，加上具体平台名
     body:
       en: |
-        Stage 1 traces are not won by having an account everywhere. Each kind of surface answers a different question an engine asks, so each one carries a different piece of your definition. Fill these six and stop — more profiles is not more corroboration.
+        Stage 1 traces are not won by having an account everywhere. Six kinds of surface, each answering a different question, each carrying a different piece of the definition. **Pick one per kind — you do not need all of them.**
 
-        (1) Code host (GitHub, Gitee): the repository description line is read first and is usually not behind a bot wall. It must carry the full term, one clause of definition, and the URL where the definition lives.
-        (2) Professional profile (LinkedIn and similar): what gets filed is the first paragraph of the summary, not the job title. Write the definition there.
-        (3) Q&A platform (Zhihu, Stack Overflow, Reddit): one answer in your own words that names the term and links the definition page. This is the only source of stage 2, where a third party uses the term unprompted.
-        (4) Industry list or directory: being included under your category word costs nothing and is the cheapest stage 1 trace. Ask the maintainer to use your category word, not a synonym.
-        (5) Content platform (Xiaohongshu, WeChat official account, video): a bio line plus at least one full definition in the body. This is where Chinese-language entity resolution actually happens.
-        (6) Your own sales site: a page that sells the term must carry an @id and sameAs back to the definition site, or engines file it as an unrelated vendor.
+        **1. Code host — GitHub, Gitee**
+        The repository description line is read first and is usually not behind a bot wall.
+        Put: full term + one clause of definition + URL of the definition. Not: "a high-performance solution".
+        Repeat the same sentence in the descriptions of your other repositories under the same organisation, so the whole account resolves as one entity.
+
+        **2. Professional profile — LinkedIn**
+        What gets filed is the first paragraph of the summary, not the job title. Write the definition, not "senior practitioner, ten years of experience".
+        The Company Page needs the same, and the industry field is a direct input to how a model classifies you.
+
+        **3. Knowledge base and graph — Wikipedia, Wikidata, Baidu Baike**
+        Highest bar, highest weight, because these are third-party structured records of the entity.
+
+        - **Wikidata**: a company item requires an identifiable entity plus at least one reference from a public source, and creating an item about your own company is explicitly "strongly discouraged" by the self-promotion guidance. The correct route is to wait until independent sources exist, or file it at Requests for new items. Once you have a Q-ID, put it in `sameAs`.
+        - **Wikipedia**: the bar is "significant coverage in independent reliable sources". If you do not clear it, do not force it — a deletion log follows you for a long time.
+        - **Baidu Baike**: has an **enterprise fast track** (free) that verifies your business licence or unified social credit code. The entry name must match the registered company name exactly, no abbreviations. Honours and achievements need authoritative third-party references — mainstream media, central or local publications — not blogs, not Baike itself, not anything carrying a disclaimer. Review takes about 24 hours.
+        - **For Chinese-language queries, Baidu Baike carries more disambiguation weight than Wikipedia.**
+
+        **4. Industry directories and review marketplaces — G2, Capterra, Clutch, Crunchbase, Product Hunt**
+        Choose by what you sell. Do not scatter.
+
+        - **B2B software**: G2 free profile, but **roughly 10 real reviews before you appear on a category grid**. In January 2026 G2 acquired Capterra, GetApp and Software Advice (closed February), so **one submission now covers four sites** — do not repeat the work four times.
+        - **Service firms and agencies**: Clutch, free profile, 350K+ providers.
+        - **Company data**: Crunchbase — founding year, location, categories. Models pull company facts from here.
+        - **Product launches**: Product Hunt, one-off exposure, lasting value is the record.
+        - **Industrial and manufacturing**: Kompass, Thomasnet.
+
+        **5. Content platforms — Xiaohongshu, WeChat official account, Zhihu, Bilibili, YouTube**
+        This is where Chinese-language entity resolution actually happens, and it outweighs your own site.
+        Put: a bio line plus at least one full definition in the body.
+        **Zhihu doubles as kind 3** (Q&A) and is the easiest place to produce a third party using the term in their own words.
+
+        **6. Your own sales site**
+        A page that sells the term must carry `@id` and `sameAs` back to the definition site. Without it, engines file you as an unrelated vendor.
+
+        **★ How to choose an industry directory**
+        If you do not know where to go, search along four axes: **who you are** (software → G2/Capterra; services → Clutch; manufacturing → Thomasnet/Kompass), **where buyers search** (B2B procurement → industry directories; consumers → content platforms), **who already reviews you** (find the site that reviewed your competitors), and **whose entries get cited** (ask an AI your category question and see who it quotes).
       zh: |
-        第 1 段的痕迹不是靠「到处都有账号」赢来的。每一类阵地回答的是引擎不同的一个问题，所以每一类放的是定义的不同部分。这六类填完就停——更多档案不等于更多互证。
+        第 1 段的痕迹不是靠「到处都有账号」赢来的。下面六类阵地，每一类回答引擎的不同的一个问题，各自放定义的不同部分。**同一类里挑一个就够，不必全占。**
 
-        (1) 代码托管（GitHub、Gitee）：仓库描述那一行是最先被读到的，且通常不在爬虫墙后面。必须含术语全称、一句定义、以及定义发布地的 URL。
-        (2) 职业档案（领英等）：被归档的是简介第一段，不是职位名。定义写在那里。
-        (3) 问答平台（知乎、Stack Overflow、Reddit）：一条用你自己的话解释术语的回答，并链回定义页。这是第 2 段（第三方主动使用术语）的唯一来源。
-        (4) 行业清单或目录：用你的品类词被收录，成本为零，是最便宜的第 1 段痕迹。请收录方用你的品类词，不要用同义词。
-        (5) 内容平台（小红书、公众号、视频）：简介一行 + 正文里至少一处完整定义。中文语料的实体消歧实际发生在这里。
-        (6) 你自己的销售站：卖这个术语的页面必须带 @id 和 sameAs 指回定义站，否则引擎会把它归成一个不相干的供应商。
+        **① 代码托管 —— GitHub、Gitee**
+        仓库描述那一行最先被读到，且通常不在爬虫墙后面。
+        要放：术语全称 + 一句定义 + 定义页 URL。别放：「一个高性能的解决方案」。
+        同一个组织下的其他仓库，描述里也带上同一句定义，这样引擎把整个账号识别为一个实体。
+
+        **② 职业档案 —— LinkedIn**
+        被归档的是简介第一段，不是职位名。写定义，不要写「资深从业者 / 十年经验」。
+        公司页（Company Page）同样要有定义，且行业字段选对——那是模型分类的直接输入。
+
+        **③ 知识库与图谱 —— Wikipedia、Wikidata、百度百科**
+        这一类门槛最高，但权重也最高，因为是第三方结构化的实体记录。
+
+        - **Wikidata**：企业条目要求「可识别的实体 + 至少一个公开来源引用」，且建立自己公司的条目被官方明确「强烈不建议」（自利编辑）。正确做法是等有独立来源后再建，或走 Requests for new items 请第三方创建。拿到 Q-ID 后写进 `sameAs`。
+        - **维基百科**：收录门槛是「有独立可靠来源的有效介绍」。达不到就别硬建，删除记录会长期跟着你。
+        - **百度百科**：有**企业快速通道**（免费），需营业执照/统一社会信用代码验证，词条名必须与工商登记全称一致，不能用简称。荣誉、成就类内容必须附权威第三方资料（主流媒体、中央及地方刊物），不能用 blog、百科自身、带免责声明的链接。审核约 24 小时。
+        - **中文语料里，百度百科的实体消歧权重高于维基百科。**
+
+        **④ 行业清单与评测目录 —— G2、Capterra、Clutch、Crunchbase、Product Hunt**
+        按你的生意类型选，不要全撒。
+
+        - **B2B 软件**：G2 免费基础档案，但**约 10 条真实评论才上分类榜**。2026 年 1 月 G2 收购了 Capterra、GetApp、Software Advice（2 月完成），**一次提交覆盖四个站**，别再分别做四遍。
+        - **服务型公司 / 代理**：Clutch 免费档案，350K+ 服务商。
+        - **公司数据型**：Crunchbase，写清成立时间、地点、类别——模型常从这里取公司事实。
+        - **新产品发布**：Product Hunt，一次性曝光，长期价值在留档。
+        - 工业/制造：Kompass、Thomasnet 这类行业库。
+
+        **⑤ 内容平台 —— 小红书、微信公众号、知乎、B 站、YouTube**
+        中文语料的实体消歧实际发生在这里，权重比官网高。
+        要放：简介一行 + 正文里至少一处完整定义。
+        **知乎**同时算第 3 类（问答），是最容易产出「第三方用自己的话引用」的地方。
+
+        **⑥ 你自己的销售站**
+        卖这个术语的页面必须带 `@id` 和 `sameAs` 指回定义站。少了它，引擎会把你归成一个不相干的供应商。
+
+        **★ 行业领域怎么选**
+        不确定该去哪些目录时，按这四个方向找：**你是谁**（软件→G2/Capterra；服务→Clutch；制造→Thomasnet/Kompass）、**买家在哪搜**（B2B 采购→行业目录；个人消费者→内容平台）、**谁在写评测**（找已经评测过你同行的站）、**哪个平台的条目会被模型引用**（打开 AI 问一句你的品类词，看它引用谁）。
     updated: 2026-12-14
 
   - id: MKEO-S4-N1-L02

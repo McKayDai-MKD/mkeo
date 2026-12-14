@@ -179,7 +179,10 @@ function esc(s) {
 // 叶子里会用到 **强调**。先转义再只在转义后的文本上处理 **，
 // 保证不会因为内容里的尖括号冒出标签。
 function inline(s) {
-  return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    // 行内代码：叶子正文里常写 `sameAs`、`@id` 这种，原样显示反引号很难看
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
 const CSS = `:root{--ink:#1F1D2B;--mut:#6B6879;--paper:#FAFAF8;--card:#fff;--line:#E6E4DC;--brand:#4A43B8;--brand2:#6A63D9}
@@ -215,7 +218,11 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;b
 .leaf{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:6px;padding:14px 16px}
 .leaf h3{margin:0 0 8px;font-size:15px;line-height:1.5}
 .leaf h3 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--brand);background:rgba(74,67,184,.08);padding:1px 6px;border-radius:4px}
-.leaf p{margin:0;font-size:14px;line-height:1.7;color:#3A3748}
+.leaf p{margin:0 0 10px;font-size:14px;line-height:1.7;color:#3A3748}
+.leaf p:last-child{margin-bottom:0}
+.leaf ul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.7;color:#3A3748}
+.leaf li{margin:0 0 4px}
+.leaf code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--brand);background:rgba(74,67,184,.08);padding:1px 5px;border-radius:4px}
 ul.sib{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
 ul.sib li{border-bottom:1px solid var(--line)}
 ul.sib a{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;text-decoration:none;color:var(--ink);font-size:14.5px}
@@ -278,7 +285,17 @@ export function renderNodePage(node, lang, reg) {
 <div class="leaves">
 ${myLeaves.map((l) => `  <article class="leaf" id="${esc(l.id)}">
     <h3><code>${esc(l.id)}</code> · ${esc(l.title?.[lang] ?? '')}</h3>
-    <p>${inline(l.body?.[lang] ?? '')}</p>
+    ${(() => {
+      const blocks = String(l.body?.[lang] ?? '').split(/\n\s*\n/).filter((x) => x.trim());
+      return blocks.map((para) => {
+        const lines = para.split('\n').map((x) => x.trim()).filter(Boolean);
+        // 整段都是 - 开头的，渲染成列表；否则按段落，段落内换行用 <br>
+        if (lines.length && lines.every((x) => /^[-·]\s+/.test(x))) {
+          return `<ul>${lines.map((x) => `<li>${inline(x.replace(/^[-·]\s+/, ''))}</li>`).join('')}</ul>`;
+        }
+        return `<p>${lines.map((x) => inline(x)).join('<br>')}</p>`;
+      }).join('\n    ');
+    })()}
   </article>`).join('\n')}
 </div>` : '';
   const url = zh ? `${SITE}/zh/framework/${node.slug}/` : `${SITE}/framework/${node.slug}/`;
@@ -341,7 +358,7 @@ ${node.state === 'target' ? `<p class="note">${t.planned}</p>` : ''}
   <p>${esc(node.answer_unit[lang])}</p>
 </section>
 
-${(node.body?.[lang] || []).map((p) => `<p class="body">${esc(p)}</p>`).join('\n')}
+${(node.body?.[lang] || []).map((p) => `<p class="body">${inline(p)}</p>`).join('\n')}
 
 <h2>${t.spec}</h2>
 <table class="spec">

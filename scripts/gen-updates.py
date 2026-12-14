@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "name the platforms, and map each industry to the ones that matter":
+        "六类阵地换成具体平台名（含 Wikidata 门槛、百度百科企业通道、G2 合并后一次覆盖四站），并按六个行业给出该去哪",
     "rules for third-party surfaces, plus a checklist anyone can actually fill in":
         "补三条通用工作规则（六类阵地/买来的痕迹不算/资产要指回来）+ 可下载清单",
     "profile checker now separates walls you can read from walls you cannot":
