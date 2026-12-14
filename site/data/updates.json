@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 76,
+ "total": 78,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "d6e4b77",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "186a7f8",
+     "kind": "other",
+     "label": "Other",
+     "scope": "",
+     "text": "docs+tool: the LinkedIn profile is a manual item, and say so out loud",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "ecefbb2",
