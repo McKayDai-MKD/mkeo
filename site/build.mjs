@@ -876,6 +876,45 @@ function enrichHead(html) {
   return html.replace(/<\/head>/i, inject.map((t) => '  ' + t).join('\n') + '\n</head>');
 }
 
+// ---------- 时间线（2026-12-14） ----------
+// 事件列表的唯一数据源是 site/data/timeline.json。页面里那段 <div class="ev">
+// 会在构建时被整段替换，所以手写页里那份过期了也不用管。
+//
+// 为什么这么做：原来 9 条事件在 timeline 与 zh/timeline 两个文件里各写一遍
+// （中英各一），每次更新都要记得改两处——这个页面已经因此停更过两次。
+// 现在只改 JSON 一处，两版同时更新。
+function renderTimeline(html, lang) {
+  // ★ 用注释标记定位，不用 <div class="ev">。
+  //   第一版用的是后者，而占位符写成了 <div class="ev" hidden>，
+  //   indexOf 精确匹配失败 → 函数静默返回原样 → 事件区变成空的。
+  //   标记必须唯一且不随样式变化，注释最稳。
+  const MARK = '<!-- TIMELINE:EVENTS -->';
+  const i = html.indexOf(MARK);
+  const j = html.indexOf('</main>', i);
+  if (i < 0 || j < 0) {
+    console.warn('  ! 时间线页找不到 ' + MARK + '，事件区未生成');
+    return html;
+  }
+
+  const tl = JSON.parse(fs.readFileSync(path.join(SRC, 'data', 'timeline.json'), 'utf8'));
+  const pick = (o) => (typeof o === 'string' ? o : o[lang] ?? o.en);
+
+  const ev = (d, t, body, note) => {
+    const ps = body.map((x) => `  <p>${pick(x)}</p>`).join('\n');
+    const nt = note ? `\n  <p class="m">${pick(note)}</p>` : '';
+    return `<div class="ev"><div class="d">${d}</div><div class="b">\n  <h3>${pick(t)}</h3>\n${ps}${nt}\n  </div></div>\n`;
+  };
+
+  let out = tl.events.map((e) =>
+    ev(e.date, e.title, e.body.map((b) => ({ [lang]: pick(b) })), e.note ? { [lang]: pick(e.note) } : null)
+  ).join('\n');
+
+  const pend = lang === 'zh' ? '待发生' : 'pending';
+  out += tl.pending.map((e) => ev(pend, e.title && { [lang]: pick(e.title) }, [{ [lang]: pick(e.body) }], null)).join('\n');
+
+  return html.slice(0, i) + out + html.slice(j);
+}
+
 // ---------- 统一导航（2026-12-14） ----------
 // 导航唯一定义在 nav.mjs。这里在「所有页面写出的唯一出口」把它替换进去，
 // 所以手写页里那份旧导航过期了也不用管——构建会覆盖。
@@ -920,6 +959,8 @@ function emit(rel, content) {
   const dest = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   if (rel.endsWith('.html') && Buffer.isBuffer(content)) content = content.toString('utf8');
+  if (rel === 'timeline/index.html') content = renderTimeline(content, 'en');
+  if (rel === 'zh/timeline/index.html') content = renderTimeline(content, 'zh');
   if (rel.endsWith('.html')) content = unifyNav(rel, content);
   if (rel.endsWith('.html')) content = enrichHead(content);
   fs.writeFileSync(dest, content);

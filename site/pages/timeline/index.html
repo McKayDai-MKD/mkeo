@@ -123,67 +123,7 @@
 <figcaption><b>What "not yet" looks like.</b> The first condition is the only one a maintainer can meet alone. The other three require outside parties — and until they happen, calling MKEO an "industry standard" would be false.</figcaption>
 </figure>
 
-<div class="ev"><div class="d">2026-09-27</div><div class="b">
-  <h3>Term coined; definition of record published</h3>
-  <p>MKEO (Machine-ready Knowledge Engine Optimization) is named, and this site publishes its definition, framework, and metrics. Domain mkeo.io registered; the open-source reference implementation is prepared for release.</p>
-  <p class="m">Baseline: not yet indexed by search engines · not yet known to any AI engine · zero third-party citations — the honest starting line.</p>
-</div></div>
-
-<div class="ev"><div class="d">2026-11-29</div><div class="b">
-  <h3>Framework revised; dataset and recompute script published</h3>
-  <p>The framework moved from three layers to <a href="/framework/">five working surfaces</a> — reached, retrievable, trustworthy, corroborated, corrective — and every one of the <!--MKEO:NODECOUNT--> nodes now has its own page with a gate, a number and a verification. The <a href="/data/">probe dataset</a> went public with a zero-dependency recompute script, so any number on the metrics page can be checked by anyone.</p>
-  <p class="m">The three layers (readable / trustworthy / visible) are retired as of this date and kept here as history only. The five working surfaces are the sole current skeleton.</p>
-  <p class="m">Honest state: the dataset holds <b>0 real records</b>. The pipeline works end to end; nothing has been collected yet. Registering this as an event, not as an achievement.</p>
-</div></div>
-
-<div class="ev"><div class="d">2026-12-13</div><div class="b">
-  <h3>Cross-engine probes: four models, not one of them knows MKEO</h3>
-  <p>DeepSeek, Kimi, Qwen and Zhipu GLM, all direct API; both language markets, 5 probes × 5 runs each = <b>99 real records</b> (100 calls, 1 failure), all published in the <a href="/data/">probe dataset</a>.</p>
-  <p><b>Recommendation: 0% on all four engines.</b> Across 59 category questions (SEO vs GEO vs AEO, how to measure AI mentions, GEO methodology), every engine answered professionally and completely and <b>never once mentioned MKEO</b>.</p>
-  <p><b>Recognition: all four fail, but they fail differently.</b> DeepSeek admitted ignorance in all 25 runs; Qwen and GLM mostly admitted it too; <b>Kimi invented a definition in 10 of them</b> — claiming MKEO means "Minimum Knowledge Equal to One". <em>Admitting you do not know</em> and <em>making something up</em> need completely different fixes, so the two states are never collapsed here.</p>
-  <p class="m">These numbers nail down what the <a href="/">homepage</a> claims: a model can answer brilliantly inside your field while knowing nothing about who you are. All four behave this way, so it is not one vendor's quirk.</p>
-  </div></div>
-
-<div class="ev"><div class="d">2026-12-13</div><div class="b">
-  <h3>Open-source reference implementation released · the checker goes to practitioners</h3>
-  <p>The <em>mkeo</em> toolkit is public on GitHub (<code>McKayDai-MKD/mkeo</code>): AI visibility probes, rank monitoring, site audit — all reproducible. <b>The claim now has an object behind it</b> — not "we have a method" but "run it yourself and see".</p>
-  <p>Two single-file tools ship with it: <code>mkeo-check.py</code> (technical audit, zero dependencies, returns an exit code) and <code>mkeo-probe.py</code> (AI recognition, run on your own machine with your own key, results written locally). The second one is deliberately an optional step the client must approve — it spends the client's money.</p>
-  <p><b>First outside evidence</b>: the whole pipeline was run against stripe.com (<a href="/audit-stripe/">a real audit</a>). It fails one technical check — its sitemap returns 404 — while all four models describe it accurately. This site is the mirror image: every technical check passes, and no model knows it. <b>That contrast is the first demonstration that being readable and being known are two separate paths</b> — and that fixing only the technical side is the most common way to finish without results.</p>
-</div></div>
-
-<div class="ev"><div class="d">2026-12-13</div><div class="b">
-  <h3>Internal linking gets a rule that can fail</h3>
-  <p>Re-measuring this site's own links found the orphan gate had been passing for the wrong reason: all 46 node pages had <b>exactly two</b> body inbound links, and both came from the home page and the framework list. Every check was green and not one link had been written for a reader. A gate that returns the same number for every page is measuring the template, not the pages.</p>
-  <p>The framework gained a node for the layer that was missing — <a href="/framework/answer-path-coverage/">answer-path coverage</a> (MKEO-S2-N5): a question needs a main answer plus three supports (how to start, what if it breaks, how it compares) and one source, and the test is whether any step in that path has <b>zero landing spot</b> — not whether more pages exist. Pages are now typed by role (anchored, routing, terminal, support, evidence), and role decides which links count.</p>
-  <p class="m">Deliberately not a page-per-question rule: a landing spot may be an anchor on an existing page. A rule that counts pages would push straight into the scaled-content line Google draws; this one counts dead ends instead. Honest state: MKEO-S2-N5 is registered as <em>planned</em>, and this site still scores zero effective inbound links on its own node pages — the first site to fail its own new gate.</p>
-  </div></div>
-
-<div class="ev"><div class="d">2026-12-14</div><div class="b">
-  <h3>The surfaces you do not own become a rule, not an afterthought</h3>
-  <p>Corroboration had a direction and no action: "earn a trace" told a reader what to value and not where to go. Checking this site's own four <code>sameAs</code> profiles made the gap concrete — <b>one of the four described the same thing.</b> One was a list of scripts where the definition says a practice; one was a navigation label with no definition; one refused every crawler.</p>
-  <p>Three work rules now cover that ground: <a href="/framework/corroboration/">six kinds of surface</a> with the platforms named and the bar for each (Wikidata, Baidu Baike's enterprise route, G2 — which since February 2026 also carries Capterra, GetApp and Software Advice in one submission), the rule that a bought trace is not a trace, and the rule that an asset nobody can reach is not an asset.</p>
-  <p class="m">The honest finding, published because it changes what the rule can claim: <b>four of this site's five profiles block crawlers.</b> A rule that assumed automated checking would have been wrong. It is a manual review instead — read the first paragraph, compare it to the definition, write down the date. For a site selling a term about machine readability, the uncomfortable part is that the checklist telling you what to fix <a href="/checklist/">cannot be filled in by a machine</a>.</p>
-  </div></div>
-
-<div class="ev"><div class="d">pending</div><div class="b">
-  <h3>First search-engine indexing</h3>
-  <p>mkeo.io pages enter the indexes of Google, Bing, and others. Measured by site: queries and keyword coverage.</p>
-</div></div>
-
-<div class="ev"><div class="d">pending</div><div class="b">
-  <h3>First AI-engine recognition</h3>
-  <p>The first answer engine answers "What is MKEO?" correctly, citing a source. <b>Probing is already running</b> (four engines, 99 records, see above), but no engine has answered correctly yet — so this remains unmet. Re-runs on a schedule are possible from 2026-12-13.</p>
-</div></div>
-
-<div class="ev"><div class="d">pending</div><div class="b">
-  <h3>First independent third-party citation</h3>
-  <p>A source the maintainers do not control cites the term or the metrics. This is the event that moves MKEO from "a company's coinage" toward "a term".</p>
-</div></div>
-
-<div class="note">Why publish the empty state: recognition of a term is a measurable process, and a measurement that only shows wins is marketing, not measurement. Entries are added as probes and audits produce them; dates are never backfilled.</div>
-
-<div class="note"><b>When each number was taken.</b> "≈10 searches / month" comes from a keyword-tool estimate made when the site launched on 2026-09-27 and has never been re-measured monthly — it is a starting point, not a current value. The AI recognition figures come from the four-engine round on 2026-12-13; to re-check them, recompute from the <a href="/metrics/">metrics</a> page. This page carries no live data and never presents an estimate as a measurement.</div>
-
+<!-- TIMELINE:EVENTS -->
 </main>
 <footer>
   Maintained by <a href="https://www.mkd-ai.com/" rel="noopener">MKD Studio</a> · <a href="mailto:mckay@mkeo.io">mckay@mkeo.io</a> · Methodology implemented in the open-source <a href="https://github.com/McKayDai-MKD/mkeo" rel="noopener"><em>mkeo</em> toolkit</a> · <a href="/">Definition</a>

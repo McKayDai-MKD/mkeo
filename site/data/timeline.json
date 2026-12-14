@@ -1,0 +1,140 @@
+{
+  "_note": "时间线的唯一数据源。改这里，两个语言版本自动更新。不要再去改 site/pages/timeline/index.html。",
+  "_how_to_add": "在 events 数组最前面加一条，写 date(YYYY-MM-DD) / title / body(段落数组) / note(可选，灰色小字)，中英文都要写。pending 里的三条是还没发生的事，不要动它们，发生了再挪到 events 里。",
+  "events": [
+    {
+      "date": "2026-09-27",
+      "title": {
+        "en": "Term coined; definition of record published",
+        "zh": "术语确立；权威定义发布"
+      },
+      "body": [
+        {
+          "en": "MKEO (Machine-ready Knowledge Engine Optimization) is named, and this site publishes its definition, framework, and metrics. Domain mkeo.io registered; the open-source reference implementation is prepared for release.",
+          "zh": "MKEO（Machine-ready Knowledge Engine Optimization，机器可读知识引擎优化）得名，本站发布它的定义、框架与度量。域名 mkeo.io 注册；开源参考实现开始准备发布。"
+        }
+      ],
+      "note": {
+        "en": "Baseline: not yet indexed by search engines · not yet known to any AI engine · zero third-party citations — the honest starting line.",
+        "zh": "基线：尚未被搜索引擎收录 · 尚未被任何 AI 引擎认识 · 零第三方引用——诚实的起跑线。"
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "title": {
+        "en": "Framework revised; dataset and recompute script published",
+        "zh": "框架修订；数据集与复算脚本发布"
+      },
+      "body": [
+        {
+          "en": "The framework moved from three layers to five working surfaces — reached, retrievable, trustworthy, corroborated, corrective — and every one of the 24 nodes now has its own page with a gate, a number and a verification. The probe dataset went public with a zero-dependency recompute script, so any number on the metrics page can be checked by anyone.",
+          "zh": "框架从三层改为五个工作面——到达、可检索、可信、互证、纠错——24 个节点每一个都有自己的页面，带一道门、一个数、一种验收方式。探针数据集连同零依赖复算脚本一起公开，度量页上任何一个数，任何人都能核。"
+        }
+      ],
+      "note": {
+        "en": "The three layers (readable / trustworthy / visible) are retired as of this date and kept here as history only. The five working surfaces are the sole current structure.",
+        "zh": "三层（可读 / 可信 / 可见）自本日起废弃，仅作历史保留。五个工作面是当前唯一的结构。"
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "title": {
+        "en": "Cross-engine probes: four models, not one of them knows MKEO",
+        "zh": "跨引擎探针：四个模型，没有一个认识 MKEO"
+      },
+      "body": [
+        {
+          "en": "The first probe round asked four different answer engines what MKEO is. None of them knew the term. This is published as the baseline, not hidden as a failure: a coined term starting at zero recognition is the normal state, and a record that begins with the uncomfortable number is the only kind worth keeping.",
+          "zh": "第一轮探针问了四个不同的答案引擎「MKEO 是什么」。没有一个认识这个词。这条作为基线公开，而不是当作失败藏起来：一个自造词从零认知起步是正常状态，而一份从难看的数字开始的记录，才是唯一值得留的记录。"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "title": {
+        "en": "Open-source reference implementation released · the checker goes to practitioners",
+        "zh": "开源参考实现发布 · 检查器交到执行者手里"
+      },
+      "body": [
+        {
+          "en": "The measurement rules behind every number on this site is now a repository anyone can clone: the zero-dependency checker, the probe harness, the dataset and the recompute script. The point is not code distribution — it is that a reader who doubts a figure on the metrics page can produce the same figure without asking us.",
+          "zh": "本站每个数字背后的度量口径现在都是一个谁都能克隆的仓库：零依赖检查器、探针工具、数据集与复算脚本。重点不是分发代码——而是读者不信任度量页上某个数时，不用来问我们，自己就能算出同一个数。"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "title": {
+        "en": "Internal linking gets a rule that can fail",
+        "zh": "站内链接得到一条能失败可测的规则"
+      },
+      "body": [
+        {
+          "en": "Re-measuring this site's own links found the orphan gate had been passing for the wrong reason: all 46 node pages had <b>exactly two</b> body inbound links, and both came from the home page and the framework list. Every check was green and not one link had been written for a reader. A gate that returns the same number for every page is measuring the template, not the pages.",
+          "zh": "重新量了一遍本站自己的链接，发现孤岛闸一直是「因为错误的理由」而通过的：46 个节点页的正文入链<b>全部恰好两条</b>，两条来源都是首页和框架列表。所有检查全绿，却没有一条链接是为读者写的。一个对所有页面都返回同一个数的门，测的是模板，不是页面。"
+        },
+        {
+          "en": "The framework gained a node for the layer that was missing — <a href=\"/framework/answer-path-coverage/\">answer-path coverage</a> (MKEO-S2-N5): a question needs a main answer plus three supports (how to start, what if it breaks, how it compares) and one source, and the test is whether any step in that path has <b>zero landing spot</b> — not whether more pages exist. Pages are now typed by role (anchored, routing, terminal, support, evidence), and role decides which links count.",
+          "zh": "框架补上了缺失的那一层——<a href=\"/zh/framework/answer-path-coverage/\">答案路径覆盖</a>（MKEO-S2-N5）：一个问题需要一个主答案，加三个支持答案（怎么开始、坏了怎么办、和谁比）再加一处出处，而判定的是这条路上<b>有没有零落点</b>，不是页面够不够多。页面现在按角色分类（锚定、路标、终点、支持、证据），角色决定哪些链接算数。"
+        }
+      ],
+      "note": {
+        "en": "Deliberately not a page-per-question rule: a landing spot may be an anchor on an existing page. A rule that counts pages would push straight into the scaled-content line Google draws; this one counts dead ends instead. Honest state: MKEO-S2-N5 is registered as <em>planned</em>, and this site still scores zero effective inbound links on its own node pages — the first site to fail its own new gate.",
+        "zh": "刻意没做成「一种问法一页」：落点可以是既有页上的一个锚点。按页数计的规则会直接踩到 Google 划的滥发内容线，这条只数死胡同。如实记一句：MKEO-S2-N5 标的是<em>计划中</em>，而且本站自己的节点页有效入链仍然是 0——第一个没通过自己新门的站，就是本站。"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "title": {
+        "en": "The surfaces you do not own become a rule, not an afterthought",
+        "zh": "不属于你的那些阵地，从「方向」变成「规则」"
+      },
+      "body": [
+        {
+          "en": "Corroboration had a direction and no action: \"earn a trace\" told a reader what to value and not where to go. Checking this site's own four <code>sameAs</code> profiles made the gap concrete — <b>one of the four described the same thing.</b> One was a list of scripts where the definition says a practice; one was a navigation label with no definition; one refused every crawler.",
+          "zh": "互证一直有方向、没动作：「去挣一个痕迹」告诉了读者该重视什么，没告诉他去哪儿。核了一遍本站自己的四个 <code>sameAs</code> 档案，这个缺口立刻具体了——<b>四个里只有一个在讲同一件事。</b>一个是一堆脚本的名字，而定义说这是一门实践；一个只有导航标签，没有定义；一个拒绝所有爬虫。"
+        },
+        {
+          "en": "Three work rules now cover that ground: <a href=\"/framework/corroboration/\">six kinds of surface</a> with the platforms named and the bar for each (Wikidata, Baidu Baike's enterprise route, G2 — which since February 2026 also carries Capterra, GetApp and Software Advice in one submission), the rule that a bought trace is not a trace, and the rule that an asset nobody can reach is not an asset.",
+          "zh": "补了三条工作规则：<a href=\"/zh/framework/corroboration/\">六类阵地</a>，每一类都点了平台名和门槛（Wikidata 的收录要求、百度百科的企业快速通道、G2——2026 年 2 月起一次提交同时覆盖 Capterra、GetApp、Software Advice）；买来的痕迹不算痕迹；别人拿不到的资产不叫资产。"
+        }
+      ],
+      "note": {
+        "en": "The honest finding, published because it changes what the rule can claim: <b>four of this site's five profiles block crawlers.</b> A rule that assumed automated checking would have been wrong. It is a manual review instead — read the first paragraph, compare it to the definition, write down the date. For a site selling a term about machine readability, the uncomfortable part is that the checklist telling you what to fix <a href=\"/checklist/en/\">cannot be filled in by a machine</a>.",
+        "zh": "如实记一条，因为它改变了这条规则能主张的东西：<b>本站五个档案里，四个挡爬虫。</b>一条假设了自动核验的规则会是错的。所以它是一条人工复核规则——读第一段、与定义对照、记下日期。一个卖「机器可读」这个术语的站，尴尬的地方在于：告诉你该改什么的<a href=\"/checklist/\">那份清单，机器填不了</a>。"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "title": {
+        "en": "First search-engine indexing",
+        "zh": "首次被搜索引擎收录"
+      },
+      "body": {
+        "en": "mkeo.io pages enter the indexes of Google, Bing, and others. Measured by site: queries and keyword coverage.",
+        "zh": "mkeo.io 页面进入 Google、Bing 等索引。以 site: 查询与关键词覆盖测量。"
+      }
+    },
+    {
+      "title": {
+        "en": "First AI-engine recognition",
+        "zh": "首次被 AI 引擎认识"
+      },
+      "body": {
+        "en": "The first answer engine answers \"What is MKEO?\" correctly, citing a source. <b>Probing is already running</b> (four engines, 99 records, see above), but no engine has answered correctly yet — so this remains unmet. Re-runs on a schedule are possible from 2026-12-13.",
+        "zh": "第一个答案引擎正确回答「什么是 MKEO？」并给出引用来源。<b>探测已经跑起来了</b>（四家引擎、99 条记录，见上），但目前没有一家答对——所以这条仍未达成。自 2026-12-13 起可按排程复测。"
+      }
+    },
+    {
+      "title": {
+        "en": "First independent third-party citation",
+        "zh": "首次被第三方独立引用"
+      },
+      "body": {
+        "en": "A source the maintainers do not control cites the term or the metrics. This is the event that moves MKEO from \"a company's coinage\" toward \"a term\".",
+        "zh": "一个维护者不控制的来源引用这个术语或这套度量。这件事把 MKEO 从「一家公司的自造词」推向「一个术语」。"
+      }
+    }
+  ]
+}
