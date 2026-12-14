@@ -328,7 +328,14 @@ function sitemap() {
     const zhUrl = pair[1];
     if (zhUrl && zhUrl !== url && only !== 'en') emitUrl(zhUrl, rel, prio, freq, pair);
   }
-  for (const n of nodes.filter((x) => x.slug)) {
+  // ---------- 第三方阵地清单（可下载、可打勾）----------
+// 从 site/data 复制，不在 out 里手写第二份。
+const CHECKLIST = 'third-party-checklist.md';
+if (fs.existsSync(path.join(REPO, 'site/data', CHECKLIST))) {
+  emit(CHECKLIST, fs.readFileSync(path.join(REPO, 'site/data', CHECKLIST)));
+}
+
+for (const n of nodes.filter((x) => x.slug)) {
     const en = `/framework/${n.slug}/`;
     const zh = `/zh/framework/${n.slug}/`;
     const lm = n.updated ?? BUILT;

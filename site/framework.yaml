@@ -1360,6 +1360,79 @@ leaves:
       zh: "每条统计数据、外部事实、借用来的结论，都要链到一手来源，而且链接要能打开。没有可达出处的论断无法被互证，而答案引擎会把引用建立在能与别处对得上的页面上。例外同样重要：原文存在时不要链二手聚合站；也不要为了显得有出处而凑外链——引用一个引用，是比不引更弱的可信信号，因为它看起来像证据，实际没有。"
     updated: 2026-12-13
 
+  - id: MKEO-S4-N1-L01
+    layer: leaf
+    parent: MKEO-S4-N1
+    title:
+      en: Six kinds of third-party surface, and what each one has to say
+      zh: 六类第三方阵地，每一类该放什么
+    body:
+      en: |
+        Stage 1 traces are not won by having an account everywhere. Each kind of surface answers a different question an engine asks, so each one carries a different piece of your definition. Fill these six and stop — more profiles is not more corroboration.
+
+        (1) Code host (GitHub, Gitee): the repository description line is read first and is usually not behind a bot wall. It must carry the full term, one clause of definition, and the URL where the definition lives.
+        (2) Professional profile (LinkedIn and similar): what gets filed is the first paragraph of the summary, not the job title. Write the definition there.
+        (3) Q&A platform (Zhihu, Stack Overflow, Reddit): one answer in your own words that names the term and links the definition page. This is the only source of stage 2, where a third party uses the term unprompted.
+        (4) Industry list or directory: being included under your category word costs nothing and is the cheapest stage 1 trace. Ask the maintainer to use your category word, not a synonym.
+        (5) Content platform (Xiaohongshu, WeChat official account, video): a bio line plus at least one full definition in the body. This is where Chinese-language entity resolution actually happens.
+        (6) Your own sales site: a page that sells the term must carry an @id and sameAs back to the definition site, or engines file it as an unrelated vendor.
+      zh: |
+        第 1 段的痕迹不是靠「到处都有账号」赢来的。每一类阵地回答的是引擎不同的一个问题，所以每一类放的是定义的不同部分。这六类填完就停——更多档案不等于更多互证。
+
+        (1) 代码托管（GitHub、Gitee）：仓库描述那一行是最先被读到的，且通常不在爬虫墙后面。必须含术语全称、一句定义、以及定义发布地的 URL。
+        (2) 职业档案（领英等）：被归档的是简介第一段，不是职位名。定义写在那里。
+        (3) 问答平台（知乎、Stack Overflow、Reddit）：一条用你自己的话解释术语的回答，并链回定义页。这是第 2 段（第三方主动使用术语）的唯一来源。
+        (4) 行业清单或目录：用你的品类词被收录，成本为零，是最便宜的第 1 段痕迹。请收录方用你的品类词，不要用同义词。
+        (5) 内容平台（小红书、公众号、视频）：简介一行 + 正文里至少一处完整定义。中文语料的实体消歧实际发生在这里。
+        (6) 你自己的销售站：卖这个术语的页面必须带 @id 和 sameAs 指回定义站，否则引擎会把它归成一个不相干的供应商。
+    updated: 2026-12-14
+
+  - id: MKEO-S4-N1-L02
+    layer: leaf
+    parent: MKEO-S4-N1
+    title:
+      en: A trace you bought is not a trace
+      zh: 买来的痕迹不算痕迹
+    body:
+      en: |
+        Every shortcut here ends the same way: the number goes up, the evidence goes to zero.
+
+        Paid listicles, bought mentions, self-asked and self-answered threads, a batch of profiles registered in the same week carrying the same boilerplate — an engine that resolves entities sees one source wearing six hats, not six sources agreeing with each other.
+
+        The rule is blunt: a stage 1 count of zero is an honest state you can report. A manufactured count is a claim, and that claim collapses the moment somebody asks who those six sources actually are.
+
+        When you cannot earn a trace, write down that you could not earn it. Do not fill the row.
+      zh: |
+        这里的每一条捷径都通向同一个结局：数字上去了，证据变成零。
+
+        付费清单、买来的提及、自问自答的帖子、同一周注册的一批用同一段模板话术的档案——能解析实体的引擎看到的是同一个来源戴了六顶帽子，不是六个来源在互相印证。
+
+        规则很硬：第 1 段计数为零，是一个可以如实上报的状态；伪造出来的计数是一句主张，而这句话在有人去查那六个来源是谁的那一刻就会被推翻。
+
+        挣不到痕迹时，写下挣不到。不要填空。
+    updated: 2026-12-14
+
+  - id: MKEO-S4-N3-L01
+    layer: leaf
+    parent: MKEO-S4-N3
+    title:
+      en: An asset nobody can reach is not an asset
+      zh: 别人拿不到的资产不叫资产
+    body:
+      en: |
+        The definition block, the BibTeX entry and the dataset are worthless sitting on a page nobody links to. Three placements, in order of how much they prove: your own definition page (you control it — this is stage 0, not evidence), a code host README (reachable, rarely behind a bot wall, and the file is copied by real people), and a third-party list, glossary or paper (the only placement that counts as somebody else using it).
+
+        Two rules about the text itself. First, the definition is copied verbatim, not paraphrased — a rewrite on each platform is how one entity becomes six. You may add context around it; you may not edit the sentence. Second, every copy carries the canonical URL, so a model that finds the copy can walk back to the source of truth.
+
+        If a placement cannot point back, it is a dead end dressed as a citation.
+      zh: |
+        定义块、BibTeX、数据集放在一个没人链过去的页面上，等于不存在。三个投放位置，按证明力排序：你自己的定义页（你能控制，属于第 0 段，不算证据）、代码托管的 README（可达、通常不在爬虫墙后面、真人会复制这个文件）、第三方的清单/术语表/论文（唯一能算作「别人在用」的位置）。
+
+        关于文本本身有两条规则。第一，定义逐字复制，不改写——每个平台各自「优化一下措辞」，正是一个实体变成六个的方式。你可以在定义周围加场景说明，但不能改那句话本身。第二，每一份副本都带上权威 URL，这样找到副本的模型能走回真源。
+
+        一个指不回去的投放位置，是伪装成引用的死路。
+    updated: 2026-12-14
+
   - id: MKEO-S4-N2-L01
     layer: leaf
     parent: MKEO-S4-N2
