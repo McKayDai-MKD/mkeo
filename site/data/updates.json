@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 63,
+ "total": 65,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "aa89aae",
+     "kind": "other",
+     "label": "Other",
+     "scope": "timeline",
+     "text": "the events come from one JSON file now",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "26940ed",
+     "kind": "other",
+     "label": "Other",
+     "scope": "nav",
+     "text": "the last three hand-written copies are gone",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "e22f300",
