@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 78,
+ "total": 80,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "c2bea84",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "a7577e7",
+     "kind": "new",
+     "label": "New",
+     "scope": "rules",
+     "text": "tell readers what to do on third-party surfaces, not just what to judge",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "d6e4b77",
