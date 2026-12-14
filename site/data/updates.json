@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 80,
+ "total": 82,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "45778e8",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "c5a3383",
+     "kind": "new",
+     "label": "New",
+     "scope": "rules",
+     "text": "name the platforms, and map industries to the ones that matter",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "c2bea84",
