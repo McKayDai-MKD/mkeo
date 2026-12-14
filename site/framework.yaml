@@ -1369,6 +1369,15 @@ leaves:
       zh: "sameAs 只证明档案点得开，没说档案里写了什么。如果 GitHub 的描述和 Gitee 的描述在讲两个不同的产品，同时读到两者的模型，两个都学不会。把每个活档案的第一段抄下来，与 C1 定义句对照：你卖的是一门实践、而档案只列了一堆工具，那是品类错误，不是措辞偏好。这事基本不能自动化——2026-12-14 实测五个 sameAs，四个平台（GitHub、Gitee、领英）全都在挡爬虫，只有自家官网读得到正文。所以它是一条人工复核规则：抄第一段，对照，记下日期。不要为它去搞反反爬。"
     updated: 2026-12-14
 
+  - id: MKEO-S3-N1-L02
+    layer: leaf
+    parent: MKEO-S3-N1
+    title: { en: "The service page sells the term as a service", zh: "卖服务的页会把术语写成服务" }
+    body:
+      en: "A DefinedTerm on the published site and a Service on the sales site are not the same node, even after sameAs links them. The term is what the practice is called; the service is what you sell under that name. Both can exist, but only if they point at each other and you can say which one a model should quote. The failure mode is quiet: the sales page declares the term as a Service with no @id and no sameAs, so an engine files it as an unrelated offering from an unrelated vendor. Check the sales site, not just the definition site — that is where the two identities drift apart."
+      zh: "发布口径的站上是一个 DefinedTerm，销售站上是一个 Service——即使加了 sameAs 互指，它们也不是同一个节点。术语是这门实践叫什么，服务是你用这个名字卖的东西。两者都可以存在，前提是互相指认、并且你说得清模型该引哪一个。失败方式很安静：销售页把术语声明成 Service，既没有 @id 也没有 sameAs，于是引擎把它归成一个不相干供应商提供的不相干服务。**要检查销售站，不只是定义站**——身份漂移恰恰发生在那里。"
+    updated: 2026-12-14
+
   - id: MKEO-S4-N2-L02
     layer: leaf
     parent: MKEO-S4-N2

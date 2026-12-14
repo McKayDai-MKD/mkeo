@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "sameAs now points at the definition site, from the page that actually sells MKEO":
+        "MKEO 在销售站的 Service 补上 @id 与 sameAs 指回 mkeo.io；加叶子 S3-N1-L02 记录这个失败模式",
     "add mkeo-profiles.py, and record that profile checking cannot be automated":
         "新增 sameAs 档案核对工具；实测五个档案四个挡爬虫，所以这是人工规则不是自动规则",
     "two leaves on profile consistency, after checking our own four profiles":
