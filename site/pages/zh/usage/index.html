@@ -195,6 +195,10 @@ python mkeo-report.py check.json --probe probe.json --title "客户名 审计报
 python mkeo-check.py example.com</div>
 <p class="why">这是最短的形式。加上 <code>--questions questions-v1.json</code>（文件在 <a href="/data/questions-v1.json">/data/questions-v1.json</a>）可以一并拿到支持缝隙条数。或者直接让智能体去读这个文件——它就是纯文本。源码：<a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
 
+<h3 id="third-party">站外那些平台，该放什么</h3>
+<p>技术面修完，剩下的增长发生在你自己的站之外——代码托管、职业档案、问答、行业目录、内容平台。每一类放的是定义的不同部分，放错了比不放更糟。</p>
+<p><b><a href="/checklist/">网页版清单</a></b>可以边做边勾：选你的行业，它只显示相关的那几类；进度存在你自己设备上。</p>
+
 <h3 id="linkgraph">要引用那个数，就得建全站链接图</h3>
 <p>检查器是从 sitemap 里抽样的，而抽样会打碎链接图——一个页面可能有入链，却因为链它的那页落在样本外而被算成孤岛。nextjs.org 实测：抽样审计报 <b>94</b> 个孤岛，全站图上是 <b>14</b> 个。错了 86 个，误报率 91%。</p>
 <p>如果这个孤岛数要拿去跟别人说，就用第二个工具。它走完 sitemap 里的每一个 URL，只抽链接，在完整图上算入链：</p>

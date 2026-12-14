@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "an interactive version of the checklist: tick as you go, filter by industry":
+        "新增网页版清单 /checklist/：可点勾、进度自己存、按行业只显示相关的那几类",
     "name the platforms, and map each industry to the ones that matter":
         "六类阵地换成具体平台名（含 Wikidata 门槛、百度百科企业通道、G2 合并后一次覆盖四站），并按六个行业给出该去哪",
     "rules for third-party surfaces, plus a checklist anyone can actually fill in":

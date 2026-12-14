@@ -197,6 +197,10 @@ If the client insists on "a score", say plainly what this report gives instead: 
 python mkeo-check.py example.com</div>
 <p class="why">That is the shortest form. Add <code>--questions questions-v1.json</code> (file at <a href="/data/questions-v1.json">/data/questions-v1.json</a>) to get the support-gap count as well. Or point your agent at the file directly — it is plain text and readable. Source: <a href="https://github.com/McKayDai-MKD/mkeo/blob/main/scripts/mkeo-check.py">scripts/mkeo-check.py</a></p>
 
+<h3 id="third-party">What goes on the platforms you do not own</h3>
+<p>Once the technical pass is done, the rest of the growth happens off your own site — code hosts, professional profiles, Q&amp;A, industry directories, content platforms. Each surface carries a different piece of the definition, and the wrong piece is worse than nothing.</p>
+<p><b><a href="/checklist/">The interactive checklist</a></b> lets you tick as you go: pick your industry and it shows only the surfaces that apply; progress stays on your device.</p>
+
 <h3 id="linkgraph">When the ambiguous number matters: build the full link graph</h3>
 <p>The checker samples from the sitemap, and sampling breaks the link graph — a page can have inbound links and still be counted as an orphan because the page linking to it fell outside the sample. Measured on nextjs.org: the sampled audit said <b>94</b> orphans, the full graph said <b>14</b>. 86 wrong, 91% false positives.</p>
 <p>If the orphan count is going to be quoted to someone, use the second tool. It walks every URL in the sitemap, extracts only links, and computes inbound counts on the whole graph:</p>
