@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "linkgraph gets a local mode, and the build gate stops counting footer links":
+        "链接图加本地模式（断网也能审自己的站）；构建闸改为只数正文链接，与 S1-N1-L01 同口径",
     "add mkeo-linkgraph: full-site link graph, and prove the sampled number wrong":
         "新增全站链接图工具：nextjs.org 实测，抽样报 94 个孤岛，全站图上只有 14 个（误报 91%）",
     "cut the main prompt back to ten lines":

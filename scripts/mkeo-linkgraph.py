@@ -3,6 +3,7 @@
 
     python mkeo-linkgraph.py https://nextjs.org
     python mkeo-linkgraph.py https://vercel.com --max 12000 --out graph.json
+    python mkeo-linkgraph.py --from-dir out/            # 本地构建产物，不联网
 
 为什么需要这个工具
 ------------------
@@ -24,6 +25,7 @@ mkeo-check.py 为了跑得完，会从 sitemap 里**抽样**（vercel 9937 页�
 - 抓取失败的页面单独列出，**不计入入链为 0**——没抓到不等于没链进来。
 """
 import argparse
+import io
 import json
 import re
 import sys
@@ -123,14 +125,85 @@ def norm(href, base_url, host):
     return canon(path)
 
 
+def run_local(a):
+    """本地目录模式：把 DIR/**/index.html 当成站点，同一套口径算链接图。"""
+    import os
+    root = a.from_dir
+    if not os.path.isdir(root):
+        print(f"目录不存在: {root}", file=sys.stderr)
+        return 2
+    pages = {}
+    for dirpath, _, files in os.walk(root):
+        if "index.html" not in files:
+            continue
+        full = os.path.join(dirpath, "index.html")
+        rel = os.path.relpath(full, root).replace(os.sep, "/")
+        path = "/" if rel == "index.html" else "/" + rel[: -len("index.html")]
+        pages[canon(path)] = full
+    if not pages:
+        print("目录里没有 index.html", file=sys.stderr)
+        return 2
+    print(f"本地目录: {len(pages)} 页", file=sys.stderr)
+
+    out = {}
+    for path, full in pages.items():
+        try:
+            html = io.open(full, encoding="utf-8").read()
+        except Exception:
+            continue
+        p = LinkParser().parse(html)
+        outs = set()
+        for h in p.links:
+            n = norm(h, "https://local" + path, "local")
+            if n and n != path and n in pages:
+                outs.add(n)
+        out[path] = sorted(outs)
+
+    inbound = {p: 0 for p in out}
+    for src, outs in out.items():
+        for t in outs:
+            if t in inbound:
+                inbound[t] += 1
+    orphans = sorted(p for p, n in inbound.items() if n == 0 and p != "/")
+    thin = sorted(p for p, n in inbound.items() if n < 2 and p != "/")
+
+    print(f"\nMKEO link graph (local) · {root}")
+    print("-" * 62)
+    print(f"  页面数            {len(out)}")
+    print(f"  边（去重后）      {sum(len(v) for v in out.values())}")
+    print(f"  零入链页          {len(orphans)}")
+    print(f"  <2 条入链的页     {len(thin)}")
+    if orphans:
+        print(f"\n  零入链：{', '.join(orphans[:10])}")
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump({"mode": "local", "root": root, "pages": len(out),
+                       "edges": sum(len(v) for v in out.values()),
+                       "orphans": orphans, "thin": thin, "inbound": inbound},
+                      f, ensure_ascii=False, indent=1)
+        print(f"\n  写出 {a.out}")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("url")
+    ap.add_argument("url", nargs="?")
+    # ★ --from-dir：直接读本地已构建的目录。两个用途：
+    #   ① 断网时也能验证工具本身对不对（不需要抓任何东西）；
+    #   ② 审计自己的站时比抓线上更准 —— 不受 CDN 改写 HTML 影响
+    #      （Cloudflare 会把 mailto: 改写成 /cdn-cgi/l/email-protection）。
+    ap.add_argument("--from-dir", default=None, metavar="DIR",
+                    help="本地目录模式：读 DIR 下的 index.html，不联网")
     ap.add_argument("--max", type=int, default=20000, help="URL 上限（默认 20000）")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
+    if a.from_dir:
+        return run_local(a)
+
+    if not a.url:
+        ap.error("需要 url 或 --from-dir")
     base = a.url if a.url.startswith(("http://", "https://")) else "https://" + a.url
     host = urllib.parse.urlparse(base).netloc.lower()
 

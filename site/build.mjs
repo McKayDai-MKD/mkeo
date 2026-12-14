@@ -1000,8 +1000,15 @@ function linkAudit() {
 
   for (const f of files) {
     const html = fs.readFileSync(path.join(OUT, f), 'utf8');
+    // ★ 只数 <main> 内的链接 —— 与 MKEO-S1-N1-L01 的口径一致。
+    //   2026-12-14 发现：这里原来扫整页，把顶栏/页脚的链接也算成"入链"，
+    //   于是每页都有几十条入链，孤岛闸永远通过。本站因为已经手工补过正文链接，
+    //   两种口径结果都是 0，所以这个错一直没暴露——换个站就会漏掉真孤岛。
+    //   闸门自己用宽松口径，等于闸门不严。
+    const mainSegs = html.match(/<main[\s>][\s\S]*?<\/main>/gi);
+    const body = mainSegs ? mainSegs.join(' ') : html;
     const seen = new Set();
-    for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
+    for (const m of body.matchAll(/href="(\/[^"#?]*)/g)) {
       let u = m[1];
       if (u === '') u = '/';
       if (!u.endsWith('/')) u += '/';
