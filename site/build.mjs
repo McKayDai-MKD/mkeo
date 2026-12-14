@@ -749,6 +749,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-si
     <a href="/timeline/">Timeline</a>
     <a href="/updates/">Updates</a>
     <a href="/usage/">Usage</a>
+    <a href="/checklist/en/">Checklist</a>
     <span class="langsep"></span>
     <a href="/zh/">中文</a>
   </nav>
@@ -1013,6 +1014,79 @@ if (fs.existsSync(DATA_SRC)) {
 
 
 // ---------- 8. 孤岛审计（MKEO-S1-N1-L01：每页 ≥2 条站内入链） ----------
+// ---------- 9. 导航一致性（2026-12-14 新增） ----------
+// 背景：导航在 9 个手写页 + 2 个生成器里各写了一遍。给主导航加一项时只改了
+// 其中两处，结果 66 个页面里有 64 个的导航缺这一项——读者在老页面里根本
+// 看不到新入口。这不是排版问题，是「同一件事有多份副本」这个老毛病。
+//
+// 判据（三件，都可机器判）：
+//   1. 除 404 外每页都有 nav.topnav
+//   2. 每页 nav 里的链接项数一致（多一项少一项都是漂移）
+//   3. 每页 nav 都包含同一组 href（以出现最多的那组为基准）
+// ★ 不比对顺序和文字：中文页与英文页的文案本就不同，顺序也可能因为
+//   语言切换链接的位置而不同。只比「该有的链接在不在、数量对不对」。
+function navAudit() {
+  const files = walk(OUT).filter((f) => f.endsWith('.html') && f !== '404.html');
+  const rows = files.map((f) => {
+    const html = fs.readFileSync(path.join(OUT, f), 'utf8');
+    const m = html.match(/<nav class="topnav">([\s\S]*?)<\/nav>/);
+    let hrefs = m ? [...m[1].matchAll(/href="([^"]+)"/g)].map((x) => x[1]) : null;
+    // ★ 语言切换那一项要去掉再比。它在节点页上指向"当前页的另一种语言"，
+    //   每页都不同（/framework/x/ ↔ /zh/framework/x/），本来就不该一致。
+    //   第一版没排除，于是 55 个页面被判成 55 种不一致。
+    //   识别方式：语言切换紧跟在 span.langsep 之后。
+    if (m && hrefs) {
+      const after = m[1].split('class="langsep"')[1] || '';
+      const langHref = (after.match(/href="([^"]+)"/) || [])[1];
+      if (langHref) {
+        const i = hrefs.lastIndexOf(langHref);
+        if (i >= 0) hrefs = hrefs.slice(0, i).concat(hrefs.slice(i + 1));
+      }
+    }
+    // ★ 必须按语言分组比。中英文导航指向不同路径（/zh/framework/ vs /framework/），
+    //   混在一起比会把 60 个正常页面全判成不一致——第一版就是这么错的。
+    // ★ 语言判定不能只看 /zh/ 前缀：/checklist/ 是中文页（放在根下而不是 /zh/ 下，
+    //   因为它是唯一的中文入口）。所以再看 html lang 与导航里的清单链接指向哪边。
+    const langTag = (html.match(/<html[^>]+lang="([^"]+)"/) || [])[1] || '';
+    const lang = langTag.startsWith('zh') ? 'zh' : 'en';
+    return { f, hrefs, lang };
+  });
+
+  const missing = rows.filter((r) => !r.hrefs);
+  if (missing.length) {
+    console.log(`\n▶ 导航一致性：${missing.length} 个页面没有 nav.topnav`);
+    for (const r of missing) console.log(`  × ${r.f}`);
+    return false;
+  }
+
+  let ok = true;
+  for (const lang of ['en', 'zh']) {
+    const group = rows.filter((r) => r.lang === lang);
+    if (!group.length) continue;
+    const key = (h) => [...h].sort().join(',');
+    const votes = new Map();
+    for (const r of group) votes.set(key(r.hrefs), (votes.get(key(r.hrefs)) || 0) + 1);
+    const baseKey = [...votes.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const base = new Set(baseKey.split(','));
+
+    const drift = group.filter((r) => {
+      const set = new Set(r.hrefs);
+      return set.size !== base.size || [...base].some((h) => !set.has(h));
+    });
+
+    console.log(`\n▶ 导航一致性（${lang}）：${group.length} 页，${drift.length} 页不一致（基准 ${base.size} 项）`);
+    for (const r of drift.slice(0, 8)) {
+      const set = new Set(r.hrefs);
+      const lack = [...base].filter((h) => !set.has(h));
+      const extra = r.hrefs.filter((h) => !base.has(h));
+      console.log(`  × ${r.f}${lack.length ? ` 缺 ${lack.join(' ')}` : ''}${extra.length ? ` 多 ${extra.join(' ')}` : ''}`);
+    }
+    if (drift.length > 8) console.log(`  … 另有 ${drift.length - 8} 页`);
+    if (drift.length) ok = false;
+  }
+  return ok;
+}
+
 function linkAudit() {
   const files = walk(OUT).filter((f) => f.endsWith('.html'));
   const urlOf = (f) => (f === 'index.html' ? '/' : '/' + f.replace(/\/index\.html$/, '/'));
@@ -1070,12 +1144,17 @@ for (const f of stale) {
 fs.writeFileSync(MANIFEST, JSON.stringify([...new Set(written)].sort(), null, 1) + '\n');
 
 const noOrphans = linkAudit();
+const navOk = navAudit();
 
 log(`\n✔ 构建完成 → ${path.relative(REPO, OUT)}`);
 log(`  页面 ${written.filter((f) => f.endsWith('/index.html') || f === 'index.html').length} + 404 · sitemap.xml · llms.txt · llms-full.txt · probes-v1.json`);
 log(`  注册表 v${META_VERSION} · 节点 ${nodes.length}（live ${nodes.filter((n) => n.state === 'live').length}）`);
 if (!noOrphans) {
   console.error('\n构建失败：存在入链不足 2 条的孤岛页。');
+  process.exit(1);
+}
+if (!navOk) {
+  console.error('\n构建失败：导航不一致。给主导航加一项时，9 个手写页与 2 个生成器都要改。');
   process.exit(1);
 }
 
