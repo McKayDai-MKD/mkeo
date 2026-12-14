@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 59,
+ "total": 61,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "cbcfdd1",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "59ebab7",
+     "kind": "new",
+     "label": "New",
+     "scope": "linkgraph",
+     "text": "measure the whole graph, and prove the sampled orphan count wrong",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "b6d5bdf",
