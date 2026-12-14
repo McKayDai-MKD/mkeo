@@ -1365,8 +1365,8 @@ leaves:
     parent: MKEO-S4-N2
     title: { en: "A profile that says something else is worse than none", zh: "档案在说别的话，比没有档案更糟" }
     body:
-      en: "sameAs proves the profile opens; it says nothing about what the profile says. If the GitHub description and the Gitee description describe two different products, a model that reads both learns neither. Read the first paragraph of each live profile and compare it against the C1 definition sentence: a profile that only lists tools when you sell a practice is a category error, not a wording preference."
-      zh: "sameAs 只证明档案点得开，没说档案里写了什么。如果 GitHub 的描述和 Gitee 的描述在讲两个不同的产品，同时读到两者的模型，两个都学不会。把每个活档案的第一段抄下来，与 C1 定义句对照：你卖的是一门实践、而档案只列了一堆工具，那是品类错误，不是措辞偏好。"
+      en: "sameAs proves the profile opens; it says nothing about what the profile says. If the GitHub description and the Gitee description describe two different products, a model that reads both learns neither. Read the first paragraph of each live profile and compare it against the C1 definition sentence: a profile that only lists tools when you sell a practice is a category error, not a wording preference. This cannot really be automated: measured on 2026-12-14, four of our five sameAs targets (GitHub, Gitee, LinkedIn) block crawlers outright and only our own site returned body text. So it is a manual review rule — copy the first paragraph, compare, write down the date. Do not build an anti-anti-bot for it."
+      zh: "sameAs 只证明档案点得开，没说档案里写了什么。如果 GitHub 的描述和 Gitee 的描述在讲两个不同的产品，同时读到两者的模型，两个都学不会。把每个活档案的第一段抄下来，与 C1 定义句对照：你卖的是一门实践、而档案只列了一堆工具，那是品类错误，不是措辞偏好。这事基本不能自动化——2026-12-14 实测五个 sameAs，四个平台（GitHub、Gitee、领英）全都在挡爬虫，只有自家官网读得到正文。所以它是一条人工复核规则：抄第一段，对照，记下日期。不要为它去搞反反爬。"
     updated: 2026-12-14
 
   - id: MKEO-S4-N2-L02

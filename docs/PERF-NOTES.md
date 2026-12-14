@@ -123,3 +123,52 @@ Google 自己声明它不预测真实用户体感。引入不可复算的数字�
 
 不做。等六站全站链接图收口之后再谈——现在这套方法缺的不是更多指标，
 而是把已有数据做扎实。加新数据源之前先修完上一个，这是上一轮的教训。
+
+---
+
+# 外部档案一致性：检查结果与待办（2026-12-14）
+
+对应框架叶子 `MKEO-S4-N2-L01` / `MKEO-S4-N2-L02`。
+
+## 四个 sameAs 的核对结果
+
+| 档案 | 状态 | 说了什么 | 结论 |
+|---|---|---|---|
+| github.com/McKayDai-MKD/mkeo | 200 | "reference implementation of the measurement framework published at mkeo.io" | ✅ 可以说得更好，但没错 |
+| gitee.com/daibinhua/mkeo | 200 | "AI 可见性探测、三引擎排名监控、Lighthouse 性能、站点审计与问题脑图" | ❌ 仓库**描述字段**是工具清单 |
+| mkd-ai.com | 200 | 导航一行「MKEO · 整体打法」 | ❌ 无定义 |
+| linkedin.com/in/shifeng-lu | 999 | — | ⚠️ 爬虫墙 |
+
+## 重要区分：README 是对的，错的是"仓库描述"字段
+
+Gitee 仓的 `README.zh-CN.md` 写得完全正确（定义、五面表格、与 GEO 的边界都在）。
+错的是 Gitee 的仓库**摘要字段**——那个 100 字以内的 description，模型抓取时
+很可能先读到它。
+
+**所以要改的不是代码，是 Gitee 网页上的一个输入框。**
+
+## 怎么改（二选一）
+
+**方法 A：网页手改（最快，30 秒）**
+登录 gitee.com → 进入 daibinhua/mkeo → 管理 → 基本信息 → 仓库介绍
+填入：
+```
+MKEO（Machine-ready Knowledge Engine Optimization）的参考实现：让企业知识对搜索引擎与
+AI 答案引擎可读、可信、可见、可测的实践——本仓库是它的测量工具与数据集。
+```
+
+**方法 B：OpenAPI（需要 token）**
+```bash
+curl -X PATCH "https://gitee.com/api/v5/repos/daibinhua/mkeo" \
+  -d "access_token=$GITEE_TOKEN" \
+  -d "description=MKEO（Machine-ready Knowledge Engine Optimization）的参考实现：让企业知识对搜索引擎与 AI 答案引擎可读、可信、可见、可测的实践——本仓库是它的测量工具与数据集。"
+```
+Gitee 开放 API 改仓库信息**必须带 access_token**，本机没有存。
+若以后常改，在 gitee.com/profile/personal_access_tokens 生成一个，写进
+`.env.gitee-token`（记得加进 .gitignore）。
+
+## MKD 官网
+
+mkd-ai.com 上 MKEO 只是一行导航（"MKEO · 整体打法"），没有定义段落。
+建议在该页 MKEO 那个链接下加一句 C1 定义，并把 sameAs 指向它。
+**这是另一个站的改动，要单独走一遍部署，未做。**
