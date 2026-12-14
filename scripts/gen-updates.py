@@ -63,6 +63,8 @@ TEXT_ZH = {
         "分清「采集」与「复核」—— 采集要调模型（花钱），复核纯算数（免费、人人可做）",
     "generate from git at build time - history had stopped at 12-09":
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
+    "linkgraph refuses to print numbers when the crawl came back empty":
+        "链接图加空壳检测：抓到页但边为 0 时报「无法测量」而不是「零入链很多」",
     "three sites measured both ways: the sampled orphan count is unrelated to the truth":
         "三站双口径实测：抽样孤岛数与真值无关（vercel 报 236，真的只有 39，漏 1172）",
     "linkgraph gets a local mode, and the build gate stops counting footer links":

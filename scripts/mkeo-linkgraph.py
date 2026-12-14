@@ -159,6 +159,19 @@ def run_local(a):
                 outs.add(n)
         out[path] = sorted(outs)
 
+    # ★★ 先判断这份图有没有意义，再算入链。
+    #   2026-12-14 跑 figma.com 时踩到：它返回的是 202（已接受、正在处理）的
+    #   空壳页，抓成 1374 页、边却是 0，而脚本照常报"零入链 1373 个"——
+    #   又一个"没测成却给出了数"。这类结果比报错危险得多，因为看起来像发现。
+    total_edges = sum(len(v) for v in out.values())
+    if not out:
+        print("\n无法测量：目录里没有可读的 index.html")
+        return 2
+    if total_edges == 0:
+        print(f"\n无法测量：读到 {len(out)} 页，但它们之间没有任何链接——"
+              f"检查路径形态是否一致（尾斜杠）")
+        return 2
+
     inbound = {p: 0 for p in out}
     for src, outs in out.items():
         for t in outs:
