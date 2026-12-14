@@ -167,6 +167,22 @@ Gitee 开放 API 改仓库信息**必须带 access_token**，本机没有存。
 若以后常改，在 gitee.com/profile/personal_access_tokens 生成一个，写进
 `.env.gitee-token`（记得加进 .gitignore）。
 
+## Gitee 描述：已改（2026-12-14）
+
+已通过 OpenAPI 更新（token 存在 `.env.gitee-token`，被 `.gitignore` 的 `.env.*` 覆盖）：
+
+- description → 「MKEO（Machine-ready Knowledge Engine Optimization）的参考实现：
+  让企业知识对搜索引擎与 AI 答案引擎可读、可信、可见、可测的实践——
+  本仓库是它的测量工具与数据集。零依赖 Python，口径见 mkeo.io。」
+- homepage → `https://mkeo.io/`（原来为空，顺手补上）
+- 公开接口复核已生效
+
+★ Gitee PATCH 的坑：只传 description 会报 `400 name is missing` ——
+它的 PATCH 把 name 当必填。必须把 name 一起传，且参数放 query string，
+不能放 body（放 body 直接 400）。
+
+原文备份：`C:/Users/daibi/AppData/Local/Temp/gitee-desc-backup.txt`
+
 ## MKD 官网
 
 mkd-ai.com 上 MKEO 只是一行导航（"MKEO · 整体打法"），没有定义段落。
