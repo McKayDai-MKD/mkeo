@@ -183,8 +183,52 @@ Gitee 开放 API 改仓库信息**必须带 access_token**，本机没有存。
 
 原文备份：`C:/Users/daibi/AppData/Local/Temp/gitee-desc-backup.txt`
 
-## MKD 官网
+## MKD 官网：已改（2026-12-14）
 
-mkd-ai.com 上 MKEO 只是一行导航（"MKEO · 整体打法"），没有定义段落。
-建议在该页 MKEO 那个链接下加一句 C1 定义，并把 sameAs 指向它。
-**这是另一个站的改动，要单独走一遍部署，未做。**
+**托管位置**（原先判断错误，记在这里免得再查一遍）：
+mkd-ai.com 走 **Cloudflare Pages 项目 `mkservice`**
+（CNAME → `mkservice-70r.pages.dev`，橙云），与 mk-service.cn 同一个项目。
+源码在 `sub-projects/mk-service/codes/mk-site/`（markdown + `scripts/build.mjs` 生成器）。
+
+**内容本来是对的**：`/services/mkeo/` 页面有全称、五个工作面、指向
+mkeo.io/framework。问题不在文字，在结构化数据——那里的 Service JSON-LD
+既没有 `@id` 也没有 `sameAs`，于是 MKEO 在定义站（DefinedTerm）和销售站
+（无名 Service）之间没有任何机器可读的关联，引擎会把它们当成两家不相干的
+供应商提供的不相干服务。
+
+**改法**（`scripts/build.mjs`，只对 `service_type` 含 MKEO 的页生效）：
+```
+'@id':    `${SITE.base}/services/mkeo/#service`
+'sameAs': ['https://mkeo.io/', 'https://mkeo.io/framework/']
+'name':   'MKEO (Machine-ready Knowledge Engine Optimization)'
+```
+geo / google-seo 两个服务页已验证未受影响。中英双版均验证，已部署并线上复核。
+
+**部署命令**：
+```bash
+cd sub-projects/mk-service/codes/mk-site
+npm run build
+CLOUDFLARE_API_TOKEN=... npx wrangler pages deploy out \
+  --project-name=mkservice --branch=main --commit-dirty=true
+```
+
+**这是同一个错犯的第二次**：S3-N1 正文早写过「第一版把一个术语声明成了组织」，
+这次换成 Service 又犯一次。已加叶子 `MKEO-S3-N1-L02` 记录这个失败模式，
+要点是**要检查销售站，不只定义站**。
+
+## 领英档案：人工项，无法自动核验（待办）
+
+`linkedin.com/in/shifeng-lu` 对任何 UA（含自称 Googlebot 的）都返回
+**451**（因法律原因不可用），不是 404。所以：
+
+- 机器永远读不到它写了什么
+- S3-N2 的「200 才计数」会把它判为不合格——严格说是对的，但报告里
+  必须写清是「拒绝爬虫」而不是「档案不存在」，两者处理方式相反
+
+**需要人做的事**（工具做不到）：
+1. 手动打开领英，抄下个人简介第一段
+2. 与 C1 定义句对照，看是否在讲同一件事
+3. 若不一致，改领英上的简介；若一致，在清单里记一条「已人工核验 + 日期」
+
+**不要为这件事去做反反爬。** 一条档案读不到，记录「读不到」比伪造一个
+读数诚实得多。

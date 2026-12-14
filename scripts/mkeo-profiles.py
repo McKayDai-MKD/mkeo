@@ -170,6 +170,25 @@ def main():
           f"，爬虫墙 {len(wall)}，缺 {len(bad)}")
     if wall:
         print(f"  爬虫墙 {len(wall)} 个 —— 不等于档案没了，但等于这条互证无法被机器核到")
+        print()
+        # 墙分两种，处理方式不同：
+        #   a) 返回 200 但正文是导航/申诉页 —— 页面在，内容被挡；
+        #      人打开浏览器能看到全部（GitHub、Gitee 属于这类）
+        #   b) 非 200 的墙（451/403/999）—— 连页面都拿不到；
+        #      人要自己想想能不能访问（领英 451 属于这类）
+        soft = [r for r in wall if r["status"] == 200]
+        hard = [r for r in wall if r["status"] != 200]
+        if soft:
+            print("  页面在、内容被挡（浏览器里能看到全部）：")
+            for r in soft:
+                print(f"    · {r['url']}")
+        if hard:
+            print("  连页面都拿不到（可能要登录/地区限制）：")
+            for r in hard:
+                print(f"    · {r['url']}  ({r['status']})")
+        print()
+        print("  要做的事：手动打开，抄下第一段，与 C1 定义句对照，记一条「已核验 + 日期」。")
+        print("  不要为这件事去做反反爬 —— 记录「读不到」比伪造一个读数诚实。")
     live_n = sum(1 for r in rows if r["kind"] == "live")
     if live_n == 0:
         print("\n  ★★ 一个也没读到正文。这不是工具坏了，是这些平台都在挡爬虫。")
