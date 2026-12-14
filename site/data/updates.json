@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 84,
+ "total": 86,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "8ace324",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "6934630",
+     "kind": "doc",
+     "label": "Docs",
+     "scope": "llms",
+     "text": "list the checklist, and give agents the two scripts they were missing",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "bc4209e",
