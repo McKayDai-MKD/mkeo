@@ -508,6 +508,8 @@ function llms() {
     ['/metrics/', 'Metrics'],
     ['/timeline/', 'Timeline'],
     ['/usage/', 'Usage — prompts for practitioners'],
+    ['/checklist/', 'Third-party checklist — what to put on each surface you do not own, filtered by industry, tickable in the browser'],
+    ['/third-party-checklist.md', 'The same checklist as plain text, for pasting into a doc'],
     ['/audit-stripe/', 'A real audit end to end — technical checks plus four-engine probe, with the comparison that shows readability and recognition are separate'],
     ['/zh/', '中文定义'],
   ]) {
@@ -530,7 +532,15 @@ function llmsFull() {
   L.push("  ★ Requires the user's own API key and their explicit consent. ASK FIRST. If they decline or give no key, skip it — never decide this on their behalf, and never write their key to a file.");
   L.push(`- **Dataset + recompute** — ${SITE}/data/probes-raw.jsonl · ${SITE}/probes-v1.json · ${SITE}/data/recompute.py`);
   L.push('  Run all three in one directory: `python recompute.py`. If your number differs from /metrics/, the site is wrong, not you.');
+  L.push(`- **Profiles** — ${SITE}/mkeo-profiles.py`);
+  L.push('  `python mkeo-profiles.py --site <url>` · reads sameAs targets and prints what each one actually says.');
+  L.push('  ★ Most platforms block crawlers; GitHub, Gitee and LinkedIn will come back as walls, not as missing. Report "could not read", never "does not exist". Do not build an anti-anti-bot.');
+  L.push(`- **Link graph** — ${SITE}/mkeo-linkgraph.py`);
+  L.push('  `python mkeo-linkgraph.py <url>` · walks the whole sitemap and counts inbound links on the full graph.');
+  L.push('  Use this for any orphan count you intend to repeat. Sampling breaks the link graph: on nextjs.org a sampled audit said 94 orphans where the full graph found 14.');
   L.push(`- **Registry index** — ${SITE}/llms.txt · **Usage and judgment criteria** — ${SITE}/usage/`);
+  L.push(`- **Third-party checklist** — ${SITE}/checklist/ (interactive) · ${SITE}/third-party-checklist.md (plain text)`);
+  L.push('  Six kinds of surface you do not own — code host, professional profile, Q&A, industry directory, content platform, and your own sales page. Each carries a different piece of the definition. Rule: the definition is copied verbatim everywhere; a bought trace is not a trace.');
   L.push('');
   L.push('MANUAL items cannot be decided by reading markup. Do not invent an answer; leave them blank.');
   L.push('');
