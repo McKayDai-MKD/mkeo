@@ -1,10 +1,28 @@
 {
  "generated_from": "git log",
- "total": 69,
+ "total": 71,
  "groups": [
   {
    "date": "2026-12-14",
    "items": [
+    {
+     "date": "2026-12-14",
+     "sha": "df4f8a3",
+     "kind": "data",
+     "label": "Data",
+     "scope": "updates",
+     "text": "regenerate from git",
+     "text_zh": ""
+    },
+    {
+     "date": "2026-12-14",
+     "sha": "ae8c29f",
+     "kind": "new",
+     "label": "New",
+     "scope": "framework",
+     "text": "two leaves for profile consistency, because our own four profiles disagree",
+     "text_zh": ""
+    },
     {
      "date": "2026-12-14",
      "sha": "c75dbeb",
