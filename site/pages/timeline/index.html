@@ -66,16 +66,8 @@
 <body>
 <header class="top">
   <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> definition</a>
-  <nav class="topnav">    <a href="/">Definition</a>
-    <a href="/framework/">Framework</a>
-    <a href="/metrics/">Metrics</a>
-    <a class="on" href="/timeline/">Timeline</a>
-    <a href="/updates/">Updates</a>
-    <a href="/usage/">Usage</a>
-    <a href="/checklist/en/">Checklist</a>
-    <span class="langsep"></span>
-    <a href="/zh/">中文</a>
-  </nav>
+  <!-- NAV: 由 site/nav.mjs 在构建时注入，不要手改 -->
+  <nav class="topnav"></nav>
 </header>
 <main>
 
@@ -164,6 +156,13 @@
   <p>Re-measuring this site's own links found the orphan gate had been passing for the wrong reason: all 46 node pages had <b>exactly two</b> body inbound links, and both came from the home page and the framework list. Every check was green and not one link had been written for a reader. A gate that returns the same number for every page is measuring the template, not the pages.</p>
   <p>The framework gained a node for the layer that was missing — <a href="/framework/answer-path-coverage/">answer-path coverage</a> (MKEO-S2-N5): a question needs a main answer plus three supports (how to start, what if it breaks, how it compares) and one source, and the test is whether any step in that path has <b>zero landing spot</b> — not whether more pages exist. Pages are now typed by role (anchored, routing, terminal, support, evidence), and role decides which links count.</p>
   <p class="m">Deliberately not a page-per-question rule: a landing spot may be an anchor on an existing page. A rule that counts pages would push straight into the scaled-content line Google draws; this one counts dead ends instead. Honest state: MKEO-S2-N5 is registered as <em>planned</em>, and this site still scores zero effective inbound links on its own node pages — the first site to fail its own new gate.</p>
+  </div></div>
+
+<div class="ev"><div class="d">2026-12-14</div><div class="b">
+  <h3>The surfaces you do not own become a rule, not an afterthought</h3>
+  <p>Corroboration had a direction and no action: "earn a trace" told a reader what to value and not where to go. Checking this site's own four <code>sameAs</code> profiles made the gap concrete — <b>one of the four described the same thing.</b> One was a list of scripts where the definition says a practice; one was a navigation label with no definition; one refused every crawler.</p>
+  <p>Three work rules now cover that ground: <a href="/framework/corroboration/">six kinds of surface</a> with the platforms named and the bar for each (Wikidata, Baidu Baike's enterprise route, G2 — which since February 2026 also carries Capterra, GetApp and Software Advice in one submission), the rule that a bought trace is not a trace, and the rule that an asset nobody can reach is not an asset.</p>
+  <p class="m">The honest finding, published because it changes what the rule can claim: <b>four of this site's five profiles block crawlers.</b> A rule that assumed automated checking would have been wrong. It is a manual review instead — read the first paragraph, compare it to the definition, write down the date. For a site selling a term about machine readability, the uncomfortable part is that the checklist telling you what to fix <a href="/checklist/">cannot be filled in by a machine</a>.</p>
   </div></div>
 
 <div class="ev"><div class="d">pending</div><div class="b">

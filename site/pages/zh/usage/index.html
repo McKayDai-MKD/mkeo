@@ -68,16 +68,8 @@
 <body>
 <header class="top">
   <a class="brand" href="/zh/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> 定义</a>
-  <nav class="topnav">    <a href="/zh/">定义</a>
-    <a href="/zh/framework/">框架</a>
-    <a href="/zh/metrics/">度量</a>
-    <a href="/zh/timeline/">时间线</a>
-    <a href="/zh/updates/">更新</a>
-    <a class="on" href="/zh/usage/">使用方式</a>
-    <a href="/checklist/">清单</a>
-    <span class="langsep"></span>
-    <a href="/">EN</a>
-  </nav>
+  <!-- NAV: 由 site/nav.mjs 在构建时注入，不要手改 -->
+  <nav class="topnav"></nav>
 </header>
 <main>
 
@@ -198,7 +190,9 @@ python mkeo-check.py example.com</div>
 
 <h3 id="third-party">站外那些平台，该放什么</h3>
 <p>技术面修完，剩下的增长发生在你自己的站之外——代码托管、职业档案、问答、行业目录、内容平台。每一类放的是定义的不同部分，放错了比不放更糟。</p>
-<p><b><a href="/checklist/">网页版清单</a></b>可以边做边勾：选你的行业，它只显示相关的那几类；进度存在你自己设备上。</p>
+<p><b><a href="/checklist/">网页版清单</a></b>可以边做边勾：选你的行业，它只显示相关的那几类；进度存在你自己设备上。填完点「导出我的填写结果」，出来的是一段可以直接贴进给客户的报告里的纯文本——勾了什么、各平台地址、三个上报问题的答案。</p>
+<p>清单末尾那三个问题是这份东西真正值钱的地方：<b>挣到几个真痕迹</b>（只数你不控制、且不是买来的）、<b>有几条档案是「抓不到」而不是「没有」</b>（这两件事处理方式相反）、<b>有几条是你人工读过并确认的</b>（写日期）。填不满就写「未做」——<b>痕迹数为零是可以上报的诚实状态，伪造出来的不是。</b></p>
+<div class="warn" style="background:#FDF6E7;border-left:3px solid #C8901E;padding:12px 16px;border-radius:0 6px 6px 0;font-size:14px;margin:14px 0"><b>这条规则有一个反直觉的地方：它基本不能自动化。</b>实测五个主流平台，四个挡爬虫，只有你自己的站读得到正文。所以清单里每一步都要人去打开、抄第一段、对照。<b>不要为这件事去做反反爬</b>——记录「读不到」，比伪造一个读数诚实。</div>
 
 <h3 id="linkgraph">要引用那个数，就得建全站链接图</h3>
 <p>检查器是从 sitemap 里抽样的，而抽样会打碎链接图——一个页面可能有入链，却因为链它的那页落在样本外而被算成孤岛。nextjs.org 实测：抽样审计报 <b>94</b> 个孤岛，全站图上是 <b>14</b> 个。错了 86 个，误报率 91%。</p>

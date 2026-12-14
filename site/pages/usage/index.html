@@ -68,16 +68,8 @@
 <body>
 <header class="top">
   <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> definition</a>
-  <nav class="topnav">    <a href="/">Definition</a>
-    <a href="/framework/">Framework</a>
-    <a href="/metrics/">Metrics</a>
-    <a href="/timeline/">Timeline</a>
-    <a href="/updates/">Updates</a>
-    <a class="on" href="/usage/">Usage</a>
-    <a href="/checklist/en/">Checklist</a>
-    <span class="langsep"></span>
-    <a href="/zh/">中文</a>
-  </nav>
+  <!-- NAV: 由 site/nav.mjs 在构建时注入，不要手改 -->
+  <nav class="topnav"></nav>
 </header>
 <main>
 
@@ -200,7 +192,9 @@ python mkeo-check.py example.com</div>
 
 <h3 id="third-party">What goes on the platforms you do not own</h3>
 <p>Once the technical pass is done, the rest of the growth happens off your own site — code hosts, professional profiles, Q&amp;A, industry directories, content platforms. Each surface carries a different piece of the definition, and the wrong piece is worse than nothing.</p>
-<p><b><a href="/checklist/en/">The interactive checklist</a></b> lets you tick as you go: pick your industry and it shows only the surfaces that apply; progress stays on your device.</p>
+<p><b><a href="/checklist/en/">The interactive checklist</a></b> lets you tick as you go: pick your industry and it shows only the surfaces that apply; progress stays on your device. When you finish, "Export what I filled in" produces plain text you can paste straight into the report you send a client — what was ticked, every platform URL, and the three reporting answers.</p>
+<p>The three questions at the end are the part that matters: <b>how many real traces you earned</b> (only what you do not control, and did not buy), <b>how many profiles came back unreadable rather than missing</b> (opposite fixes), and <b>how many you read by hand and confirmed</b> (write the date). If a row cannot be filled, write "not done" — <b>a count of zero is an honest state to report; a manufactured one is not.</b></p>
+<div class="warn" style="background:#FDF6E7;border-left:3px solid #C8901E;padding:12px 16px;border-radius:0 6px 6px 0;font-size:14px;margin:14px 0"><b>One counter-intuitive thing about this rule: it cannot really be automated.</b> Measured on five mainstream platforms, four block crawlers and only your own site returns body text. Every step is a person opening a page, copying the first paragraph, comparing. <b>Do not build an anti-anti-bot for it</b> — recording "could not read" is more honest than inventing a number.</div>
 
 <h3 id="linkgraph">When the ambiguous number matters: build the full link graph</h3>
 <p>The checker samples from the sitemap, and sampling breaks the link graph — a page can have inbound links and still be counted as an orphan because the page linking to it fell outside the sample. Measured on nextjs.org: the sampled audit said <b>94</b> orphans, the full graph said <b>14</b>. 86 wrong, 91% false positives.</p>

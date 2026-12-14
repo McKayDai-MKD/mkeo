@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderNodePage } from './node-page.mjs';
+import { replaceNav } from './nav.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = HERE;
@@ -884,10 +885,51 @@ function enrichHead(html) {
   return html.replace(/<\/head>/i, inject.map((t) => '  ' + t).join('\n') + '\n</head>');
 }
 
+// ---------- 统一导航（2026-12-14） ----------
+// 导航唯一定义在 nav.mjs。这里在「所有页面写出的唯一出口」把它替换进去，
+// 所以手写页里那份旧导航过期了也不用管——构建会覆盖。
+//
+// 为什么要在这个位置做：手写页是静态 HTML，没有模板引擎可以提前注入；
+// 逐个文件去改，下次加菜单还会漏。放在出口处，改一处、全站生效。
+function unifyNav(rel, html) {
+  if (rel === '404.html') return html; // 404 没有导航
+  const zh = /<html[^>]+lang="zh/i.test(html);
+  const lang = zh ? 'zh' : 'en';
+
+  // 当前页 key：按 URL 反查 ITEMS 的位置，用来高亮
+  const url = '/' + rel.replace(/index\.html$/, '');
+  const CUR = {
+    en: { '/': 'def', '/framework/': 'fw', '/metrics/': 'metrics', '/timeline/': 'timeline',
+          '/updates/': 'updates', '/usage/': 'usage', '/checklist/en/': 'checklist' },
+    zh: { '/zh/': 'def', '/zh/framework/': 'fw', '/zh/metrics/': 'metrics', '/zh/timeline/': 'timeline',
+          '/zh/updates/': 'updates', '/zh/usage/': 'usage', '/checklist/': 'checklist' },
+  };
+  let current = CUR[lang][url] || '';
+
+  // 节点页与 audit 页：导航里没有它们自己的项，保持无高亮
+  if (!current && /\/framework\/[^/]+\/$/.test(url)) current = 'fw';
+  if (/audit-/.test(url) && !current) current = '';
+
+  // 语言切换：默认首页；节点页与 audit 页要指向「当前页的另一种语言」
+  let otherHref = zh ? '/' : '/zh/';
+  let otherLabel = zh ? 'EN' : '中文';
+  const nm = rel.match(/^(?:zh\/)?framework\/([^/]+)\/index\.html$/);
+  if (nm) { otherHref = zh ? `/framework/${nm[1]}/` : `/zh/framework/${nm[1]}/`; }
+  const am = rel.match(/^(zh\/)?(audit-[^/]+)\/index\.html$/);
+  if (am) { otherHref = am[1] ? `/${am[2]}/` : `/zh/${am[2]}/`; }
+  if (rel === 'checklist/index.html') otherHref = '/checklist/en/';
+  if (rel === 'checklist/en/index.html') otherHref = '/checklist/';
+
+  const r = replaceNav(html, lang, current, otherHref, otherLabel);
+  if (!r.replaced) return html;
+  return r.html;
+}
+
 function emit(rel, content) {
   const dest = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   if (rel.endsWith('.html') && Buffer.isBuffer(content)) content = content.toString('utf8');
+  if (rel.endsWith('.html')) content = unifyNav(rel, content);
   if (rel.endsWith('.html')) content = enrichHead(content);
   fs.writeFileSync(dest, content);
   written.push(rel.split(path.sep).join('/'));
@@ -1060,6 +1102,23 @@ function navAudit() {
   }
 
   let ok = true;
+
+  // 未替换检测：导航现在唯一定义在 nav.mjs，构建时必须每页都替换成功。
+  // 如果某页的 <nav class="topnav"> 格式变了（比如属性顺序、单引号），
+  // replaceNav 会静默不匹配、页面保留旧导航——而旧导航恰好自洽时，
+  // 下面的比对看不出问题。2026-12-14 实测过这个洞：加一项测试项后
+  // 只看到一半页面有，实际是另一半用了中文文案、被检测脚本误判。
+  // 这里用「所有页面的 nav 首项必须是 / 或 /zh/」做一个独立旁证。
+  const unswapped = rows.filter((r) => {
+    const first = r.hrefs[0];
+    return r.lang === 'en' ? first !== '/' : first !== '/zh/';
+  });
+  if (unswapped.length) {
+    console.log(`\n▶ 导航未替换：${unswapped.length} 页的首项不是定义页（疑似 replaceNav 没匹配）`);
+    for (const r of unswapped.slice(0, 8)) console.log(`  × ${r.f}  首项 ${r.hrefs[0]}`);
+    ok = false;
+  }
+
   for (const lang of ['en', 'zh']) {
     const group = rows.filter((r) => r.lang === lang);
     if (!group.length) continue;

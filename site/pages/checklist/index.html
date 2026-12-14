@@ -88,17 +88,8 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 
 <header class="top">
   <a class="brand" href="/"><img class="brand-mark" src="/assets/favicon.svg" alt="" width="24" height="24" aria-hidden="true"><em>MKEO</em> 清单</a>
-  <nav class="topnav">
-    <a href="/zh/">定义</a>
-    <a href="/zh/framework/">框架</a>
-    <a href="/zh/metrics/">度量</a>
-    <a href="/zh/timeline/">时间线</a>
-    <a href="/zh/updates/">更新</a>
-    <a href="/zh/usage/">使用方式</a>
-    <a class="on" href="/checklist/">清单</a>
-    <span class="langsep"></span>
-    <a href="/checklist/en/">EN</a>
-  </nav>
+  <!-- NAV: 由 site/nav.mjs 在构建时注入，不要手改 -->
+  <nav class="topnav"></nav>
 </header>
 
 <main>

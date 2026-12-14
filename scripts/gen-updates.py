@@ -65,6 +65,8 @@ TEXT_ZH = {
         "更新记录改为构建时从 git 生成 —— 原来靠人手动跑，停在 12-09 之后就再没动过",
     "llms.txt lists the checklist, and the tools section names the two new scripts":
         "llms.txt / llms-full.txt 补上清单入口与 profiles、linkgraph 两个工具（含「抓不到不等于不存在」的口径）",
+    "the nav lives in one file now, and three pages caught up with the week":
+        "导航抽成 nav.mjs 单一定义（18 份手写副本清空）；updates 滤掉机器提交 90→62；timeline 补 12-14 条目；usage 补清单的导出与人工核验说明",
     "every page's nav now carries the checklist, and a gate keeps it that way":
         "全站 67 页导航补上清单入口（原来只有 2 页有）；新增导航一致性闸，改坏就构建失败",
     "the checklist page now wears the site's own header and nav, and has an English twin":
@@ -146,6 +148,14 @@ def main():
 
         kind = next((k for p, k, _ in KIND if p == prefix), "other")
         if kind in DROP:
+            continue
+
+        # 纯机器提交不进更新记录。读者看的是「这个东西变成了什么样」，
+        # 不是「构建脚本又跑了一遍」。2026-12-14 实测：一天 44 条里 19 条是
+        # "regenerate from git"，占 43%，把真正的改动全淹了。
+        if re.match(r"^regenerate from git\s*$", text, re.I):
+            continue
+        if re.match(r"^data\(updates\)", subject, re.I) and "regenerate" in text.lower():
             continue
         label = next((lab for p, k, lab in KIND if p == prefix), "Other")
 
