@@ -12,6 +12,7 @@
   7. 有 slug 的节点必须有 body
   8. 节点必须有 updated
   9. gate / verify 必须是 {en, zh} 双语对象
+  10. paths 目标必须是真实页面，role 合法且带 en/zh（2026-12-13 新增）
   另：page_map 引用的节点 ID 必须存在（未编号，随闸 1 一起挡）
 
 一道告警（不改 exit code）：
